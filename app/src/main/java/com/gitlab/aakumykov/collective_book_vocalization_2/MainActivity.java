@@ -10,15 +10,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
     private ActivityMainBinding mViewBinding;
     private MainPresenter mPresenter;
-    private iTextController mTextController;
-    private iToolbarController mToolbarController;
+    private Menu mMenu;
 
 
     @Override
@@ -42,14 +39,14 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         mPresenter.unbindViews();
     }
 
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
 
-        mTextController = new TextController(mViewBinding.bookTextView);
-        mToolbarController = new ToolbarController(menu);
+        mMenu = menu;
 
-        mPresenter.bindViews(this, mTextController, mToolbarController);
+        mPresenter.bindViews(this);
 
         return true;
     }
@@ -57,6 +54,17 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         return super.onOptionsItemSelected(item);
+    }
+
+
+    @Override
+    public View getBookTextView() {
+        return mViewBinding.bookTextView;
+    }
+
+    @Override
+    public Menu getMenu() {
+        return mMenu;
     }
 
 
@@ -87,6 +95,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         setMessageTextColor(R.color.error_msg_fg);
         setMessageBackgroundColor(R.color.error_msg_bg);
     }
+
 
 
     private void showMessage(String text) {

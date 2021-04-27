@@ -11,4 +11,8 @@ public class ToolbarController implements iToolbarController {
     }
 
 
+    @Override
+    public void unbindViews() {
+        mMenu = null;
+    }
 }

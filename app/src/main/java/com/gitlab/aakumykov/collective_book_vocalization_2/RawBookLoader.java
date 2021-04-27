@@ -4,6 +4,8 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
