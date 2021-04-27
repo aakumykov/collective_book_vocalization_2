@@ -5,7 +5,7 @@ import android.view.Menu;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements iMainView {
 
     private MainPresenter mPresenter;
     private iTextController mTextController;
@@ -17,20 +17,18 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        mPresenter = new MainPresenter();
+        mPresenter = new MainPresenter(this);
         mTextController = new TextController();
         mToolbarController = new ToolbarController(mMenu);
+
+        getLifecycle().addObserver(mPresenter);
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        mPresenter.bindViews(mTextController, mToolbarController);
+    public iTextController getTextController() {
+        return mTextController;
     }
 
-    @Override
-    protected void onStop() {
-        super.onStop();
-        mPresenter.unbindViews();
+    public iToolbarController getToolbarController() {
+        return mToolbarController;
     }
 }
