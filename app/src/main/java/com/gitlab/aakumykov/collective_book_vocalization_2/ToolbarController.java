@@ -1,0 +1,14 @@
+package com.gitlab.aakumykov.collective_book_vocalization_2;
+
+import android.view.Menu;
+
+public class ToolbarController implements iToolbarController {
+
+    private Menu mMenu;
+
+    public ToolbarController(Menu menu) {
+        mMenu = menu;
+    }
+
+
+}
