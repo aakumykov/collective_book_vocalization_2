@@ -8,7 +8,13 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="message_view_fg_color">@color/white</color>
-    <color name="message_view_bg_color">@color/teal_200</color>
+    <color name="message_view_fg">@color/white</color>
+    <color name="message_view_bg">@color/teal_200</color>
+
+    <color name="info_msg_fg">@color/white</color>
+    <color name="info_msg_bg">@color/teal_200</color>
+
+    <color name="error_msg_fg">#EF5350</color>
+    <color name="error_msg_bg">@color/white</color>
 
 </resources>
