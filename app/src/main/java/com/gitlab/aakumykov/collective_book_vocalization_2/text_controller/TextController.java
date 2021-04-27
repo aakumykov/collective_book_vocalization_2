@@ -1,8 +1,11 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller;
 
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.TextView;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 
 import java.util.ArrayList;
 import java.util.List;

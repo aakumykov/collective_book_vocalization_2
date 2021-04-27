@@ -2,6 +2,8 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
+
 public class MainPresenter {
 
     private final Context mAppContext;

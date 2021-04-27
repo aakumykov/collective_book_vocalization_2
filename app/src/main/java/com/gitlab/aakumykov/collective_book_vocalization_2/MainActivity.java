@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
