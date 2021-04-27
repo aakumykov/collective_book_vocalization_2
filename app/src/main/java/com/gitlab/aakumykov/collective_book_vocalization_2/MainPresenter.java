@@ -4,8 +4,8 @@ import android.content.Context;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 public class MainPresenter implements iTextController.iSentenceClickedCallback {
 
@@ -19,12 +19,12 @@ public class MainPresenter implements iTextController.iSentenceClickedCallback {
         mAppContext = applicationContext;
     }
 
-    public void bindViews(iMainView mainView) {
+    public void bindViews(iMainView mainView, iTextController textController, iToolbarController toolbarController) {
 
         mMainView = mainView;
 
-        mTextController = new TextController(mMainView.getBookTextView(), this);
-        mToolbarController = new ToolbarController(mMainView.getMenu());
+        mTextController = textController; //
+        mToolbarController = toolbarController; //
 
         startOrContinueWork();
     }
@@ -81,4 +81,16 @@ public class MainPresenter implements iTextController.iSentenceClickedCallback {
 
     }
 
+
+    public void onAssignButtonClicked() {
+
+    }
+
+    public void onVocalizeButtonClicked() {
+
+    }
+
+    public void onPlayButtonClicked() {
+
+    }
 }

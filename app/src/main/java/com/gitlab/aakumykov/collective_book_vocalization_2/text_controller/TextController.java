@@ -31,9 +31,7 @@ public class TextController implements iTextController {
     private iSentenceClickedCallback mSentenceClickCallback;
 
 
-    public TextController(View rootView, iSentenceClickedCallback sentenceClickCallback) {
-        mSentenceClickCallback = sentenceClickCallback;
-
+    public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
 
@@ -45,6 +43,9 @@ public class TextController implements iTextController {
             throw new IllegalArgumentException("rootView должен быть типа TextView, сейчас он: "+mRootView.getClass());
     }
 
+    public void setSentenceClickCallback(iSentenceClickedCallback sentenceClickCallback) {
+        mSentenceClickCallback = sentenceClickCallback;
+    }
 
     @Override
     public void unbindViews() {
