@@ -46,6 +46,8 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         mMenu = menu;
 
+        getMenuInflater().inflate(R.menu.main_buttons, menu);
+
         mPresenter.bindViews(this);
 
         return true;
