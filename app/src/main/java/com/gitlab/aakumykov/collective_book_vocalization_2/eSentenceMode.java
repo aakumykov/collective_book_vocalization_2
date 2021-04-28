@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
+package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 public enum eSentenceMode {
     UNASSIGNED,

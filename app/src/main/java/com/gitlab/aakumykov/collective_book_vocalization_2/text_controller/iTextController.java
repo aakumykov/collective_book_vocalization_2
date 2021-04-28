@@ -1,7 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
 
 import java.util.List;
 

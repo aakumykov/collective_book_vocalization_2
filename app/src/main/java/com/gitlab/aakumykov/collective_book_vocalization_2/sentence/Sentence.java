@@ -1,11 +1,18 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
+import androidx.annotation.NonNull;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+
 public class Sentence {
 
     private final String mKey;
     private final String mText;
     private final boolean mIsNewParagraph;
+    private String mArtistId;
+
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
+    private boolean mIsSelected = false;
 
 
     public Sentence(String key, String text, boolean isNewParagraph) {
@@ -36,5 +43,19 @@ public class Sentence {
 
     public boolean isNewParagraph() {
         return mIsNewParagraph;
+    }
+
+    public boolean isSelected() {
+        return mIsSelected;
+    }
+
+    public void setSelected(boolean isSelected) {
+        mIsSelected = isSelected;
+    }
+
+
+    @NonNull @Override
+    public String toString() {
+        return Sentence.class.getSimpleName() + " { " + mKey + " }";
     }
 }
