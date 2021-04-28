@@ -10,10 +10,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
@@ -29,7 +25,11 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
-        mPresenter = new MainPresenter(getApplicationContext());
+        prepareBookTextView();
+    }
+
+    private void prepareBookTextView() {
+
     }
 
     @Override
@@ -52,11 +52,6 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         getMenuInflater().inflate(R.menu.main_buttons, menu);
 
-        iTextController textController = new TextController(getBookTextView());
-        iToolbarController toolbarController = new ToolbarController(getMenu());
-
-        mPresenter.bindViews(this, textController, toolbarController);
-
         return true;
     }
 
@@ -78,17 +73,6 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         }
 
         return true;
-    }
-
-
-    @Override
-    public View getBookTextView() {
-        return mViewBinding.bookTextView;
-    }
-
-    @Override
-    public Menu getMenu() {
-        return mMenu;
     }
 
 
