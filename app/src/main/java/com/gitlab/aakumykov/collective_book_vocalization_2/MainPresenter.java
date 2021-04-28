@@ -2,12 +2,13 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
-public class MainPresenter implements iTextController.iSentenceClickedCallback {
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+
+public class MainPresenter {
 
     private final Context mAppContext;
     private iTextController mTextController;
@@ -23,13 +24,17 @@ public class MainPresenter implements iTextController.iSentenceClickedCallback {
 
         mMainView = mainView;
 
-        mTextController = textController; //
-        mToolbarController = toolbarController; //
+        mTextController = textController;
+        mToolbarController = toolbarController;
+
+        EventBus.getDefault().register(this);
 
         startOrContinueWork();
     }
 
     public void unbindViews() {
+        EventBus.getDefault().unregister(this);
+
         mTextController.unbindViews();
         mToolbarController.unbindViews();
 
@@ -37,28 +42,7 @@ public class MainPresenter implements iTextController.iSentenceClickedCallback {
         mToolbarController = null;
     }
 
-    @Override
-    public void onSentenceClicked(Sentence sentence) {
 
-        eSentenceMode sentenceMode = sentence.getMode();
-
-        switch (sentenceMode) {
-            case UNASSIGNED:
-                break;
-
-            case ASSIGNED:
-                break;
-
-            case VOCALIZED:
-                break;
-
-            case SAVED:
-                break;
-
-            default:
-                throw new IllegalArgumentException("Неизвестное значение sentenceMode: "+sentenceMode);
-        }
-    }
 
 
     private void startOrContinueWork() {
@@ -71,26 +55,18 @@ public class MainPresenter implements iTextController.iSentenceClickedCallback {
     private void startWork() {
         mMainView.showProgressMessage(R.string.loading_book);
 
-        mTextController.setText(
-                RawBookLoader.readBookFromResource(mAppContext, R.raw.book1),
-                () -> mMainView.hideProgressMessage()
-        );
+        mTextController.setText(RawBookLoader.readBookFromResource(mAppContext, R.raw.book1));
     }
 
     private void continueWork() {
 
     }
 
-
-    public void onAssignButtonClicked() {
-
+    @Subscribe
+    public void onBookLoaded(BookLoadedEvent bookLoadedEvent) {
+        mMainView.hideProgressMessage();
     }
 
-    public void onVocalizeButtonClicked() {
 
-    }
 
-    public void onPlayButtonClicked() {
-
-    }
 }

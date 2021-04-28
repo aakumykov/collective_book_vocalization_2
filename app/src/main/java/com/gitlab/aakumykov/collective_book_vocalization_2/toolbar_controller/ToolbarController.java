@@ -6,10 +6,14 @@ public class ToolbarController implements iToolbarController {
 
     private Menu mMenu;
 
-    public ToolbarController(Menu menu) {
-        mMenu = menu;
+    public ToolbarController() {
+
     }
 
+    @Override
+    public void bindMenu(Menu menu) {
+        mMenu = menu;
+    }
 
     @Override
     public void unbindViews() {

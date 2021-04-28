@@ -10,12 +10,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
     private ActivityMainBinding mViewBinding;
     private MainPresenter mPresenter;
-    private Menu mMenu;
+    private iTextController mTextController;
+    private iToolbarController mToolbarController;
 
 
     @Override
@@ -25,16 +30,18 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
-        prepareBookTextView();
+        mPresenter = new MainPresenter(getApplicationContext());
+
+        mTextController = new TextController(mViewBinding.bookTextView);
+        mToolbarController = new ToolbarController();
     }
 
-    private void prepareBookTextView() {
 
-    }
 
     @Override
     protected void onStart() {
         super.onStart();
+        mPresenter.bindViews(this, mTextController, mToolbarController);
     }
 
     @Override
@@ -48,9 +55,9 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
 
-        mMenu = menu;
-
         getMenuInflater().inflate(R.menu.main_buttons, menu);
+
+        mToolbarController.bindMenu(menu);
 
         return true;
     }
@@ -60,13 +67,13 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         int itemId = item.getItemId();
 
         if (R.id.actionAssign == itemId) {
-            mPresenter.onAssignButtonClicked();
+
         }
         else if (R.id.actionVocalize == itemId) {
-            mPresenter.onVocalizeButtonClicked();
+
         }
         else if (R.id.actionPlay == itemId) {
-            mPresenter.onPlayButtonClicked();
+
         }
         else {
             super.onOptionsItemSelected(item);

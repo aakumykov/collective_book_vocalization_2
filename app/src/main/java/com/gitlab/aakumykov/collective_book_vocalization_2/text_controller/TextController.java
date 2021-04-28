@@ -12,10 +12,13 @@ import android.widget.TextView;
 
 import androidx.core.content.res.ResourcesCompat;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +30,6 @@ public class TextController implements iTextController {
     private View mRootView;
     private TextView mTextView;
     private Context mContext;
-
-    private iSentenceClickedCallback mSentenceClickCallback;
 
 
     public TextController(View rootView) {
@@ -43,26 +44,15 @@ public class TextController implements iTextController {
             throw new IllegalArgumentException("rootView должен быть типа TextView, сейчас он: "+mRootView.getClass());
     }
 
-    public void setSentenceClickCallback(iSentenceClickedCallback sentenceClickCallback) {
-        mSentenceClickCallback = sentenceClickCallback;
-    }
-
     @Override
     public void unbindViews() {
-        mSentenceClickCallback = null;
-
         mRootView = null;
         mTextView = null;
         mContext = null;
     }
 
     @Override
-    public void setText(String text) {
-        mTextView.setText(text);
-    }
-
-    @Override
-    public void setText(List<Sentence> sentenceList, iDisplayTextCallback callback) {
+    public void setText(List<Sentence> sentenceList) {
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         for (Sentence aSentence : sentenceList) {
@@ -78,7 +68,7 @@ public class TextController implements iTextController {
             UnassignedSpan unassignedSpan = new UnassignedSpan(fgColorId, bgColorId);
 
             unassignedSpan.setClickListener(v -> {
-                mSentenceClickCallback.onSentenceClicked(aSentence);
+                sendSentenceClickedEvent(aSentence);
             });
 
             spannable.setSpan(unassignedSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -89,7 +79,8 @@ public class TextController implements iTextController {
         }
 
         mTextView.setText(spannableStringBuilder);
-        callback.onTextDisplayed();
+
+        EventBus.getDefault().post(new BookLoadedEvent());
     }
 
     @Override
@@ -104,8 +95,11 @@ public class TextController implements iTextController {
         throw new RuntimeException("Не реализовано");
     }
 
-    @Override
-    public void onSentenceClicked(Sentence sentence) {
-        throw new RuntimeException("Не реализовано");
+
+    private void sendSentenceClickedEvent(Sentence aSentence) {
+        EventBus.getDefault().post(
+                new SentenceClickedEvent(aSentence)
+        );
     }
+
 }

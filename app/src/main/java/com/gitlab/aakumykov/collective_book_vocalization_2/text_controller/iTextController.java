@@ -7,22 +7,10 @@ import java.util.List;
 
 public interface iTextController {
 
-    interface iDisplayTextCallback {
-        void onTextDisplayed();
-    }
-
-    interface iSentenceClickedCallback {
-        void onSentenceClicked(Sentence sentence);
-    }
-
     void unbindViews();
 
-    void setText(String text);
-    void setText(List<Sentence> sentenceList, iDisplayTextCallback callback);
-
+    void setText(List<Sentence> sentenceList);
     boolean hasText();
 
     void updateSentence(Sentence sentence, eSentenceMode sentenceMode);
-
-    void onSentenceClicked(Sentence sentence);
 }
