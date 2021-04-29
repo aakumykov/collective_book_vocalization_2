@@ -3,11 +3,11 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.even
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
-public class OneSentenceSelected {
+public class OneSentenceSelectedEvent extends SentenceSelectedEvent {
 
     private Sentence mSentence;
 
-    public OneSentenceSelected(Sentence sentence) {
+    public OneSentenceSelectedEvent(Sentence sentence) {
         mSentence = sentence;
     }
 

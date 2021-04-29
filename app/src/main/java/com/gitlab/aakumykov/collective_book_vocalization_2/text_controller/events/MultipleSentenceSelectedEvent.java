@@ -8,13 +8,13 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MultipleSentenceSelected {
+public class MultipleSentenceSelectedEvent extends SentenceSelectedEvent {
 
     private final List<Sentence> mSentenceList = new ArrayList<>();
     @Nullable private final eSentenceMode mSentenceMode;
     private final boolean mIsInSameMode;
 
-    public MultipleSentenceSelected(List<Sentence> sentenceList, eSentenceMode sentenceMode, boolean isInSameMode) {
+    public MultipleSentenceSelectedEvent(List<Sentence> sentenceList, eSentenceMode sentenceMode, boolean isInSameMode) {
         mSentenceList.addAll(sentenceList);
         mSentenceMode = sentenceMode;
         mIsInSameMode = isInSameMode;

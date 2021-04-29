@@ -18,9 +18,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelected;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentenceSelected;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelected;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -181,13 +181,13 @@ public class TextController implements iTextController {
     }
 
     private void sendNoSelectedEvent() {
-        mEventBus.post(new NoneSentenceSelected());
+        mEventBus.post(new NoneSentenceSelectedEvent());
     }
 
     private void sendOneSelectedEvent() {
         Sentence sentence = getSingleSelectedSentence();
 
-        mEventBus.post(new OneSentenceSelected(
+        mEventBus.post(new OneSentenceSelectedEvent(
                 getSingleSelectedSentence()
         ));
     }
@@ -205,13 +205,13 @@ public class TextController implements iTextController {
 
         Stream<eSentenceMode> sentenceModeStream = sentenceModeList.stream().distinct();
         if (1 == sentenceModeStream.count())
-            mEventBus.post(new MultipleSentenceSelected(
+            mEventBus.post(new MultipleSentenceSelectedEvent(
                     sentenceList,
                     sentenceList.get(0).getMode(),
                     true
             ));
         else
-            mEventBus.post(new MultipleSentenceSelected(
+            mEventBus.post(new MultipleSentenceSelectedEvent(
                     sentenceList,
                     null,
                     false
