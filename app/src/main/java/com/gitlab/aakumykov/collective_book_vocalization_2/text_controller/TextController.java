@@ -30,6 +30,10 @@ import java.util.stream.Stream;
 
 public class TextController implements iTextController {
 
+    private interface iTextProcessedCallback {
+        void onTextProcessed();
+    }
+
     private List<Sentence> mSentenceList = new ArrayList<>();
     private List<Sentence> mSelectedSentenceList = new ArrayList<>();
 
@@ -60,34 +64,8 @@ public class TextController implements iTextController {
 
     @Override
     public void setText(List<Sentence> sentenceList) {
-        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
-
-        for (Sentence aSentence : sentenceList) {
-
-            if (aSentence.isNewParagraph())
-                spannableStringBuilder.append("\n");
-
-            Spannable spannable = new SpannableString(aSentence.getText());
-
-            int fgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_fg, null);
-            int bgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_bg, null);
-
-            UnassignedSpan unassignedSpan = new UnassignedSpan(fgColorId, bgColorId);
-
-            unassignedSpan.setClickListener(v -> {
-                onSentenceClicked(aSentence);
-            });
-
-            spannable.setSpan(unassignedSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-            spannableStringBuilder.append(spannable);
-
-            spannableStringBuilder.append(" ");
-        }
-
-        mTextView.setText(spannableStringBuilder);
-
-        EventBus.getDefault().post(new BookLoadedEvent());
+        storeText(sentenceList);
+        processText(() -> EventBus.getDefault().post(new BookLoadedEvent()));
     }
 
     @Override
@@ -103,6 +81,77 @@ public class TextController implements iTextController {
     }
 
 
+    private void storeText(List<Sentence> sentenceList) {
+        mSentenceList.clear();
+        mSentenceList.addAll(sentenceList);
+    }
+
+    private void processText(iTextProcessedCallback textProcessedCallback) {
+
+        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
+
+        for (Sentence aSentence : mSentenceList) {
+
+            if (aSentence.isNewParagraph())
+                spannableStringBuilder.append("\n");
+
+            Spannable spannable = wrapTextToSpannable(aSentence);
+
+            spannableStringBuilder.append(spannable);
+
+            spannableStringBuilder.append(" ");
+        }
+
+        mTextView.setText(spannableStringBuilder);
+
+        textProcessedCallback.onTextProcessed();
+    }
+
+    private Spannable wrapTextToSpannable(Sentence sentence) {
+        eSentenceMode sentenceMode = sentence.getMode();
+        switch (sentenceMode) {
+            case ASSIGNED:
+                return createAssignedSpannable(sentence);
+            case VOCALIZED:
+                return createVocalizedSpannable(sentence);
+            case SAVED:
+                return createSavedSpannable(sentence);
+            default:
+                return createUnassignedSpannable(sentence);
+        }
+    }
+
+    private Spannable createUnassignedSpannable(Sentence sentence) {
+
+        Spannable spannable = new SpannableString(sentence.getText());
+
+        int fgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_fg, null);
+        int bgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_bg, null);
+
+        UnassignedSpan unassignedSpan = new UnassignedSpan(fgColorId, bgColorId);
+
+        unassignedSpan.setClickListener(v -> {
+            onSentenceClicked(sentence);
+        });
+
+        spannable.setSpan(unassignedSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        return spannable;
+    }
+
+    private Spannable createAssignedSpannable(Sentence sentence) {
+        return null;
+    }
+
+    private Spannable createVocalizedSpannable(Sentence sentence) {
+        return null;
+    }
+
+    private Spannable createSavedSpannable(Sentence sentence) {
+        return null;
+    }
+
+
     private void onSentenceClicked(Sentence sentence) {
 
         if (sentence.isSelected()) {
@@ -114,7 +163,7 @@ public class TextController implements iTextController {
             addSentenceToSelectedList(sentence);
         }
 
-        sendSentenceSelectionEvent();
+        processText(this::sendSentenceSelectionEvent);
     }
 
     private void sendSentenceSelectionEvent() {
