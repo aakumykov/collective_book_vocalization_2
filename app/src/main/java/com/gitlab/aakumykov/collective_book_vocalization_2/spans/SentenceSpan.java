@@ -6,23 +6,36 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
+
 public abstract class SentenceSpan extends ClickableSpan {
 
-    private View.OnClickListener mClickListener;
+    private final int mFgColor;
+    private final int mBgColor;
+    private iSentenceClickListener mSentenceClickListener;
+
+
+    public SentenceSpan(int fgColor, int bgColor) {
+        mFgColor = fgColor;
+        mBgColor = bgColor;
+    }
+
 
     @Override
     public void onClick(@NonNull View widget) {
-        mClickListener.onClick(widget);
+        mSentenceClickListener.onSentenceClicked();
     }
 
     @Override
     public void updateDrawState(@NonNull TextPaint textPaint) {
         super.updateDrawState(textPaint);
-
         textPaint.setUnderlineText(false);
+        textPaint.setColor(mFgColor);
+        textPaint.bgColor = mBgColor;
     }
 
-    public void setClickListener(View.OnClickListener clickListener) {
-        mClickListener = clickListener;
+
+    public void setClickListener(iSentenceClickListener clickListener) {
+        mSentenceClickListener = clickListener;
     }
 }

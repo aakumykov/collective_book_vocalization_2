@@ -8,6 +8,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+
     <color name="message_view_fg">@color/white</color>
     <color name="message_view_bg">@color/teal_200</color>
 
@@ -17,13 +18,20 @@
     <color name="error_msg_fg">#EF5350</color>
     <color name="error_msg_bg">@color/white</color>
 
+
     <color name="default_text_color">@android:color/tab_indicator_text</color>
     <color name="default_background_color">@android:color/background_light</color>
 
     <color name="unassigned_sentence_fg">@color/default_text_color</color>
-    <color name="unassigned_sentence_bg">@color/default_background_color</color>
+    <color name="unassigned_sentence_bg">#F1F1F1</color>
 
     <color name="assigned_sentence_fg">#B39DDB</color>
-    <color name="assigned_sentence_bg">#F1F1F1</color>
+    <color name="assigned_sentence_bg">@color/default_background_color</color>
+
+    <color name="vocalized_sentence_fg">#FF8A65</color>
+    <color name="vocalized_sentence_bg">@color/default_background_color</color>
+
+    <color name="saved_sentence_fg">#2E7D32</color>
+    <color name="saved_sentence_bg">@color/default_background_color</color>
 
 </resources>

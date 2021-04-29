@@ -10,13 +10,18 @@ import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.util.Pair;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BookLoadedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelected;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentenceSelected;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelected;
@@ -95,7 +100,13 @@ public class TextController implements iTextController {
             if (aSentence.isNewParagraph())
                 spannableStringBuilder.append("\n");
 
-            Spannable spannable = wrapTextToSpannable(aSentence);
+            SentenceSpan sentenceSpan = prepareSpanForSentence(aSentence);
+
+            sentenceSpan.setClickListener(() -> {
+                onSentenceClicked(aSentence);
+            });
+
+            Spannable spannable = wrapSpanToSpannable(aSentence, sentenceSpan);
 
             spannableStringBuilder.append(spannable);
 
@@ -107,7 +118,57 @@ public class TextController implements iTextController {
         textProcessedCallback.onTextProcessed();
     }
 
-    private Spannable wrapTextToSpannable(Sentence sentence) {
+    private SentenceSpan prepareSpanForSentence(Sentence sentence) {
+        switch (sentence.getMode()) {
+            case ASSIGNED:
+                return createAssignedSpan(sentence);
+            case VOCALIZED:
+                return createVocalizedSpan(sentence);
+            case SAVED:
+                return createSavedSpan(sentence);
+            default:
+                return createUnassignedSpan(sentence);
+        }
+    }
+
+    private SentenceSpan createUnassignedSpan(Sentence sentence) {
+        Pair<Integer, Integer> colorsPair = getSpanColors(sentence.getMode());
+        return new UnassignedSpan(colorsPair.first, colorsPair.second);
+    }
+
+    private SentenceSpan createAssignedSpan(Sentence sentence) {
+        Pair<Integer, Integer> colorsPair = getSpanColors(sentence.getMode());
+        return new AssignedSpan(colorsPair.first, colorsPair.second);
+    }
+
+    private SentenceSpan createVocalizedSpan(Sentence sentence) {
+        Pair<Integer, Integer> colorsPair = getSpanColors(sentence.getMode());
+        return new VocalizedSpan(colorsPair.first, colorsPair.second);
+    }
+
+    private SentenceSpan createSavedSpan(Sentence sentence) {
+        Pair<Integer, Integer> colorsPair = getSpanColors(sentence.getMode());
+        return new SavedSpan(colorsPair.first, colorsPair.second);
+    }
+
+    private Pair<Integer, Integer> getSpanColors(eSentenceMode sentenceMode) {
+        @ColorInt
+        int fgColor = ResourcesCompat.getColor(mContext.getResources(), sentenceMode.fgColorId(), null);
+
+        @ColorInt
+        int bgColor = ResourcesCompat.getColor(mContext.getResources(), sentenceMode.bgColorId(), null);
+
+        return new Pair<Integer, Integer>(fgColor, bgColor);
+    }
+
+
+    private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(sentence.getText());
+        spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spannable;
+    }
+
+    /*private Spannable wrapTextToSpannable(Sentence sentence) {
         eSentenceMode sentenceMode = sentence.getMode();
         switch (sentenceMode) {
             case ASSIGNED:
@@ -119,37 +180,8 @@ public class TextController implements iTextController {
             default:
                 return createUnassignedSpannable(sentence);
         }
-    }
+    }*/
 
-    private Spannable createUnassignedSpannable(Sentence sentence) {
-
-        Spannable spannable = new SpannableString(sentence.getText());
-
-        int fgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_fg, null);
-        int bgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_bg, null);
-
-        UnassignedSpan unassignedSpan = new UnassignedSpan(fgColorId, bgColorId);
-
-        unassignedSpan.setClickListener(v -> {
-            onSentenceClicked(sentence);
-        });
-
-        spannable.setSpan(unassignedSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        return spannable;
-    }
-
-    private Spannable createAssignedSpannable(Sentence sentence) {
-        return null;
-    }
-
-    private Spannable createVocalizedSpannable(Sentence sentence) {
-        return null;
-    }
-
-    private Spannable createSavedSpannable(Sentence sentence) {
-        return null;
-    }
 
 
     private void onSentenceClicked(Sentence sentence) {
@@ -242,3 +274,5 @@ public class TextController implements iTextController {
         return new ArrayList<>(mSelectedSentenceList);
     }
 }
+
+

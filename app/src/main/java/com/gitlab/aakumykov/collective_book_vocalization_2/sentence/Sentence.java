@@ -10,7 +10,6 @@ public class Sentence {
     private final String mText;
     private final boolean mIsNewParagraph;
     private String mArtistId;
-
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
     private boolean mIsSelected = false;
 
@@ -56,6 +55,34 @@ public class Sentence {
 
     @NonNull @Override
     public String toString() {
-        return Sentence.class.getSimpleName() + " { " + mKey + " }";
+        StringBuilder stringBuilder = new StringBuilder();
+
+        stringBuilder.append(Sentence.class.getSimpleName());
+        stringBuilder.append(" { ");
+
+        stringBuilder.append("text: ");
+        stringBuilder.append(mText);
+
+        stringBuilder.append(", isNewParagraph: ");
+        stringBuilder.append(mIsNewParagraph);
+
+        stringBuilder.append(", artistId: ");
+        stringBuilder.append(mArtistId);
+
+        stringBuilder.append(", sentenceMode: ");
+        stringBuilder.append(mSentenceMode);
+
+        stringBuilder.append(", isSelected: ");
+        stringBuilder.append(mIsSelected);
+
+        /*stringBuilder.append(", : ");
+        stringBuilder.append();*/
+
+        stringBuilder.append(", key: ");
+        stringBuilder.append(mKey);
+
+        stringBuilder.append(" }");
+
+        return stringBuilder.toString();
     }
 }
