@@ -66,10 +66,10 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int itemId = item.getItemId();
 
-        if (R.id.actionAssign == itemId) {
+        if (R.id.actionArtist == itemId) {
 
         }
-        else if (R.id.actionVocalize == itemId) {
+        else if (R.id.actionRecord == itemId) {
 
         }
         else if (R.id.actionPlay == itemId) {

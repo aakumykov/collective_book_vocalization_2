@@ -19,7 +19,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 
 import org.greenrobot.eventbus.EventBus;
@@ -181,7 +181,7 @@ public class TextController implements iTextController {
     }
 
     private void sendNoSelectedEvent() {
-        mEventBus.post(new NoneSentenceSelectedEvent());
+        mEventBus.post(new NoneSentencesSelectedEvent());
     }
 
     private void sendOneSelectedEvent() {
