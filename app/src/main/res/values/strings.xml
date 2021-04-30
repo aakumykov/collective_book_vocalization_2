@@ -4,4 +4,5 @@
     <string name="menu_item_artist">Актёр</string>
     <string name="menu_item_mic">Озвучка</string>
     <string name="menu_item_play">Прослушивание</string>
+    <string name="assign_artist_dialog_title">Назначьте артиста</string>
 </resources>

@@ -24,11 +24,12 @@ public class ArtistsProvider {
         });
     }
 
-    public static List<String> getArtistNames() {
-        List<String> list = new ArrayList<>();
+    public static String[] getArtistNames() {
+        String[] names = new String[mArtistList.size()];
+        int i = 0;
         for (Artist artist : mArtistList)
-            list.add(artist.getName());
-        return list;
+            names[i++] = artist.getName();
+        return names;
     }
 
 }

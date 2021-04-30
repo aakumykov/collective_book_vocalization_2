@@ -1,11 +1,13 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
@@ -118,6 +120,21 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         setMessageBackgroundColor(R.color.error_msg_bg);
     }
 
+    @Override
+    public void showArtistAssignDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(R.string.assign_artist_dialog_title);
+        builder.setItems(
+                ArtistsProvider.getArtistNames(),
+                new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+
+                    }
+                }
+        );
+        builder.create().show();
+    }
 
 
     private void showMessage(String text) {

@@ -5,4 +5,6 @@ public interface iMainView {
     void showProgressMessage(String text);
     void hideProgressMessage();
     void showError(String errorMsg);
+
+    void showArtistAssignDialog();
 }

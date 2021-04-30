@@ -3,6 +3,9 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 import android.content.Context;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 import org.greenrobot.eventbus.EventBus;
@@ -10,6 +13,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class MainPresenter {
 
+    private static final String TAG = MainPresenter.class.getSimpleName();
     private final Context mAppContext;
     private iTextController mTextController;
     private iToolbarController mToolbarController;
@@ -43,8 +47,6 @@ public class MainPresenter {
     }
 
 
-
-
     private void startOrContinueWork() {
         if (mTextController.hasText())
             continueWork();
@@ -62,11 +64,24 @@ public class MainPresenter {
 
     }
 
+
     @Subscribe
-    public void onBookLoaded(BookLoadedEvent bookLoadedEvent) {
+    public void onBookLoaded(BookDisplayedEvent bookDisplayedEvent) {
         mMainView.hideProgressMessage();
     }
 
+    @Subscribe
+    public void onArtistButtonClicked(ArtistButtonEvent artistButtonEvent) {
+        mMainView.showArtistAssignDialog();
+    }
 
+    @Subscribe
+    public void onRecordButtonClicked(RecordButtonEvent recordButtonEvent) {
 
+    }
+
+    @Subscribe
+    public void onPlayButtonClicked(PlayButtonEvent playButtonEvent) {
+
+    }
 }

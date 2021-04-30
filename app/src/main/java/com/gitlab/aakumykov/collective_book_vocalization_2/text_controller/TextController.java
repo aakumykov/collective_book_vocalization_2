@@ -10,7 +10,7 @@ import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookDisplayedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
@@ -66,7 +66,7 @@ public class TextController implements iTextController {
     @Override
     public void setText(List<Sentence> sentenceList) {
         storeText(sentenceList);
-        processText(() -> EventBus.getDefault().post(new BookLoadedEvent()));
+        processText(() -> EventBus.getDefault().post(new BookDisplayedEvent()));
     }
 
     @Override
