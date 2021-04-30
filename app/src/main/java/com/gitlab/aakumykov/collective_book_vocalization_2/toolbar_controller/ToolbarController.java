@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
 
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -11,6 +12,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -35,6 +39,7 @@ public class ToolbarController implements iToolbarController {
         mMenu = null;
         EventBus.getDefault().unregister(this);
     }
+
 
     @Subscribe
     public void OnSentenceSelected(SentenceSelectedEvent sentenceSelectedEvent) {
@@ -128,6 +133,22 @@ public class ToolbarController implements iToolbarController {
     @Nullable
     private MenuItem findMenuItem(int menuItemId) {
         return (null != mMenu) ? mMenu.findItem(menuItemId) : null;
+    }
+
+
+    @Subscribe
+    public void onArtistButtonClicked(ArtistButtonEvent artistButtonEvent) {
+        Log.d(TAG, "1");
+    }
+
+    @Subscribe
+    public void onRecordButtonClicked(RecordButtonEvent recordButtonEvent) {
+        Log.d(TAG, "2");
+    }
+
+    @Subscribe
+    public void onPlayButtonClicked(PlayButtonEvent playButtonEvent) {
+        Log.d(TAG, "3");
     }
 
 }

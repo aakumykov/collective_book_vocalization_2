@@ -13,7 +13,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityM
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
+
+import org.greenrobot.eventbus.EventBus;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
@@ -66,14 +71,16 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int itemId = item.getItemId();
 
-        if (R.id.actionArtist == itemId) {
+        EventBus eventBus = EventBus.getDefault();
 
+        if (R.id.actionArtist == itemId) {
+            eventBus.post(new ArtistButtonEvent());
         }
         else if (R.id.actionRecord == itemId) {
-
+            eventBus.post(new RecordButtonEvent());
         }
         else if (R.id.actionPlay == itemId) {
-
+            eventBus.post(new PlayButtonEvent());
         }
         else {
             super.onOptionsItemSelected(item);
