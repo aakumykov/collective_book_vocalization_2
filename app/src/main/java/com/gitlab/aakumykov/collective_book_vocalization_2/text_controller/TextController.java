@@ -5,7 +5,6 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
@@ -71,9 +70,7 @@ public class TextController implements iTextController {
 
     @Override
     public boolean hasText() {
-        return ! TextUtils.isEmpty(
-                mTextView.getText().toString().trim()
-            );
+        return !mSentenceList.isEmpty();
     }
 
     @Override

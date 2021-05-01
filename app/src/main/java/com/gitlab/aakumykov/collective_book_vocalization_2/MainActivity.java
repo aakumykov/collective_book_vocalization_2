@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
@@ -33,16 +34,30 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prepareLayout();
+        preparePresenter();
+        prepareViewControllers();
+    }
 
+    private void prepareLayout() {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
+    }
 
-        mPresenter = new MainPresenter(getApplicationContext());
-
+    private void prepareViewControllers() {
         mTextController = new TextController(mViewBinding.bookTextView);
         mToolbarController = new ToolbarController();
     }
 
+    private void preparePresenter() {
+        MainViewModel.Factory factory = new MainViewModel.Factory(getApplication());
+        MainViewModel mainViewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
+
+        if (!mainViewModel.hasPresenter())
+            mainViewModel.setMainPresenter(new MainPresenter(getApplicationContext()));
+
+        mPresenter = mainViewModel.getMainPresenter();
+    }
 
 
     @Override
