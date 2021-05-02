@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextLoadedEvent;
@@ -72,7 +73,14 @@ public class MainPresenter {
     private void startWork() {
         mEventBus.post(new ProgressEvent(R.string.loading_book));
 
-        mSentenceList = RawBookLoader.readBookFromResource(mAppContext, R.raw.book1);
+        String bookText = RawBookLoader.readBookFromResource(mAppContext, R.raw.book1);
+        if (null == bookText) {
+            String errorMsg = mAppContext.getString(R.string.error_loading_book);
+            mEventBus.post(new ErrorEvent(errorMsg));
+            return;
+        }
+
+        mSentenceList = TextProcessor.splitTextToSentences(bookText);
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }

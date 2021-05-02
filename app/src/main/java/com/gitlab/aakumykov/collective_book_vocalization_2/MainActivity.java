@@ -30,6 +30,8 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final int HIGH_EVENT_PRIORITY = 100;
+    private static final int LOW_EVENT_PRIORITY = 10;
     private ActivityMainBinding mViewBinding;
     private EventBus mEventBus;
 
