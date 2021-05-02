@@ -18,25 +18,16 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 public class TextController implements iTextController {
 
     private interface iTextProcessedCallback {
         void onTextProcessed();
     }
-
-    private List<Sentence> mSentenceList = new ArrayList<>();
-    private List<Sentence> mSelectedSentenceList = new ArrayList<>();
 
     private View mRootView;
     private TextView mTextView;
@@ -64,9 +55,11 @@ public class TextController implements iTextController {
     }
 
     @Override
-    public void setText(List<Sentence> sentenceList) {
-        storeText(sentenceList);
-        processText(() -> EventBus.getDefault().post(new BookDisplayedEvent()));
+    public void displayText(List<Sentence> sentenceList) {
+        displayText(
+                sentenceList,
+                () -> EventBus.getDefault().post(new BookDisplayedEvent())
+        );
     }
 
     @Override
@@ -81,17 +74,11 @@ public class TextController implements iTextController {
         throw new RuntimeException("Не реализовано");
     }
 
-
-    private void storeText(List<Sentence> sentenceList) {
-        mSentenceList.clear();
-        mSentenceList.addAll(sentenceList);
-    }
-
-    private void processText(iTextProcessedCallback textProcessedCallback) {
+    private void displayText(List<Sentence> sentenceList, iTextProcessedCallback textProcessedCallback) {
 
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
-        for (Sentence aSentence : mSentenceList) {
+        for (Sentence aSentence : sentenceList) {
 
             if (aSentence.isNewParagraph())
                 spannableStringBuilder.append("\n");
@@ -155,17 +142,15 @@ public class TextController implements iTextController {
 
         if (sentence.isSelected()) {
             sentence.setSelected(false);
-            removeSentenceFromSelectedList(sentence);
+//            removeSentenceFromSelectedList(sentence);
         }
         else {
             sentence.setSelected(true);
-            addSentenceToSelectedList(sentence);
+//            addSentenceToSelectedList(sentence);
         }
-
-        processText(this::sendSentenceSelectionEvent);
     }
 
-    private void sendSentenceSelectionEvent() {
+    /*private void sendSentenceSelectionEvent() {
         int count = mSelectedSentenceList.size();
 
         switch (count) {
@@ -239,7 +224,7 @@ public class TextController implements iTextController {
 
     private List<Sentence> getSelectedSentenceList() {
         return new ArrayList<>(mSelectedSentenceList);
-    }
+    }*/
 }
 
 

@@ -57,7 +57,7 @@ public class MainPresenter {
     private void startWork() {
         mMainView.showProgressMessage(R.string.loading_book);
 
-        mTextController.setText(RawBookLoader.readBookFromResource(mAppContext, R.raw.book1));
+        mTextController.displayText(RawBookLoader.readBookFromResource(mAppContext, R.raw.book1));
     }
 
     private void continueWork() {
