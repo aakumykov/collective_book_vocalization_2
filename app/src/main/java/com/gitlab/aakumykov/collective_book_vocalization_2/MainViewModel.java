@@ -7,17 +7,31 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-
-import java.util.List;
+import javax.annotation.Nullable;
 
 public class MainViewModel extends AndroidViewModel {
 
-    List<Sentence> mSentenceList;
+    private MainPresenter mPresenter;
+
 
     public MainViewModel(@NonNull Application application) {
         super(application);
     }
+
+
+    public boolean hasPresenter() {
+        return null != mPresenter;
+    }
+
+    public void storePresenter(@NonNull MainPresenter presenter) {
+        mPresenter = presenter;
+    }
+
+    @Nullable
+    public MainPresenter getPresenter() {
+        return mPresenter;
+    }
+
 
     public static class Factory extends ViewModelProvider.NewInstanceFactory {
         @NonNull

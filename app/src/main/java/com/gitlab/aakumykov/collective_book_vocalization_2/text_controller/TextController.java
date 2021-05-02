@@ -10,8 +10,8 @@ import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookDisplayedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
@@ -20,10 +20,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
 
 import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class TextController implements iTextController {
+public class TextController {
 
     private interface iTextProcessedCallback {
         void onTextProcessed();
@@ -32,49 +34,32 @@ public class TextController implements iTextController {
     private View mRootView;
     private TextView mTextView;
     private Context mContext;
-    private EventBus mEventBus = EventBus.getDefault();
+    private EventBus mEventBus;
 
 
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
 
-        if (mRootView instanceof TextView) {
-            mTextView = (TextView) mRootView;
-            mTextView.setMovementMethod(LinkMovementMethod.getInstance());
-        }
-        else
-            throw new IllegalArgumentException("rootView должен быть типа TextView, сейчас он: "+mRootView.getClass());
+        mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
+
+        mTextView = (TextView) mRootView;
+        mTextView.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
-    @Override
-    public void unbindViews() {
+    @Subscribe
+    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+        mEventBus.unregister(this);
         mRootView = null;
         mTextView = null;
         mContext = null;
     }
 
-    @Override
-    public void displayText(List<Sentence> sentenceList) {
-        displayText(
-                sentenceList,
-                () -> EventBus.getDefault().post(new BookDisplayedEvent())
-        );
-    }
+    @Subscribe
+    public void displayText(TextLoadedEvent textLoadedEvent) {
 
-    @Override
-    public boolean hasText() {
-        return ! TextUtils.isEmpty(
-                mTextView.getText().toString().trim()
-            );
-    }
-
-    @Override
-    public void updateSentence(Sentence sentence, eSentenceMode sentenceMode) {
-        throw new RuntimeException("Не реализовано");
-    }
-
-    private void displayText(List<Sentence> sentenceList, iTextProcessedCallback textProcessedCallback) {
+        List<Sentence> sentenceList = new ArrayList<>(textLoadedEvent.getSentenceList());
 
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
@@ -98,7 +83,18 @@ public class TextController implements iTextController {
 
         mTextView.setText(spannableStringBuilder);
 
-        textProcessedCallback.onTextProcessed();
+        mEventBus.post(new TextDisplayedEvent());
+    }
+
+
+    public boolean hasText() {
+        return ! TextUtils.isEmpty(
+                mTextView.getText().toString().trim()
+            );
+    }
+
+    public void updateSentence(Sentence sentence, eSentenceMode sentenceMode) {
+        throw new RuntimeException("Не реализовано");
     }
 
     private SentenceSpan prepareSpanForSentence(Sentence sentence) {

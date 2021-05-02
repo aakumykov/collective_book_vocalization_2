@@ -2,77 +2,60 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainPresenter {
 
     private static final String TAG = MainPresenter.class.getSimpleName();
-    private final Context mAppContext;
-    private iTextController mTextController;
-    private iToolbarController mToolbarController;
-    private iMainView mMainView;
+    private Context mAppContext;
+    private EventBus mEventBus;
+    private List<Sentence> mSentenceList;
 
 
     public MainPresenter(Context applicationContext) {
         mAppContext = applicationContext;
+        mSentenceList = new ArrayList<>();
+
+        initEventBus();
     }
 
-    public void bindViews(iMainView mainView, iTextController textController, iToolbarController toolbarController) {
-
-        mMainView = mainView;
-
-        mTextController = textController;
-        mToolbarController = toolbarController;
-
-        EventBus.getDefault().register(this);
-
-        startOrContinueWork();
-    }
-
-    public void unbindViews() {
-        EventBus.getDefault().unregister(this);
-
-        mTextController.unbindViews();
-        mToolbarController.unbindViews();
-
-        mTextController = null;
-        mToolbarController = null;
+    public void initEventBus() {
+        mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
     }
 
 
-    private void startOrContinueWork() {
-        if (mTextController.hasText())
+    @Subscribe
+    public void onViewStarted(ActivityStartedEvent activityStartedEvent) {
+        if (!mSentenceList.isEmpty())
             continueWork();
         else
             startWork();
     }
 
-    private void startWork() {
-        mMainView.showProgressMessage(R.string.loading_book);
-
-        mTextController.displayText(RawBookLoader.readBookFromResource(mAppContext, R.raw.book1));
-    }
-
-    private void continueWork() {
-
-    }
-
-
     @Subscribe
-    public void onBookLoaded(BookDisplayedEvent bookDisplayedEvent) {
-        mMainView.hideProgressMessage();
+    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+        EventBus.getDefault().unregister(this);
+        mAppContext = null;
     }
+
 
     @Subscribe
     public void onArtistButtonClicked(ArtistButtonEvent artistButtonEvent) {
-        mMainView.showArtistAssignDialog();
+
     }
 
     @Subscribe
@@ -84,4 +67,18 @@ public class MainPresenter {
     public void onPlayButtonClicked(PlayButtonEvent playButtonEvent) {
 
     }
+
+
+    private void startWork() {
+        mEventBus.post(new ProgressEvent(R.string.loading_book));
+
+        mSentenceList = RawBookLoader.readBookFromResource(mAppContext, R.raw.book1);
+
+        mEventBus.post(new TextLoadedEvent(mSentenceList));
+    }
+
+    private void continueWork() {
+        mEventBus.post(new TextLoadedEvent(mSentenceList));
+    }
+
 }

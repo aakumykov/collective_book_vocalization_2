@@ -10,24 +10,28 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.HideProgressMessageEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
 
 import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
-public class MainActivity extends AppCompatActivity implements iMainView {
+public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding mViewBinding;
-    private MainPresenter mPresenter;
-    private iTextController mTextController;
-    private iToolbarController mToolbarController;
+    private EventBus mEventBus;
 
 
     @Override
@@ -37,35 +41,46 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
-        mPresenter = new MainPresenter(getApplicationContext());
+        MainViewModel.Factory factory = new MainViewModel.Factory(getApplication());
+        MainViewModel viewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
 
-        mTextController = new TextController(mViewBinding.bookTextView);
-        mToolbarController = new ToolbarController();
+        mEventBus = EventBus.getDefault();
+
+        TextController textController = new TextController(mViewBinding.bookTextView);
+
+        ToolbarController toolbarController = new ToolbarController();
+
+        MainPresenter presenter;
+        if (viewModel.hasPresenter()) {
+            presenter = viewModel.getPresenter();
+            presenter.initEventBus();
+        }
+        else {
+            presenter = new MainPresenter(getApplicationContext());
+            viewModel.storePresenter(presenter);
+        }
     }
-
-
 
     @Override
     protected void onStart() {
         super.onStart();
-        mPresenter.bindViews(this, mTextController, mToolbarController);
+        mEventBus.register(this);
+        mEventBus.post(new ActivityStartedEvent());
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        mPresenter.unbindViews();
+        mEventBus.post(new ActivityStopedEvent());
+        mEventBus.unregister(this);
     }
 
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
-
         getMenuInflater().inflate(R.menu.main_buttons, menu);
-
-        mToolbarController.bindMenu(menu);
-
+        mEventBus.post(new MenuCreatedEvent(menu));
         return true;
     }
 
@@ -92,35 +107,20 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     }
 
 
-    @Override
-    public void showProgressMessage(int stringResourceId) {
-        showProgressMessage(getString(stringResourceId));
+    @Subscribe
+    public void onProgressMessage(ProgressEvent progressEvent) {
+        showProgressMessage(progressEvent.getMessage(this));
     }
 
-    // iMainView
-    @Override
-    public void showProgressMessage(String text) {
-        showProgressBar();
-        showMessage(text);
-        setMessageTextColor(R.color.info_msg_fg);
-        setMessageBackgroundColor(R.color.info_msg_bg);
-    }
-
-    @Override
-    public void hideProgressMessage() {
+    @Subscribe
+    public void onErrorMessage(ErrorEvent errorEvent) {
         hideProgressBar();
-        hideMessage();
-    }
-
-    @Override
-    public void showError(String errorMsg) {
-        hideProgressBar();
-        showMessage(errorMsg);
+        showMessage(errorEvent.getMessage());
         setMessageTextColor(R.color.error_msg_fg);
         setMessageBackgroundColor(R.color.error_msg_bg);
     }
 
-    @Override
+
     public void showArtistAssignDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(R.string.assign_artist_dialog_title);
@@ -134,6 +134,21 @@ public class MainActivity extends AppCompatActivity implements iMainView {
                 }
         );
         builder.create().show();
+    }
+
+
+    private void showProgressMessage(String text) {
+        showProgressBar();
+        showMessage(text);
+        setMessageTextColor(R.color.info_msg_fg);
+        setMessageBackgroundColor(R.color.info_msg_bg);
+    }
+
+
+    @Subscribe
+    public void hideProgressMessage(HideProgressMessageEvent hideProgressMessageEvent) {
+        hideProgressBar();
+        hideMessage();
     }
 
 

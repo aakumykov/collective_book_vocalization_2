@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
@@ -15,27 +16,21 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class ToolbarController implements iToolbarController {
+public class ToolbarController {
 
     private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
+    EventBus mEventBus;
 
     public ToolbarController() {
-
+        mEventBus = EventBus.getDefault();
     }
 
-    @Override
-    public void bindMenu(Menu menu) {
-        mMenu = menu;
-        EventBus.getDefault().register(this);
-    }
-
-    @Override
-    public void unbindViews() {
+    @Subscribe
+    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+        mEventBus.unregister(this);
         mMenu = null;
-        EventBus.getDefault().unregister(this);
     }
-
 
     @Subscribe
     public void OnSentenceSelected(SentenceSelectedEvent sentenceSelectedEvent) {
@@ -52,6 +47,7 @@ public class ToolbarController implements iToolbarController {
             throw new IllegalArgumentException("Неизвестное событие: "+sentenceSelectedEvent);
         }
     }
+
 
     private void onNoneSentencesSelected() {
         disableArtistButton();
@@ -93,11 +89,9 @@ public class ToolbarController implements iToolbarController {
     private void disableArtistButton() {
         disableButton(R.id.actionArtist);
     }
-
     private void disableRecordButton() {
         disableButton(R.id.actionRecord);
     }
-
     private void disablePlayButton() {
         disableButton(R.id.actionPlay);
     }
@@ -105,11 +99,9 @@ public class ToolbarController implements iToolbarController {
     private void enableArtistButton() {
         enableButton(R.id.actionArtist);
     }
-
     private void enableRecordButton() {
         enableButton(R.id.actionRecord);
     }
-
     private void enablePlayButton() {
         enableButton(R.id.actionPlay);
     }
@@ -119,7 +111,6 @@ public class ToolbarController implements iToolbarController {
         if (null != menuItem)
             menuItem.setEnabled(false);
     }
-
     private void enableButton(int menuItemId) {
         MenuItem menuItem = findMenuItem(menuItemId);
         if (null != menuItem)
@@ -130,8 +121,5 @@ public class ToolbarController implements iToolbarController {
     private MenuItem findMenuItem(int menuItemId) {
         return (null != mMenu) ? mMenu.findItem(menuItemId) : null;
     }
-
-
-
 
 }
