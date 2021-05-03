@@ -2,12 +2,12 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import androidx.annotation.NonNull;
 
-public class RawSentence {
+public class TextSentence {
 
     private final String mText;
     private final String mTailCharacter;
 
-    public RawSentence(String text, String tailCharacter) {
+    public TextSentence(String text, String tailCharacter) {
         mText = text;
         mTailCharacter = tailCharacter;
     }
