@@ -1,5 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -9,6 +11,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public class TextProcessor {
@@ -174,33 +178,95 @@ public class TextProcessor {
 //        String pattern = "(?<dialog_accented_text>.+)(?<dialog_accent_delimiter>[!]\\s+[-]\\s+)";
 
         List<DialogPattern> dialogPatternList = new ArrayList<>();
-        dialogPatternList.add(new DialogPattern(",", "*COMMA*"));
-        dialogPatternList.add(new DialogPattern(".", "*DOT*"));
-        dialogPatternList.add(new DialogPattern("?", "*QUESTION*"));
-        dialogPatternList.add(new DialogPattern("!", "*ACCENT*"));
+        dialogPatternList.add(new DialogPattern(",", "@DIALOG_COMMA@"));
+        dialogPatternList.add(new DialogPattern(".", "@DIALOG_DOT@"));
+        dialogPatternList.add(new DialogPattern("?", "@DIALOG_QUESTION@"));
+        dialogPatternList.add(new DialogPattern("!", "@DIALOG_ACCENT@"));
 
-        for (DialogPattern dialogPattern : dialogPatternList) {
-            text = text.replaceAll(dialogPattern.getPattern(), dialogPattern.replacement);
+        List<SentencePattern> sentencePatternList = new ArrayList<>();
+        sentencePatternList.add(new SentencePattern(".", "@SENTENCE_DOT@"));
+        sentencePatternList.add(new SentencePattern("!", "@SENTENCE_ACCENT@"));
+        sentencePatternList.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
+        sentencePatternList.add(new SentencePattern(":", "@SENTENCE_COLON@"));
+
+        for (DialogPattern dialogPattern : dialogPatternList)
+            text = text.replaceAll(dialogPattern.getPattern(), dialogPattern.getReplacement());
+
+        for (SentencePattern sentencePattern : sentencePatternList)
+            text = text.replaceAll(sentencePattern.getPattern(), sentencePattern.getReplacement());
+
+        String[] specialPatterns = {
+                "@DIALOG_COMMA@",
+                "@DIALOG_DOT@",
+                "@DIALOG_QUESTION@",
+                "@DIALOG_ACCENT@",
+                "@SENTENCE_DOT@",
+                "@SENTENCE_ACCENT@",
+                "@SENTENCE_QUESTION@",
+                "@SENTENCE_COLON@",
+        };
+
+        String mixedPattern = "(.+?)("+specialPatterns[0]+")";
+        for (int i=1; i<specialPatterns.length; i++)
+            mixedPattern += "|(.+?)("+specialPatterns[i]+")";
+
+        Pattern pattern = Pattern.compile(mixedPattern);
+        Matcher matcher = pattern.matcher(text);
+
+        while (matcher.find()) {
+            String textPiece = matcher.group(1);
+            String delimiter = matcher.group(2);
+//            String textPiece = text.substring(matcher.start(), matcher.end());
+            Log.d(TAG, "delimiter: "+delimiter+", textPiece: "+textPiece);
         }
 
         return list;
     }
 
-    private static class DialogPattern {
-        protected final String replacement;
-        private final String mainCharacter;
-        public DialogPattern(String mainCharacter, String replacement) {
-            this.replacement = replacement;
+    private abstract static class TextPiecePattern {
+        private String mainCharacter;
+        private String replacement;
+
+        public TextPiecePattern(String mainCharacter, String replacement) {
             this.mainCharacter = mainCharacter;
+            this.replacement = replacement;
         }
+
+        public String getMainCharacter() {
+            return mainCharacter;
+        }
+
+        public String getReplacement() {
+            return replacement;
+        }
+
+        public abstract String getPattern();
+    }
+
+    private static class SentencePattern extends TextPiecePattern {
+        public SentencePattern(String mainCharacter, String replacement) {
+            super(mainCharacter, replacement);
+        }
+
+        @Override
         public String getPattern() {
-            return "["+mainCharacter+"]\\s+[-]\\s+";
+            return "["+getMainCharacter()+"]\\s+";
+        }
+    }
+
+    private static class DialogPattern extends TextPiecePattern {
+        public DialogPattern(String mainCharacter, String replacement) {
+            super(mainCharacter, replacement);
+        }
+
+        public String getPattern() {
+            return "["+getMainCharacter()+"]\\s+[-]\\s+";
         }
 
         @NonNull
         @Override
         public String toString() {
-            return DialogPattern.class.getSimpleName() + " { "+ this.replacement + " " + getPattern() + " }";
+            return DialogPattern.class.getSimpleName() + " { "+ getReplacement() + " " + getPattern() + " }";
         }
     }
 }
