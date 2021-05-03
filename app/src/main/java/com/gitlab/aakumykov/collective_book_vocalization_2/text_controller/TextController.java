@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.TextView;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
@@ -18,6 +19,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -65,8 +67,10 @@ public class TextController {
 
         for (Sentence aSentence : sentenceList) {
 
-            if (aSentence.isNewParagraph())
+            if (aSentence.isNewParagraph()) {
                 spannableStringBuilder.append("\n");
+                spannableStringBuilder.append("  ");
+            }
 
             SentenceSpan sentenceSpan = prepareSpanForSentence(aSentence);
 

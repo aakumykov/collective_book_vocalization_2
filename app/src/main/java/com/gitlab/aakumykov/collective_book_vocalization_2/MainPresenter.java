@@ -2,12 +2,12 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
