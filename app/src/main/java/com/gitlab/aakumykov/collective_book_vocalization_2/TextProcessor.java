@@ -8,6 +8,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -223,7 +224,7 @@ public class TextProcessor {
         return list;
     }
 
-    public static List<Sentence> splitTextToSentences(String rawText) {
+    public static List<Sentence> splitTextToSentences3(String rawText) {
 
         List<Sentence> sentenceList = new ArrayList<>();
 
@@ -344,7 +345,89 @@ public class TextProcessor {
         return sentenceList;
     }
 
+    public static List<Sentence> splitTextToSentences(String rawText) {
 
+        List<DialogPattern> dialogPatternList = new ArrayList<>();
+        dialogPatternList.add(new DialogPattern(",", "@DIALOG_COMMA@"));
+        dialogPatternList.add(new DialogPattern(".", "@DIALOG_DOT@"));
+        dialogPatternList.add(new DialogPattern("?", "@DIALOG_QUESTION@"));
+        dialogPatternList.add(new DialogPattern("!", "@DIALOG_ACCENT@"));
+
+        List<SentencePattern> sentencePatternList = new ArrayList<>();
+        sentencePatternList.add(new SentencePattern(".", "@SENTENCE_DOT@"));
+        sentencePatternList.add(new SentencePattern("!", "@SENTENCE_ACCENT@"));
+        sentencePatternList.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
+        sentencePatternList.add(new SentencePattern(":", "@SENTENCE_COLON@"));
+
+        String text = rawText;
+
+        // Заменяю
+        for (DialogPattern dialogPattern : dialogPatternList)
+            text = text.replaceAll(dialogPattern.getPattern(), dialogPattern.getReplacement());
+
+        for (SentencePattern sentencePattern : sentencePatternList)
+            text = text.replaceAll(sentencePattern.getPattern(), sentencePattern.getReplacement());
+
+        // Нахожу позиции
+        List<DelimiterPattern> delimiterPatternList = new ArrayList<>();
+
+        for (DialogPattern pattern : dialogPatternList) {
+            String replacementSearchPattern = "(" + pattern.getReplacement() + ")";
+
+            Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(text);
+
+            while (matcher.find()) {
+                int start = matcher.start();
+                int end = matcher.end();
+                String groupText = matcher.group(1);
+                Log.d(TAG, groupText+"");
+                delimiterPatternList.add(new DelimiterPattern(
+                        start,
+                        end,
+                        pattern.getPattern(),
+                        pattern.getRestoringString()
+                ));
+            }
+        }
+
+        for (SentencePattern pattern : sentencePatternList) {
+            String replacementSearchPattern = "(" + pattern.getReplacement() + ")";
+
+            Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(text);
+
+            while (matcher.find()) {
+                int start = matcher.start();
+                int end = matcher.end();
+                String groupText = matcher.group(1);
+                Log.d(TAG, groupText+"");
+                delimiterPatternList.add(new DelimiterPattern(
+                        start,
+                        end,
+                        pattern.getPattern(),
+                        pattern.getRestoringString()
+                ));
+            }
+        }
+
+
+        // Выделаю кусочки текста с соответствующими окончаниями
+        List<Sentence> sentenceList = new ArrayList<>();
+
+        Collections.sort(delimiterPatternList);
+
+        for (DelimiterPattern delimiterPattern : delimiterPatternList) {
+            String textPiece = text.substring(0, delimiterPattern.getStart());
+            textPiece += delimiterPattern.getRestoringString();
+            sentenceList.add(new Sentence(
+                    UUID.randomUUID().toString(),
+                    textPiece,
+                    false
+            ));
+            text = text.substring(delimiterPattern.getEnd(), text.length());
+        }
+
+        return sentenceList;
+    }
 
 
 
@@ -366,17 +449,8 @@ public class TextProcessor {
         }
 
         public abstract String getPattern();
-    }
 
-    private static class SentencePattern extends TextPiecePattern {
-        public SentencePattern(String mainCharacter, String replacement) {
-            super(mainCharacter, replacement);
-        }
-
-        @Override
-        public String getPattern() {
-            return "["+getMainCharacter()+"]\\s+";
-        }
+        public abstract String getRestoringString();
     }
 
     private static class DialogPattern extends TextPiecePattern {
@@ -388,10 +462,75 @@ public class TextProcessor {
             return "["+getMainCharacter()+"]\\s+[-]\\s+";
         }
 
+        @Override
+        public String getRestoringString() {
+            return getMainCharacter() + " - ";
+        }
+
         @NonNull
         @Override
         public String toString() {
             return DialogPattern.class.getSimpleName() + " { "+ getReplacement() + " " + getPattern() + " }";
+        }
+    }
+
+    private static class SentencePattern extends TextPiecePattern {
+        public SentencePattern(String mainCharacter, String replacement) {
+            super(mainCharacter, replacement);
+        }
+
+        @Override
+        public String getPattern() {
+            return "["+getMainCharacter()+"]\\s+";
+        }
+
+        @Override
+        public String getRestoringString() {
+            return getMainCharacter() + " ";
+        }
+    }
+
+
+    private static class DelimiterPattern implements Comparable<DelimiterPattern> {
+        private final int mStart;
+        private final int mEnd;
+        private final String mDelimiter;
+        private final String mRestoringString;
+
+        public DelimiterPattern(int start, int end, String delimiter, String restoringString) {
+            mStart = start;
+            mEnd = end;
+            mDelimiter = delimiter;
+            mRestoringString = restoringString;
+        }
+
+        public int getStart() {
+            return mStart;
+        }
+
+        public int getEnd() {
+            return mEnd;
+        }
+
+        public String getDelimiter() {
+            return mDelimiter;
+        }
+
+        public String getRestoringString() {
+            return mRestoringString;
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            return DelimiterPattern.class.getSimpleName() + " { " + mDelimiter + " ("+mStart+", "+mEnd+") }";
+        }
+
+        @Override
+        public int compareTo(DelimiterPattern delimiterPattern) {
+            Integer firstStartIndex = getStart();
+            Integer secondStartIndex = delimiterPattern.getStart();
+            return firstStartIndex.compareTo(secondStartIndex);
         }
     }
 }

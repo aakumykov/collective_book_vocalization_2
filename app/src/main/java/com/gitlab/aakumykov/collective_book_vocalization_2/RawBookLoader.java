@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 
 public class RawBookLoader {
 
-    public static final String PARAGRAPH_DELIMITER = "@";
+    public static final String PARAGRAPH_DELIMITER = "@PARAGRAPH@";
     private static final String TAG = RawBookLoader.class.getSimpleName();
 
     @Nullable
