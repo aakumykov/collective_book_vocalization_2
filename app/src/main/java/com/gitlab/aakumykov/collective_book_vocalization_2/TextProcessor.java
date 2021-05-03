@@ -1,13 +1,13 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
-import android.util.Log;
-
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 public class TextProcessor {
 
@@ -15,24 +15,78 @@ public class TextProcessor {
 
     public static List<Sentence> splitTextToSentences(String rawText) {
 
-        final String paragraphDelimiterPattern = "\\n";
         final String sentenceDelimiterPatternDot = "[.]\\s+"; // А другие знаки препинания?
         final String sentenceDelimiterPatternAccent = "[!]\\s+"; // А другие знаки препинания?
         final String sentenceDelimiterPatternQuestion = "[?]\\s+"; // А другие знаки препинания?
         final String dialogDelimiterPattern = "^\\s*[-]+\\s*.+$";
         final String dialogPartsDelimiterPattern = "[.!?]\\s+-\\s";
 //        final String combinedSplitPattern = "(" + sentenceDelimiterPattern + "|" + dialogDelimiterPattern + ")";
-
-        final String firstLineIndent = "  ";
+        final String firstLineIndent = "   ";
 
         List<Sentence> sentenceList = new ArrayList<>();
 
-        Arrays.stream(rawText.split(paragraphDelimiterPattern))
-                .forEach(paragraphString -> {
-                    Log.d(TAG, paragraphString);
+        String[] paragraphs = rawText.split(RawBookLoader.PARAGRAPH_DELIMITER);
+
+        Object[] paragraphsWithRedLine = Arrays.stream(paragraphs)
+                .map(new Function<String, String>() {
+                    @Override
+                    public String apply(String s) {
+                        return firstLineIndent + s;
+                    }
+                })
+                .toArray();
+
+        Object[] dotSentences = Arrays.stream(paragraphs)
+                .flatMap(new Function<String, Stream<?>>() {
+                    @Override
+                    public Stream<?> apply(String oneParagraph) {
+                        String[] dotSentences = oneParagraph.split("[.]\\s+");
+                        return Arrays.stream(dotSentences);
+                    }
+                })
+                .toArray();
+
+        Arrays.stream(paragraphs)
+                // Добавляю красную строку
+                .map(new Function<String, String>() {
+                    @Override
+                    public String apply(String s) {
+                        return firstLineIndent + s;
+                    }
+                })
+                // Разбиваю параграфы на предложения по конечной точке.
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String paragraphText) {
+                        return Arrays.stream(paragraphText.split(sentenceDelimiterPatternDot));
+                    }
+                })
+                // Оборачиваю предложения в объекты RawSentence
+                .map(new Function<String, RawSentence>() {
+                    @Override
+                    public RawSentence apply(String s) {
+                        return new RawSentence(s, ".");
+                    }
+                })
+                // Разбиваю параграфы на предложения по конечному восклицательному знаку.
+                .flatMap(new Function<RawSentence, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(RawSentence rawSentence) {
+                        return Arrays.stream(rawSentence.toString().split(sentenceDelimiterPatternAccent));
+                    }
+                })
+                // Оборачиваю предложения в объекты RawSentence
+                .map(new Function<String, RawSentence>() {
+                    @Override
+                    public RawSentence apply(String s) {
+                        return new RawSentence(s, ".");
+                    }
+                })
+                .forEach(rawSentence -> {
+//                    Log.d(TAG, paragraphString);
                     sentenceList.add(new Sentence(
                             UUID.randomUUID().toString(),
-                            paragraphString,
+                            rawSentence.toString(),
                             true
                     ));
                 });

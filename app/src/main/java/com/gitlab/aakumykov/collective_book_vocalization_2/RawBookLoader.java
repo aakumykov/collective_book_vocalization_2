@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -12,6 +13,7 @@ import javax.annotation.Nullable;
 
 public class RawBookLoader {
 
+    public static final String PARAGRAPH_DELIMITER = "@";
     private static final String TAG = RawBookLoader.class.getSimpleName();
 
     @Nullable
@@ -26,7 +28,10 @@ public class RawBookLoader {
         try {
             oneLine = bufferedReader.readLine();
             while (null != oneLine) {
-                stringBuilder.append(oneLine);
+                if (!TextUtils.isEmpty(oneLine)) {
+                    stringBuilder.append(oneLine);
+                    stringBuilder.append(PARAGRAPH_DELIMITER);
+                }
                 oneLine = bufferedReader.readLine();
             }
         }
