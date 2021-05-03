@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -19,7 +20,7 @@ public class TextProcessor {
 
     private static final String TAG = TextProcessor.class.getSimpleName();
 
-    public static List<Sentence> splitTextToSentencesOLD(String rawText) {
+    public static List<Sentence> splitTextToSentencesOLDEST(String rawText) {
 
         final String sentenceDelimiterPatternDot = "[.]\\s+"; // А другие знаки препинания?
         final String sentenceDelimiterPatternAccent = "[!]\\s+"; // А другие знаки препинания?
@@ -157,8 +158,7 @@ public class TextProcessor {
         return sentenceList;
     }
 
-
-    public static List<Sentence> splitTextToSentences(String rawText) {
+    public static List<Sentence> splitTextToSentencesOLD(String rawText) {
         List<Sentence> list = new ArrayList<>();
 
         String[] textLines = rawText.split(RawBookLoader.PARAGRAPH_DELIMITER);
@@ -222,6 +222,131 @@ public class TextProcessor {
 
         return list;
     }
+
+    public static List<Sentence> splitTextToSentences(String rawText) {
+
+        List<Sentence> sentenceList = new ArrayList<>();
+
+        Arrays.stream(rawText.split(RawBookLoader.PARAGRAPH_DELIMITER))
+                .map(new Function<String, String>() {
+                    @Override
+                    public String apply(String s) {
+                        return s;
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = ",";
+                        String[] parts = s.split("["+character+"]\\s+[-]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character + " - ";
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = ".";
+                        String[] parts = s.split("["+character+"]\\s+[-]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character + " - ";
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = "!";
+                        String[] parts = s.split("["+character+"]\\s+[-]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character + " - ";
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = "?";
+                        String[] parts = s.split("["+character+"]\\s+[-]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character + " - ";
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = ":";
+                        String[] parts = s.split("["+character+"]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character;
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = "!";
+                        String[] parts = s.split("["+character+"]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character;
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = "?";
+                        String[] parts = s.split("["+character+"]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character;
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .flatMap(new Function<String, Stream<String>>() {
+                    @Override
+                    public Stream<String> apply(String s) {
+                        String character = ".";
+                        String[] parts = s.split("["+character+"]\\s+");
+                        String[] repairedParts = new String[parts.length];
+                        for (int i=0; i<parts.length-1; i++)
+                            repairedParts[i] = parts[i] + character;
+                        repairedParts[repairedParts.length-1] = parts[parts.length-1];
+                        return Arrays.stream(repairedParts);
+                    }
+                })
+                .forEach(new Consumer<String>() {
+                    @Override
+                    public void accept(String s) {
+                        sentenceList.add(new Sentence(
+                                UUID.randomUUID().toString(),
+                                s,
+                                false
+                        ));
+                    }
+                });
+
+        return sentenceList;
+    }
+
+
+
+
 
     private abstract static class TextPiecePattern {
         private String mainCharacter;
