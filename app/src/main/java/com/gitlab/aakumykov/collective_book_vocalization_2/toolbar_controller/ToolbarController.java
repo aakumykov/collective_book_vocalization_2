@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
@@ -24,12 +25,18 @@ public class ToolbarController {
 
     public ToolbarController() {
         mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
     }
 
     @Subscribe
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
         mEventBus.unregister(this);
         mMenu = null;
+    }
+
+    @Subscribe
+    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
+        mMenu = menuCreatedEvent.getMenu();
     }
 
     @Subscribe
@@ -106,15 +113,15 @@ public class ToolbarController {
         enableButton(R.id.actionPlay);
     }
 
-    private void disableButton(int menuItemId) {
-        MenuItem menuItem = findMenuItem(menuItemId);
-        if (null != menuItem)
-            menuItem.setEnabled(false);
-    }
     private void enableButton(int menuItemId) {
         MenuItem menuItem = findMenuItem(menuItemId);
         if (null != menuItem)
             menuItem.setEnabled(true);
+    }
+    private void disableButton(int menuItemId) {
+        MenuItem menuItem = findMenuItem(menuItemId);
+        if (null != menuItem)
+            menuItem.setEnabled(false);
     }
 
     @Nullable
