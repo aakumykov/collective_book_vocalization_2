@@ -5,12 +5,11 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -19,6 +18,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
 
 import org.greenrobot.eventbus.EventBus;
@@ -37,7 +37,6 @@ public class TextController {
     private TextView mTextView;
     private Context mContext;
     private EventBus mEventBus;
-
 
     public TextController(View rootView) {
         mRootView = rootView;
@@ -60,9 +59,20 @@ public class TextController {
 
     @Subscribe
     public void displayText(TextLoadedEvent textLoadedEvent) {
+        displaySentenceList(
+                new ArrayList<>(textLoadedEvent.getSentenceList())
+        );
+    }
 
-        List<Sentence> sentenceList = new ArrayList<>(textLoadedEvent.getSentenceList());
+    @Subscribe
+    public void onTextChanged(TextChangedEvent textChangedEvent) {
+        displaySentenceList(
+                textChangedEvent.getSentenceList()
+        );
+    }
 
+
+    private void displaySentenceList(List<Sentence> sentenceList) {
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         for (Sentence aSentence : sentenceList) {
@@ -88,17 +98,6 @@ public class TextController {
         mTextView.setText(spannableStringBuilder);
 
         mEventBus.post(new TextDisplayedEvent());
-    }
-
-
-    public boolean hasText() {
-        return ! TextUtils.isEmpty(
-                mTextView.getText().toString().trim()
-            );
-    }
-
-    public void updateSentence(Sentence sentence, eSentenceMode sentenceMode) {
-        throw new RuntimeException("Не реализовано");
     }
 
     private SentenceSpan prepareSpanForSentence(Sentence sentence) {
@@ -137,94 +136,9 @@ public class TextController {
     }
 
 
-
     private void onSentenceClicked(Sentence sentence) {
-
-        if (sentence.isSelected()) {
-            sentence.setSelected(false);
-//            removeSentenceFromSelectedList(sentence);
-        }
-        else {
-            sentence.setSelected(true);
-//            addSentenceToSelectedList(sentence);
-        }
+        mEventBus.post(new SentenceClickedEvent(sentence));
     }
-
-    /*private void sendSentenceSelectionEvent() {
-        int count = mSelectedSentenceList.size();
-
-        switch (count) {
-            case 0:
-                sendNoSelectedEvent();
-                break;
-            case 1:
-                sendOneSelectedEvent();
-                break;
-            default:
-                sendMultipleSelectedEvent();
-        }
-    }
-
-    private void sendNoSelectedEvent() {
-        mEventBus.post(new NoneSentencesSelectedEvent());
-    }
-
-    private void sendOneSelectedEvent() {
-        Sentence sentence = getSingleSelectedSentence();
-
-        mEventBus.post(new OneSentenceSelectedEvent(
-                getSingleSelectedSentence()
-        ));
-    }
-
-    private void sendMultipleSelectedEvent() {
-        List<Sentence> sentenceList = getSelectedSentenceList();
-        List<eSentenceMode> sentenceModeList = new ArrayList<>();
-
-        sentenceList.stream().forEach(new Consumer<Sentence>() {
-            @Override
-            public void accept(Sentence sentence) {
-                sentenceModeList.add(sentence.getMode());
-            }
-        });
-
-        Stream<eSentenceMode> sentenceModeStream = sentenceModeList.stream().distinct();
-        if (1 == sentenceModeStream.count())
-            mEventBus.post(new MultipleSentenceSelectedEvent(
-                    sentenceList,
-                    sentenceList.get(0).getMode(),
-                    true
-            ));
-        else
-            mEventBus.post(new MultipleSentenceSelectedEvent(
-                    sentenceList,
-                    null,
-                    false
-            ));
-    }
-
-
-
-
-    private void addSentenceToSelectedList(Sentence sentence) {
-        int index = mSelectedSentenceList.indexOf(sentence);
-        if (-1 == index)
-            mSelectedSentenceList.add(sentence);
-    }
-
-    private void removeSentenceFromSelectedList(Sentence sentence) {
-        mSelectedSentenceList.remove(sentence);
-        // TODO: убрать эксперимент
-        mSelectedSentenceList.remove(sentence);
-    }
-
-    private Sentence getSingleSelectedSentence() {
-        return mSelectedSentenceList.get(0);
-    }
-
-    private List<Sentence> getSelectedSentenceList() {
-        return new ArrayList<>(mSelectedSentenceList);
-    }*/
 }
 
 

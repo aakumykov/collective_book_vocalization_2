@@ -12,12 +12,15 @@ public class MultipleSentenceSelectedEvent extends SentenceSelectedEvent {
 
     private final List<Sentence> mSentenceList = new ArrayList<>();
     @Nullable private final eSentenceMode mSentenceMode;
-    private final boolean mIsInSameMode;
+    private final boolean mIsSimilarMode;
 
-    public MultipleSentenceSelectedEvent(List<Sentence> sentenceList, eSentenceMode sentenceMode, boolean isInSameMode) {
+    public MultipleSentenceSelectedEvent(List<Sentence> sentenceList,
+                                         @Nullable eSentenceMode sentenceMode,
+                                         boolean isSimilarMode)
+    {
         mSentenceList.addAll(sentenceList);
         mSentenceMode = sentenceMode;
-        mIsInSameMode = isInSameMode;
+        mIsSimilarMode = isSimilarMode;
     }
 
 

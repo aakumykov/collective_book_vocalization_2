@@ -2,12 +2,18 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
@@ -17,6 +23,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class MainPresenter {
 
@@ -24,11 +31,14 @@ public class MainPresenter {
     private Context mAppContext;
     private EventBus mEventBus;
     private List<Sentence> mSentenceList;
+    private List<Sentence> mSelectedSentenceList;
 
 
     public MainPresenter(Context applicationContext) {
         mAppContext = applicationContext;
+
         mSentenceList = new ArrayList<>();
+        mSelectedSentenceList = new ArrayList<>();
 
         initEventBus();
     }
@@ -51,6 +61,12 @@ public class MainPresenter {
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
         EventBus.getDefault().unregister(this);
         mAppContext = null;
+    }
+
+
+    @Subscribe
+    public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
+        processSentenceClickedEvent(sentenceClickedEvent);
     }
 
 
@@ -89,4 +105,59 @@ public class MainPresenter {
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
+
+    private void processSentenceClickedEvent(SentenceClickedEvent sentenceClickedEvent) {
+        Sentence sentence = sentenceClickedEvent.getSentence();
+
+        // Объект Sentence передаётся по ссылке, так что
+        // обновлять его в списке не требуется.
+        sentence.setSelected(!sentence.isSelected());
+
+        if (sentence.isSelected())
+            mSelectedSentenceList.add(sentence);
+        else
+            mSelectedSentenceList.remove(sentence);
+
+        int selectedSentencesCount = mSelectedSentenceList.size();
+        SentenceSelectedEvent sentenceSelectedEvent;
+
+        if (0 == selectedSentencesCount) {
+            sentenceSelectedEvent = new NoneSentencesSelectedEvent();
+        }
+        else if (1 == selectedSentencesCount) {
+            sentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
+        }
+        else {
+            Object[] sentenceModes = mSelectedSentenceList
+                    .stream()
+                    .map(new Function<Sentence, eSentenceMode>() {
+                        @Override
+                        public eSentenceMode apply(Sentence sentence) {
+                            return sentence.getMode();
+                        }
+                    })
+                    .distinct()
+                    .toArray();
+
+            int sentenceModesCount = sentenceModes.length;
+
+            if (1 == sentenceModesCount) {
+                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                    mSelectedSentenceList,
+                    (eSentenceMode) sentenceModes[0],
+                    true
+                );
+            }
+            else {
+                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                        mSelectedSentenceList,
+                        null,
+                        false
+                );
+            }
+        }
+
+        mEventBus.post(new TextChangedEvent(mSentenceList));
+        mEventBus.post(sentenceSelectedEvent);
+    }
 }
