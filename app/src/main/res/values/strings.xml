@@ -6,4 +6,6 @@
     <string name="menu_item_play">Прослушивание</string>
     <string name="assign_artist_dialog_title">Назначьте артиста</string>
     <string name="error_loading_book">Ошибка загрузки книги</string>
+    <string name="characters_assign_dialog_title">Персонажи</string>
+    <string name="add_new_character_input_hint">Имя нового персонажа</string>
 </resources>
