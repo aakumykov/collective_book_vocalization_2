@@ -61,6 +61,11 @@ public class MainActivity extends AppCompatActivity {
             presenter = new MainPresenter(getApplicationContext());
             viewModel.storePresenter(presenter);
         }
+
+        mViewBinding.floatingActionButton3.setOnClickListener(v -> {
+            CharacterAssignDialogueFragment dialogueFragment = new CharacterAssignDialogueFragment();
+            dialogueFragment.show(getSupportFragmentManager(), "chAssDlg");
+        });
     }
 
     @Override
