@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CollectiveBookVocalization2</string>
+    <string name="app_name">Коллективная озвучка книг 2</string>
     <string name="loading_book">Загружаем книгу</string>
     <string name="menu_item_artist">Актёр</string>
     <string name="menu_item_mic">Озвучка</string>
