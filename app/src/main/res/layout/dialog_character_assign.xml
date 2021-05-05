@@ -21,19 +21,17 @@
             android:padding="16dp" />
     </ScrollView>
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline2"
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/addControlsGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_begin="60dp" />
+        app:constraint_referenced_ids="addCharacterImage,addCharacterText" />
 
     <ImageView
         android:id="@+id/addCharacterImage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="@dimen/add_new_character_padding"
-        app:layout_constraintEnd_toStartOf="@+id/guideline2"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/scrollView"
         app:srcCompat="@drawable/ic_add" />
@@ -50,30 +48,53 @@
         app:layout_constraintStart_toEndOf="@+id/addCharacterImage"
         app:layout_constraintTop_toBottomOf="@+id/scrollView" />
 
-    <ProgressBar
-        android:id="@+id/addNewCharacterThrobber"
-        style="?android:attr/progressBarStyle"
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/nameInputGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/addNewCharacterNameInput"
-        app:layout_constraintEnd_toStartOf="@+id/guideline2"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/addCharacterImage"
+        app:constraint_referenced_ids="sendControl,throbber,nameInput,errorIcon"
         tools:visibility="visible" />
 
     <EditText
-        android:id="@+id/addNewCharacterNameInput"
+        android:id="@+id/nameInput"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ems="10"
         android:hint="@string/add_new_character_input_hint"
         android:inputType="textPersonName"
         android:padding="@dimen/add_new_character_padding"
+        app:layout_constraintEnd_toStartOf="@+id/errorIcon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/addCharacterText" />
+
+    <ImageView
+        android:id="@+id/errorIcon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/nameInput"
+        app:layout_constraintEnd_toStartOf="@+id/throbber"
+        app:layout_constraintTop_toTopOf="@+id/nameInput"
+        app:srcCompat="@drawable/ic_error" />
+
+    <ProgressBar
+        android:id="@+id/throbber"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/nameInput"
+        app:layout_constraintEnd_toStartOf="@+id/sendControl"
+        app:layout_constraintTop_toTopOf="@+id/nameInput" />
+
+    <ImageView
+        android:id="@+id/sendControl"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:layout_constraintBottom_toBottomOf="@+id/nameInput"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline2"
-        app:layout_constraintTop_toBottomOf="@+id/addCharacterText"
-        tools:visibility="visible" />
+        app:layout_constraintTop_toTopOf="@+id/nameInput"
+        app:srcCompat="@drawable/ic_send" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

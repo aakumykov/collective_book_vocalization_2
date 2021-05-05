@@ -35,5 +35,6 @@
 
     <color name="saved_sentence_fg">#2E7D32</color>
     <color name="saved_sentence_bg">@color/default_background_color</color>
+    <color name="error_icon">#F44336</color>
 
 </resources>
