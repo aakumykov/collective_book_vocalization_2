@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -23,6 +24,7 @@ public class NewCharacterDialogue extends DialogFragment {
     private DialogNewCharacterBinding mViewBinding;
     private EventBus mEventBus;
 
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +32,12 @@ public class NewCharacterDialogue extends DialogFragment {
         prepareLayout();
         prepareCallbacks();
         prepareEventBus(); // !должно стоять после prepareLayout()
+    }
+
+    @Override
+    public void onCancel(@NonNull DialogInterface dialog) {
+        super.onCancel(dialog);
+        HTMLoader.clearEvents();
     }
 
     @Override
@@ -66,6 +74,7 @@ public class NewCharacterDialogue extends DialogFragment {
         mEventBus = EventBus.getDefault();
         mEventBus.register(this);
     }
+
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void onWorkProgress(HTMLoaderProgressEvent event) {

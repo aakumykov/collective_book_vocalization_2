@@ -34,4 +34,10 @@ public class HTMLoader {
 
         }).start();
     }
+
+    public static void clearEvents() {
+        sEventBus.removeStickyEvent(HTMLoaderSuccessEvent.class);
+        sEventBus.removeStickyEvent(HTMLoaderErrorEvent.class);
+        sEventBus.removeStickyEvent(HTMLoaderProgressEvent.class);
+    }
 }
