@@ -2,7 +2,6 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,6 +16,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoaderSu
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 public class NewCharacterDialogue extends DialogFragment {
 
@@ -27,11 +27,9 @@ public class NewCharacterDialogue extends DialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mEventBus = EventBus.getDefault();
-        mEventBus.register(this);
-
         prepareLayout();
         prepareCallbacks();
+        prepareEventBus(); // !должно стоять после prepareLayout()
     }
 
     @Override
@@ -58,28 +56,33 @@ public class NewCharacterDialogue extends DialogFragment {
             ViewUtils.hide(mViewBinding.errorView);
             ViewUtils.hide(mViewBinding.textView);
 
-            HTMLoader.getPage("http://opennet.ru");
+            // "http://opennet.ru"
+            HTMLoader.getPage(4);
 //            mEventBus.post(new HTMLoaderSuccessEvent(":-)"));
         });
     }
 
-    @Subscribe
-    public void onWorkProgress(HTMLoaderProgressEvent event) {
-        ViewUtils.show(mViewBinding.dncProgressBar);
+    private void prepareEventBus() {
+        mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
     }
 
-    @Subscribe
+    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
+    public void onWorkProgress(HTMLoaderProgressEvent event) {
+        ViewUtils.show(mViewBinding.progressBar);
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void onWorkSuccess(HTMLoaderSuccessEvent event) {
-//        ViewUtils.hide(mViewBinding.progressBar);
-        mViewBinding.dncProgressBar.setVisibility(View.GONE);
-        String message = event.getMessage();
-        mViewBinding.textView.setText(message);
+        ViewUtils.hide(mViewBinding.progressBar);
+
+        mViewBinding.textView.setText(event.getMessage());
         ViewUtils.show(mViewBinding.textView);
     }
 
-    @Subscribe
+    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void onWorkError(HTMLoaderErrorEvent event) {
-        ViewUtils.hide(mViewBinding.dncProgressBar);
+        ViewUtils.hide(mViewBinding.progressBar);
 
         mViewBinding.errorView.setText(event.getErrorMsg());
         ViewUtils.show(mViewBinding.errorView);

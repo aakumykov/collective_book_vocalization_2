@@ -15,17 +15,20 @@ public class HTMLoader {
         sEventBus = EventBus.getDefault();
     }
 
-    public static void getPage(String s) {
-        sEventBus.post(new HTMLoaderProgressEvent());
+    public static void getPage(long timeout) {
 
         new Thread(() -> {
 
             try {
-                TimeUnit.SECONDS.sleep(1);
-                sEventBus.post(new HTMLoaderSuccessEvent("Успех"));
+                sEventBus.postSticky(new HTMLoaderProgressEvent());
+                TimeUnit.SECONDS.sleep(timeout);
+
+                sEventBus.removeStickyEvent(HTMLoaderProgressEvent.class);
+                sEventBus.postSticky(new HTMLoaderSuccessEvent("Успех"));
             }
             catch (InterruptedException e) {
-                sEventBus.post(new HTMLoaderErrorEvent(e.getMessage()));
+                sEventBus.removeStickyEvent(HTMLoaderProgressEvent.class);
+                sEventBus.postSticky(new HTMLoaderErrorEvent(e.getMessage()));
                 Log.e(TAG, e.getMessage(), e);
             }
 
