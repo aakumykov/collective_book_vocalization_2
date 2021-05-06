@@ -78,7 +78,9 @@ public class CharacterAssignDialogueFragment extends DialogFragment {
     }
 
     private void onAddCharacterClicked() {
-        showNewCharacterForm();
+//        showNewCharacterForm();
+        NewCharacterDialogue newCharacterDialogue = new NewCharacterDialogue();
+        newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
     private void showNewCharacterForm() {
