@@ -63,8 +63,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         mViewBinding.floatingActionButton3.setOnClickListener(v -> {
-            CharacterAssignDialogueFragment dialogueFragment = new CharacterAssignDialogueFragment();
-            dialogueFragment.show(getSupportFragmentManager(), "characterAssigningDialogue");
+            CharacterAssignDialogueFragment characterAssignDialogue = new CharacterAssignDialogueFragment();
+            characterAssignDialogue.show(getSupportFragmentManager(), "characterAssigningDialogue");
         });
     }
 
