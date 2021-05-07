@@ -3,6 +3,8 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +15,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNew
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
 
 import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 public class NewCharacterDialogue extends DialogFragment {
 
@@ -39,7 +42,7 @@ public class NewCharacterDialogue extends DialogFragment {
     public void onDestroy() {
         super.onDestroy();
         mViewBinding = null;
-//        mEventBus.unregister(this);
+        mEventBus.unregister(this);
     }
 
     @NonNull @Override
@@ -55,14 +58,47 @@ public class NewCharacterDialogue extends DialogFragment {
     }
 
     private void prepareCallbacks() {
-        mViewBinding.buttonAdd.setOnClickListener(v -> {
+        mViewBinding.buttonAdd.setOnClickListener(this::onAddButtonClicked);
+    }
 
-        });
+    private void onAddButtonClicked(View view) {
+
+        String name = mViewBinding.nameInput.getText().toString();
+
+        if (!TextUtils.isEmpty(name)) {
+            hideErrorMsg();
+            mEventBus.post(new AddNewCharacterRequestEvent(name));
+        }
+        else {
+            showError(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
+        }
+    }
+
+    private void hideErrorMsg() {
+        mViewBinding.errorView.setVisibility(View.GONE);
+    }
+
+    private void showError(int stringResourceId) {
+        showError(getString(stringResourceId));
+    }
+
+    private void showError(String errorMsg) {
+        mViewBinding.errorView.setText(errorMsg);
+        mViewBinding.errorView.setVisibility(View.VISIBLE);
     }
 
     private void prepareEventBus() {
-//        mEventBus = EventBus.getDefault();
-//        mEventBus.register(this);
+        mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
     }
 
+    @Subscribe
+    public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
+        dismiss();
+    }
+
+    @Subscribe
+    public void onNewCharacterError(AddNewCharacterErrorEvent event) {
+        showError(event.getErrorMsg());
+    }
 }

@@ -10,4 +10,6 @@
     <string name="add_new_character_input_hint">Имя нового персонажа</string>
     <string name="NEW_CHARACTER_DIALOGUE_new_character_name">Имя нового пеосонажа</string>
     <string name="NEW_CHARACTER_DIALOGUE_add_button_text">Добавить</string>
+    <string name="NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error">Введите текст</string>
+    <string name="NEW_CHARACTER_DIALOGUE_character_already_exists_error">Такой персонаж уже есть</string>
 </resources>

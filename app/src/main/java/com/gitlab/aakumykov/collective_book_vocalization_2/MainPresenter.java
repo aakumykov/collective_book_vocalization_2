@@ -32,6 +32,7 @@ public class MainPresenter {
     private EventBus mEventBus;
     private List<Sentence> mSentenceList;
     private List<Sentence> mSelectedSentenceList;
+    private Book mBook;
 
 
     public MainPresenter(Context applicationContext) {
@@ -51,15 +52,15 @@ public class MainPresenter {
 
     @Subscribe
     public void onViewStarted(ActivityStartedEvent activityStartedEvent) {
-        if (!mSentenceList.isEmpty())
-            continueWork();
-        else
+        if (mSentenceList.isEmpty())
             startWork();
+        else
+            continueWork();
     }
 
     @Subscribe
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
-        EventBus.getDefault().unregister(this);
+        mEventBus.unregister(this);
         mAppContext = null;
     }
 
@@ -83,6 +84,29 @@ public class MainPresenter {
     @Subscribe
     public void onPlayButtonClicked(PlayButtonEvent playButtonEvent) {
 
+    }
+
+
+
+    @Subscribe
+    public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
+
+        try {
+            mBook.addCharacter(event.getName());
+            mEventBus.post(new AddNewCharacterSuccessEvent());
+        }
+        catch (Book.CharacterNameIsEmptyException e) {
+            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
+            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+        }
+        catch (Book.CharacterAlreadyExistsException e) {
+            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
+            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+        }
+        catch (Book.CharacterNameException e) {
+            mEventBus.post(new AddNewCharacterErrorEvent(ExceptionUtils.getMessage(e)));
+            e.printStackTrace();
+        }
     }
 
 

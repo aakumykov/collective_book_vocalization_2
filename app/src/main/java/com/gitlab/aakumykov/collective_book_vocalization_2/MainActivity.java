@@ -73,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         mEventBus.register(this);
         mEventBus.post(new ActivityStartedEvent());
+        mEventBus.post(new AddNewCharacterRequestEvent("345"));
     }
 
     @Override
