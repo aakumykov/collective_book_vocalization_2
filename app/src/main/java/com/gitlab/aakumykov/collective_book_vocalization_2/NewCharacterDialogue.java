@@ -3,7 +3,6 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,7 +21,6 @@ import org.greenrobot.eventbus.ThreadMode;
 
 public class NewCharacterDialogue extends DialogFragment {
 
-    private static final String TAG = NewCharacterDialogue.class.getSimpleName();
     private DialogNewCharacterBinding mViewBinding;
     private EventBus mEventBus;
 
@@ -66,32 +64,9 @@ public class NewCharacterDialogue extends DialogFragment {
             ViewUtils.hide(mViewBinding.errorView);
             ViewUtils.hide(mViewBinding.textView);
 
-            String url = "http://opennet.ru";
-//            HTMLoader.getPage(4);
-
-//            showProgressBar();
-
-            HTMLoader.getHTML(url);
-                    /*.subscribe(new Observer<String>() {
-                        @Override
-                        public void onCompleted() {
-                            hideProgressBar();
-                        }
-
-                        @Override
-                        public void onError(Throwable e) {
-                            hideProgressBar();
-                            String errorMsg = ExceptionUtils.getMessage(e);
-                            showError(errorMsg);
-                            Log.e(TAG, errorMsg, e);
-                        }
-
-                        @Override
-                        public void onNext(String s) {
-                            hideProgressBar();
-                            showInfo(s);
-                        }
-                    });*/
+            // "http://opennet.ru"
+            HTMLoader.getPage(4);
+//            mEventBus.post(new HTMLoaderSuccessEvent(":-)"));
         });
     }
 
@@ -120,24 +95,5 @@ public class NewCharacterDialogue extends DialogFragment {
 
         mViewBinding.errorView.setText(event.getErrorMsg());
         ViewUtils.show(mViewBinding.errorView);
-    }
-
-
-    private void showProgressBar() {
-        mViewBinding.progressBar.setVisibility(View.VISIBLE);
-    }
-
-    private void hideProgressBar() {
-        mViewBinding.progressBar.setVisibility(View.GONE);
-    }
-
-    private void showInfo(String text) {
-        mViewBinding.textView.setText(text);
-        mViewBinding.textView.setVisibility(View.VISIBLE);
-    }
-
-    private void showError(String errorMsg) {
-        mViewBinding.errorView.setText(errorMsg);
-        mViewBinding.errorView.setVisibility(View.VISIBLE);
     }
 }

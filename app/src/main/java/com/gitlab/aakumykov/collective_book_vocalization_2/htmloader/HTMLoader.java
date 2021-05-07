@@ -4,11 +4,7 @@ import android.util.Log;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
-
-import rx.Observable;
-
 
 public class HTMLoader {
 
@@ -37,32 +33,6 @@ public class HTMLoader {
             }
 
         }).start();
-    }
-    
-    /*public static Observable<String> getHTML(String url) {
-
-        return Observable.fromCallable(new Callable<String>() {
-            @Override
-            public String call() throws Exception {
-
-                new Thread(() -> {
-
-
-
-                }).start();
-
-            }
-        });
-    }*/
-
-    public static void getHTML(String url) {
-
-        new Observable.fromCallable(new Callable<String>() {
-            @Override
-            public String call() throws Exception {
-                return null;
-            }
-        })
     }
 
     public static void clearEvents() {
