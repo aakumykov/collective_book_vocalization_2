@@ -8,4 +8,6 @@
     <string name="error_loading_book">Ошибка загрузки книги</string>
     <string name="characters_assign_dialog_title">Персонажи</string>
     <string name="add_new_character_input_hint">Имя нового персонажа</string>
+    <string name="NEW_CHARACTER_DIALOGUE_new_character_name">Имя нового пеосонажа</string>
+    <string name="NEW_CHARACTER_DIALOGUE_add_button_text">Добавить</string>
 </resources>
