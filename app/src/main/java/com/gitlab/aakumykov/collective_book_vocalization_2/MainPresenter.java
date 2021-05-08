@@ -8,6 +8,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.Acti
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;

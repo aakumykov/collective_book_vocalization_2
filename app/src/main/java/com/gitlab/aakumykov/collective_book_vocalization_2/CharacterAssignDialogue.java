@@ -15,6 +15,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.NewCharacterDialogue;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -86,20 +88,21 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     @Subscribe
-    public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
-        addNameToList(event.getName());
+    public void onNewCharacterAdded(AddNewCharacterSuccessEvent event) {
+        String name = event.getName();
+        mCharactersList.add(name);
+        displayCharacter(name);
     }
 
 
     private void prepareView(@Nullable Bundle savedInstanceState) {
         mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
 
-        if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST)) {
+        if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST))
             mCharactersList.addAll(savedInstanceState.getStringArrayList(CHARACTERS_LIST));
-        }
 
         for (String characterName : mCharactersList)
-            addNameToList(characterName);
+            displayCharacter(characterName);
     }
 
     private void prepareCallbacks() {
@@ -118,7 +121,8 @@ public class CharacterAssignDialogue extends DialogFragment {
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
-    private void addNameToList(@NonNull String name) {
+    private void displayCharacter(@NonNull String name) {
+
         Context context = getContext();
         if (null == context)
             return;

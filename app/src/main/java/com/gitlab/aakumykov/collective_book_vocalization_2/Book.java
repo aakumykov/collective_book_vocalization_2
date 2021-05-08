@@ -2,19 +2,23 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.text.TextUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class Book {
 
+    private static final String TAG = Book.class.getSimpleName();
     private List<String> mCharactersList;
 
     public Book() {
-        mCharactersList = Arrays.asList(
+        // Требуется именно такой способ создания списка-заглушки,
+        // так как просто Arrays.asList() выдаёт неизменяемый список.
+        mCharactersList = new ArrayList(Arrays.asList(
                 "Автор",
                 "Бобик",
                 "Барбос"
-        );
+        ));
     }
 
 
