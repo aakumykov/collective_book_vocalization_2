@@ -14,9 +14,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -33,6 +33,7 @@ public class MainPresenter {
     private List<Sentence> mSentenceList;
     private List<Sentence> mSelectedSentenceList;
     private Book mBook;
+    private iMainView mMainView;
 
 
     public MainPresenter(Context applicationContext) {
@@ -51,8 +52,11 @@ public class MainPresenter {
     }
 
 
+    // Запуск и остановка "экрана"
     @Subscribe
     public void onViewStarted(ActivityStartedEvent activityStartedEvent) {
+        mMainView = activityStartedEvent.getMainView();
+
         if (mSentenceList.isEmpty())
             startWork();
         else
@@ -62,33 +66,36 @@ public class MainPresenter {
     @Subscribe
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
         mEventBus.unregister(this);
+        mMainView = null;
         mAppContext = null;
     }
 
 
+    // "Нажатие" предложений
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
         processSentenceClickedEvent(sentenceClickedEvent);
     }
 
 
+    // Нажатие кнопок панели инструментов
     @Subscribe
-    public void onArtistButtonClicked(ArtistButtonEvent artistButtonEvent) {
+    public void onCharacterButtonClicked(CharacterButtonClickedEvent characterButtonClickedEvent) {
+        mMainView.showCharacterAssignDialogue(mBook.getCharactersList());
+    }
+
+    @Subscribe
+    public void onRecordButtonClicked(RecordButtonClickedEvent recordButtonClickedEvent) {
 
     }
 
     @Subscribe
-    public void onRecordButtonClicked(RecordButtonEvent recordButtonEvent) {
-
-    }
-
-    @Subscribe
-    public void onPlayButtonClicked(PlayButtonEvent playButtonEvent) {
+    public void onPlayButtonClicked(PlayButtonClickedEvent playButtonClickedEvent) {
 
     }
 
 
-
+    // Запрос на добавление пользователя
     @Subscribe
     public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
 
@@ -110,6 +117,7 @@ public class MainPresenter {
             e.printStackTrace();
         }
     }
+
 
 
     private void startWork() {
@@ -186,4 +194,5 @@ public class MainPresenter {
         mEventBus.post(new TextChangedEvent(mSentenceList));
         mEventBus.post(sentenceSelectedEvent);
     }
+
 }

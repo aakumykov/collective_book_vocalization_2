@@ -19,12 +19,25 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCha
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CharacterAssignDialogue extends DialogFragment {
 
     private static final String TAG = CharacterAssignDialogue.class.getSimpleName();
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
+    private List<String> mCharactersList;
+
+
+    public CharacterAssignDialogue() {
+        mCharactersList = new ArrayList<>();
+    }
+
+    public CharacterAssignDialogue(List<String> charactersList) {
+        mCharactersList = new ArrayList<>(charactersList);
+    }
 
 
     @Override
@@ -36,17 +49,12 @@ public class CharacterAssignDialogue extends DialogFragment {
         prepareCallbacks();
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-
-        mViewBinding = null;
-    }
-
     @NonNull @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle(R.string.characters_assign_dialog_title).setView(mViewBinding.getRoot());
+        builder
+                .setTitle(R.string.characters_assign_dialog_title)
+                .setView(mViewBinding.getRoot());
         return builder.create();
     }
 
@@ -62,6 +70,13 @@ public class CharacterAssignDialogue extends DialogFragment {
         mEventBus.unregister(this);
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        mViewBinding = null;
+    }
+
 
     @Subscribe
     public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
@@ -70,8 +85,11 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     private void prepareView() {
-        mViewBinding = DialogCharacterAssignBinding
-                .inflate(requireActivity().getLayoutInflater());
+        mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
+
+        for (String characterName : mCharactersList) {
+            addNameToList(characterName);
+        }
     }
 
     private void prepareCallbacks() {

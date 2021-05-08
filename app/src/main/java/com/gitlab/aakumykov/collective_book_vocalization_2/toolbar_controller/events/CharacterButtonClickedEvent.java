@@ -1,4 +1,4 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events;
 
-public class PlayButtonEvent extends ToolbarButtonEvent {
+public class CharacterButtonClickedEvent extends ToolbarButtonEvent {
 }

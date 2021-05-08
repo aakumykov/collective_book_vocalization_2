@@ -1,13 +1,11 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -21,19 +19,22 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.HideP
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ArtistButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class MainActivity extends AppCompatActivity {
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity implements iMainView {
 
     private static final int HIGH_EVENT_PRIORITY = 100;
     private static final int LOW_EVENT_PRIORITY = 10;
     private ActivityMainBinding mViewBinding;
     private EventBus mEventBus;
+    private MainPresenter mPresenter;
 
 
     @Override
@@ -52,27 +53,21 @@ public class MainActivity extends AppCompatActivity {
 
         ToolbarController toolbarController = new ToolbarController();
 
-        MainPresenter presenter;
         if (viewModel.hasPresenter()) {
-            presenter = viewModel.getPresenter();
-            presenter.initEventBus();
+            mPresenter = viewModel.getPresenter();
+            mPresenter.initEventBus();
         }
         else {
-            presenter = new MainPresenter(getApplicationContext());
-            viewModel.storePresenter(presenter);
+            mPresenter = new MainPresenter(getApplicationContext());
+            viewModel.storePresenter(mPresenter);
         }
-
-        mViewBinding.floatingActionButton3.setOnClickListener(v -> {
-            CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue();
-            characterAssignDialogue.show(getSupportFragmentManager(), "characterAssigningDialogue");
-        });
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         mEventBus.register(this);
-        mEventBus.post(new ActivityStartedEvent());
+        mEventBus.post(new ActivityStartedEvent(this));
     }
 
     @Override
@@ -98,13 +93,13 @@ public class MainActivity extends AppCompatActivity {
         EventBus eventBus = EventBus.getDefault();
 
         if (R.id.actionArtist == itemId) {
-            eventBus.post(new ArtistButtonEvent());
+            eventBus.post(new CharacterButtonClickedEvent());
         }
         else if (R.id.actionRecord == itemId) {
-            eventBus.post(new RecordButtonEvent());
+            eventBus.post(new RecordButtonClickedEvent());
         }
         else if (R.id.actionPlay == itemId) {
-            eventBus.post(new PlayButtonEvent());
+            eventBus.post(new PlayButtonClickedEvent());
         }
         else {
             super.onOptionsItemSelected(item);
@@ -127,21 +122,6 @@ public class MainActivity extends AppCompatActivity {
         setMessageBackgroundColor(R.color.error_msg_bg);
     }
 
-
-    public void showArtistAssignDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(R.string.assign_artist_dialog_title);
-        builder.setItems(
-                ArtistsProvider.getArtistNames(),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-
-                    }
-                }
-        );
-        builder.create().show();
-    }
 
 
     private void showProgressMessage(String text) {
@@ -186,5 +166,15 @@ public class MainActivity extends AppCompatActivity {
         mViewBinding.messageView.setBackgroundColor(
                 ResourcesCompat.getColor(getResources(), colorId, null)
         );
+    }
+
+
+    // iMainView
+    @Override
+    public void showCharacterAssignDialogue(List<String> charactersList) {
+        CharacterAssignDialogue characterAssignDialogue =
+                new CharacterAssignDialogue(charactersList);
+        characterAssignDialogue.show(getSupportFragmentManager(), "cad");
+
     }
 }
