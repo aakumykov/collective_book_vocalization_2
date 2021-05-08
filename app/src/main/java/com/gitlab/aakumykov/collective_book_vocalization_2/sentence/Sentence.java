@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 
 public class Sentence {
@@ -12,6 +13,7 @@ public class Sentence {
     private String mArtistId;
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
     private boolean mIsSelected = false;
+    private Character mCharacter;
 
 
     public Sentence(String key, String text, boolean isNewParagraph) {
@@ -24,17 +26,6 @@ public class Sentence {
     public eSentenceMode getMode() {
         return mSentenceMode;
     }
-
-    public void setSentenceMode(eSentenceMode sentenceMode) {
-        mSentenceMode = sentenceMode;
-    }
-
-/*
-    public boolean is(eSentenceMode mode) {
-        return mSentenceMode.equals(mode);
-    }
-*/
-
 
     public String getText() {
         return mText;
@@ -50,6 +41,11 @@ public class Sentence {
 
     public void setSelected(boolean isSelected) {
         mIsSelected = isSelected;
+    }
+
+    public void assignCharacter(@NonNull Character character) {
+        mCharacter = character;
+        mSentenceMode = eSentenceMode.ASSIGNED;
     }
 
 
@@ -85,4 +81,5 @@ public class Sentence {
 
         return stringBuilder.toString();
     }
+
 }

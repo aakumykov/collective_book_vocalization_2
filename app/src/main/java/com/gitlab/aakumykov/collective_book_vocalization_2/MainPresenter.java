@@ -2,6 +2,9 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
@@ -12,7 +15,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
@@ -31,12 +33,18 @@ import java.util.function.Function;
 public class MainPresenter {
 
     private static final String TAG = MainPresenter.class.getSimpleName();
+
+    private iMainView mMainView;
     private Context mAppContext;
     private EventBus mEventBus;
+
     private List<Sentence> mSentenceList;
-    private List<Sentence> mSelectedSentenceList;
+    private List<Sentence> mSelectedSentencesList;
+    private eSelectionMode mSelectionMode = eSelectionMode.NONE;
+
     private Book mBook;
-    private iMainView mMainView;
+
+    // Не очень красивое поле, для удобства
     private SentenceSelectedEvent mSentenceSelectedEvent;
 
 
@@ -44,7 +52,7 @@ public class MainPresenter {
         mAppContext = applicationContext;
 
         mSentenceList = new ArrayList<>();
-        mSelectedSentenceList = new ArrayList<>();
+        mSelectedSentencesList = new ArrayList<>();
         mBook = new Book();
 
         initEventBus();
@@ -78,7 +86,21 @@ public class MainPresenter {
     // "Нажатие" предложений
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
-        processSentenceClickedEvent(sentenceClickedEvent);
+        Sentence sentence = sentenceClickedEvent.getSentence();
+
+        /* Объект Sentence передаётся по ссылке, так что
+           обновлять его в списке не требуется. */
+        sentence.setSelected(!sentence.isSelected());
+
+        if (sentence.isSelected())
+            mSelectedSentencesList.add(sentence);
+        else
+            mSelectedSentencesList.remove(sentence);
+
+        detectSelectionMode();
+
+        postSentenceSelectionEvent(sentence);
+        postUpdateTextViewEvent();
     }
 
 
@@ -123,6 +145,34 @@ public class MainPresenter {
     }
 
 
+    // Выбран "назначаемый" пользователь
+    @Subscribe
+    public void onCharacterSelected(CharacterSelectedEvent characterSelectedEvent) {
+        switch (mSelectionMode) {
+            case SINGLE:
+            case MULTIPLE:
+                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
+                break;
+            case MIXED:
+                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
+                break;
+            default:
+                throw new RuntimeException("Некорректный режим выделения предложений");
+        }
+    }
+
+    private void assignCharacterToSelectedSentences(@NonNull Character character) {
+        for (Sentence sentence : mSelectedSentencesList) {
+            sentence.assignCharacter(character);
+            sentence.setSelected(false);
+        }
+        postUpdateTextViewEvent();
+    }
+
+    private void assignCharacterToMixedSelectedSentences(@NonNull Character character) {
+
+    }
+
 
     private void startWork() {
         mEventBus.post(new ProgressEvent(R.string.loading_book));
@@ -147,28 +197,19 @@ public class MainPresenter {
     }
 
 
-    private void processSentenceClickedEvent(SentenceClickedEvent sentenceClickedEvent) {
-        Sentence sentence = sentenceClickedEvent.getSentence();
-
-        // Объект Sentence передаётся по ссылке, так что
-        // обновлять его в списке не требуется.
-        sentence.setSelected(!sentence.isSelected());
-
-        if (sentence.isSelected())
-            mSelectedSentenceList.add(sentence);
-        else
-            mSelectedSentenceList.remove(sentence);
-
-        int selectedSentencesCount = mSelectedSentenceList.size();
+    private void detectSelectionMode() {
+        int selectedSentencesCount = mSelectedSentencesList.size();
 
         if (0 == selectedSentencesCount) {
-            mSentenceSelectedEvent = new NoneSentencesSelectedEvent();
+            mSelectionMode = eSelectionMode.NONE;
+//            mSentenceSelectedEvent = new NoneSentencesSelectedEvent();
         }
         else if (1 == selectedSentencesCount) {
-            mSentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
+            mSelectionMode = eSelectionMode.SINGLE;
+//            mSentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
         }
         else {
-            Object[] sentenceModes = mSelectedSentenceList
+            Object[] sentenceModes = mSelectedSentencesList
                     .stream()
                     .map(new Function<Sentence, eSentenceMode>() {
                         @Override
@@ -182,23 +223,46 @@ public class MainPresenter {
             int sentenceModesCount = sentenceModes.length;
 
             if (1 == sentenceModesCount) {
-                mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
-                    mSelectedSentenceList,
-                    (eSentenceMode) sentenceModes[0],
-                    true
-                );
+                mSelectionMode = eSelectionMode.MULTIPLE;
+                /*mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                        mSelectedSentenceList,
+                        (eSentenceMode) sentenceModes[0],
+                        true
+                );*/
             }
             else {
-                mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                mSelectionMode = eSelectionMode.MIXED;
+                /*mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
                         mSelectedSentenceList,
                         null,
                         false
-                );
+                );*/
             }
         }
 
-        mEventBus.post(new TextChangedEvent(mSentenceList));
+    }
+
+    private void postSentenceSelectionEvent(Sentence sentence) {
+
+        switch (mSelectionMode) {
+            case NONE:
+                mSentenceSelectedEvent = new NoneSentencesSelectedEvent();
+                break;
+            case SINGLE:
+                mSentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
+                break;
+            case MULTIPLE:
+                break;
+            case MIXED:
+                break;
+            default:
+                throw new RuntimeException("Неизвестное значение mSelectionMode: "+mSelectionMode);
+        }
+
         mEventBus.post(mSentenceSelectedEvent);
     }
 
+    private void postUpdateTextViewEvent() {
+        mEventBus.post(new TextChangedEvent(mSentenceList));
+    }
 }

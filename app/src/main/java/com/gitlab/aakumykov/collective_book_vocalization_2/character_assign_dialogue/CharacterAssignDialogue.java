@@ -148,13 +148,14 @@ public class CharacterAssignDialogue extends DialogFragment {
 
         textView.setText(character.getName());
 
-        textView.setOnClickListener(v -> onListItemClicked());
+        textView.setOnClickListener(v -> onCharacterClicked(character));
 
         mViewBinding.listContainer.addView(textView);
     }
 
-    private void onListItemClicked() {
-
+    private void onCharacterClicked(@NonNull Character character) {
+        mEventBus.post(new CharacterSelectedEvent(character));
+        dismiss();
     }
 }
 
