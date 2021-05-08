@@ -18,6 +18,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCha
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,18 +26,18 @@ import java.util.List;
 public class CharacterAssignDialogue extends DialogFragment {
 
     private static final String TAG = CharacterAssignDialogue.class.getSimpleName();
+    private static final String CHARACTERS_LIST = "CHARACTERS_LIST";
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
-    private List<String> mCharactersList;
+    private final ArrayList<String> mCharactersList = new ArrayList<>();
 
 
     public CharacterAssignDialogue() {
-        mCharactersList = new ArrayList<>();
     }
 
     public CharacterAssignDialogue(List<String> charactersList) {
-        mCharactersList = new ArrayList<>(charactersList);
+        mCharactersList.addAll(charactersList);
     }
 
 
@@ -45,7 +46,7 @@ public class CharacterAssignDialogue extends DialogFragment {
         super.onCreate(savedInstanceState);
         mEventBus = EventBus.getDefault();
 
-        prepareView();
+        prepareView(savedInstanceState);
         prepareCallbacks();
     }
 
@@ -71,6 +72,12 @@ public class CharacterAssignDialogue extends DialogFragment {
     }
 
     @Override
+    public void onSaveInstanceState(@NonNull @NotNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList(CHARACTERS_LIST, mCharactersList);
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
 
@@ -84,12 +91,15 @@ public class CharacterAssignDialogue extends DialogFragment {
     }
 
 
-    private void prepareView() {
+    private void prepareView(@Nullable Bundle savedInstanceState) {
         mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
 
-        for (String characterName : mCharactersList) {
-            addNameToList(characterName);
+        if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST)) {
+            mCharactersList.addAll(savedInstanceState.getStringArrayList(CHARACTERS_LIST));
         }
+
+        for (String characterName : mCharactersList)
+            addNameToList(characterName);
     }
 
     private void prepareCallbacks() {
