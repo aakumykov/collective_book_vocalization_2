@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         mViewBinding.floatingActionButton3.setOnClickListener(v -> {
-            CharacterAssignDialogueFragment characterAssignDialogue = new CharacterAssignDialogueFragment();
+            CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue();
             characterAssignDialogue.show(getSupportFragmentManager(), "characterAssigningDialogue");
         });
     }
@@ -73,7 +73,6 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         mEventBus.register(this);
         mEventBus.post(new ActivityStartedEvent());
-        mEventBus.post(new AddNewCharacterRequestEvent("345"));
     }
 
     @Override

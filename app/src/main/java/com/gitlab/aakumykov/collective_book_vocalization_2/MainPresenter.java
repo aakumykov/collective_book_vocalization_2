@@ -40,6 +40,7 @@ public class MainPresenter {
 
         mSentenceList = new ArrayList<>();
         mSelectedSentenceList = new ArrayList<>();
+        mBook = new Book();
 
         initEventBus();
     }
@@ -92,8 +93,9 @@ public class MainPresenter {
     public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
 
         try {
-            mBook.addCharacter(event.getName());
-            mEventBus.post(new AddNewCharacterSuccessEvent());
+            String characterName = event.getName();
+            mBook.addCharacter(characterName);
+            mEventBus.post(new AddNewCharacterSuccessEvent(characterName));
         }
         catch (Book.CharacterNameIsEmptyException e) {
             String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);

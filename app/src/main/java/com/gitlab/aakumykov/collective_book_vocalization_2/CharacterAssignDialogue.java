@@ -1,9 +1,13 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.app.Dialog;
+import android.content.Context;
+import android.content.res.Resources;
 import android.os.Bundle;
-import android.view.View;
+import android.util.TypedValue;
+import android.view.ViewGroup;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,12 +19,13 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCha
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class CharacterAssignDialogueFragment extends DialogFragment {
+public class CharacterAssignDialogue extends DialogFragment {
 
-    private static final String TAG = CharacterAssignDialogueFragment.class.getSimpleName();
+    private static final String TAG = CharacterAssignDialogue.class.getSimpleName();
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
+
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -57,10 +62,12 @@ public class CharacterAssignDialogueFragment extends DialogFragment {
         mEventBus.unregister(this);
     }
 
-    @Subscribe(sticky = true)
-    public void onCharacterSavingProgress(CharacterSavingEvent characterSavingEvent) {
-        mProgressBar.setVisibility(View.VISIBLE);
+
+    @Subscribe
+    public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
+        addNameToList(event.getName());
     }
+
 
     private void prepareView() {
         mViewBinding = DialogCharacterAssignBinding
@@ -83,14 +90,35 @@ public class CharacterAssignDialogueFragment extends DialogFragment {
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
-    private void showNewCharacterForm() {
-        ViewUtils.hide(mViewBinding.addControlsGroup);
-        ViewUtils.show(mViewBinding.nameInputGroup);
+    private void addNameToList(@NonNull String name) {
+        Context context = getContext();
+        if (null == context)
+            return;
+
+        Resources resources = context.getResources();
+
+        TextView textView = new TextView(getContext());
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.characters_list_text_size));
+        textView.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+        int padding = (int) DimensionUtils.getSizeForScreen(context, R.dimen.characters_list_padding);
+
+        textView.setPadding(
+                padding,padding,padding,padding
+        );
+
+        textView.setText(name);
+
+        textView.setOnClickListener(v -> onListItemClicked());
+
+        mViewBinding.listContainer.addView(textView);
     }
 
-    private void hideNewCharacterForm() {
-        ViewUtils.show(mViewBinding.addControlsGroup);
-        ViewUtils.hide(mViewBinding.nameInputGroup);
+    private void onListItemClicked() {
+
     }
 }
 

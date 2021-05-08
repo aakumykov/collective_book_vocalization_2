@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="add_new_character_padding">16dp</dimen>
+    <dimen name="characters_list_text_size">20sp</dimen>
+    <dimen name="characters_list_padding">20dp</dimen>
 </resources>
