@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -14,6 +14,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.DimensionUtils;
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.NewCharacterDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
