@@ -1,14 +1,16 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
+
 public class AddNewCharacterSuccessEvent {
 
-    private String mName;
+    private Character mName;
 
-    public AddNewCharacterSuccessEvent(String name) {
+    public AddNewCharacterSuccessEvent(Character name) {
         mName = name;
     }
 
-    public String getName() {
+    public Character getName() {
         return mName;
     }
 }

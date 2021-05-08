@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
@@ -67,11 +68,11 @@ public class NewCharacterDialogue extends DialogFragment {
 
     private void onAddButtonClicked(View view) {
 
-        String name = mViewBinding.nameInput.getText().toString();
+        String name = mViewBinding.nameInput.getText().toString().trim();
 
         if (!TextUtils.isEmpty(name)) {
             hideErrorMsg();
-            mEventBus.post(new AddNewCharacterRequestEvent(name));
+            mEventBus.post(new AddNewCharacterRequestEvent(new Character(name)));
         }
         else {
             showError(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);

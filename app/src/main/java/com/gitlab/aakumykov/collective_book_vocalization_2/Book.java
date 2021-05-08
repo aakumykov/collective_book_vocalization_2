@@ -9,34 +9,32 @@ import java.util.List;
 public class Book {
 
     private static final String TAG = Book.class.getSimpleName();
-    private List<String> mCharactersList;
+    private List<Character> mCharactersList;
 
     public Book() {
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
         mCharactersList = new ArrayList(Arrays.asList(
-                "Автор",
-                "Бобик",
-                "Барбос"
+                new Character("Автор"),
+                new Character("Бобик"),
+                new Character("Барбос")
         ));
     }
 
 
-    public List<String> getCharactersList() {
+    public List<Character> getCharactersList() {
         return mCharactersList;
     }
 
-    public void addCharacter(String name) throws CharacterNameException {
+    public void addCharacter(Character character) throws CharacterNameException {
 
-        if (TextUtils.isEmpty(name))
+        if (TextUtils.isEmpty(character.getName()))
             throw new CharacterNameIsEmptyException();
 
-        name = name.trim();
-
-        if (mCharactersList.contains(name))
+        if (mCharactersList.contains(character))
             throw new CharacterAlreadyExistsException();
 
-        mCharactersList.add(name);
+        mCharactersList.add(character);
     }
 
 

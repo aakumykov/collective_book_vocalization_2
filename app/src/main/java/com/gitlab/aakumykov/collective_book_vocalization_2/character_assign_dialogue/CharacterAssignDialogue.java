@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.DimensionUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
@@ -34,13 +35,13 @@ public class CharacterAssignDialogue extends DialogFragment {
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
-    private final ArrayList<String> mCharactersList = new ArrayList<>();
+    private final ArrayList<Character> mCharactersList = new ArrayList<Character>();
 
 
     public CharacterAssignDialogue() {
     }
 
-    public CharacterAssignDialogue(List<String> charactersList) {
+    public CharacterAssignDialogue(List<Character> charactersList) {
         mCharactersList.addAll(charactersList);
     }
 
@@ -78,7 +79,8 @@ public class CharacterAssignDialogue extends DialogFragment {
     @Override
     public void onSaveInstanceState(@NonNull @NotNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putStringArrayList(CHARACTERS_LIST, mCharactersList);
+//        outState.putStringArrayList(CHARACTERS_LIST, mCharactersList);
+        outState.putParcelableArrayList(CHARACTERS_LIST, mCharactersList);
     }
 
     @Override
@@ -91,7 +93,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
     @Subscribe
     public void onNewCharacterAdded(AddNewCharacterSuccessEvent event) {
-        String name = event.getName();
+        Character name = event.getName();
         mCharactersList.add(name);
         displayCharacter(name);
     }
@@ -101,9 +103,9 @@ public class CharacterAssignDialogue extends DialogFragment {
         mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
 
         if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST))
-            mCharactersList.addAll(savedInstanceState.getStringArrayList(CHARACTERS_LIST));
+            mCharactersList.addAll(savedInstanceState.getParcelableArrayList(CHARACTERS_LIST));
 
-        for (String characterName : mCharactersList)
+        for (Character characterName : mCharactersList)
             displayCharacter(characterName);
     }
 
@@ -123,7 +125,7 @@ public class CharacterAssignDialogue extends DialogFragment {
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
-    private void displayCharacter(@NonNull String name) {
+    private void displayCharacter(@NonNull Character character) {
 
         Context context = getContext();
         if (null == context)
@@ -144,7 +146,7 @@ public class CharacterAssignDialogue extends DialogFragment {
                 padding,padding,padding,padding
         );
 
-        textView.setText(name);
+        textView.setText(character.getName());
 
         textView.setOnClickListener(v -> onListItemClicked());
 

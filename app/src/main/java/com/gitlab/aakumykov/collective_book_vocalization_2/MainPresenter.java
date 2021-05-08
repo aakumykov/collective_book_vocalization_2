@@ -104,7 +104,7 @@ public class MainPresenter {
     public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
 
         try {
-            String characterName = event.getName();
+            Character characterName = event.getName();
             mBook.addCharacter(characterName);
             mEventBus.post(new AddNewCharacterSuccessEvent(characterName));
         }
