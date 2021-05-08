@@ -81,8 +81,10 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
+
         getMenuInflater().inflate(R.menu.main_buttons, menu);
-        mEventBus.post(new MenuCreatedEvent(menu));
+        mEventBus.post(new MenuCreatedEvent(this, menu));
+
         return true;
     }
 

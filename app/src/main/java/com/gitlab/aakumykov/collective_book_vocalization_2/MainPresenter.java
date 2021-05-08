@@ -4,8 +4,8 @@ import android.content.Context;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -34,6 +34,7 @@ public class MainPresenter {
     private List<Sentence> mSelectedSentenceList;
     private Book mBook;
     private iMainView mMainView;
+    private SentenceSelectedEvent mSentenceSelectedEvent;
 
 
     public MainPresenter(Context applicationContext) {
@@ -54,8 +55,8 @@ public class MainPresenter {
 
     // Запуск и остановка "экрана"
     @Subscribe
-    public void onViewStarted(ActivityStartedEvent activityStartedEvent) {
-        mMainView = activityStartedEvent.getMainView();
+    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
+        mMainView = menuCreatedEvent.getMainView();
 
         if (mSentenceList.isEmpty())
             startWork();
@@ -137,6 +138,9 @@ public class MainPresenter {
 
     private void continueWork() {
         mEventBus.post(new TextLoadedEvent(mSentenceList));
+
+        if (null != mSentenceSelectedEvent)
+            mEventBus.post(mSentenceSelectedEvent);
     }
 
 
@@ -153,13 +157,12 @@ public class MainPresenter {
             mSelectedSentenceList.remove(sentence);
 
         int selectedSentencesCount = mSelectedSentenceList.size();
-        SentenceSelectedEvent sentenceSelectedEvent;
 
         if (0 == selectedSentencesCount) {
-            sentenceSelectedEvent = new NoneSentencesSelectedEvent();
+            mSentenceSelectedEvent = new NoneSentencesSelectedEvent();
         }
         else if (1 == selectedSentencesCount) {
-            sentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
+            mSentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
         }
         else {
             Object[] sentenceModes = mSelectedSentenceList
@@ -176,14 +179,14 @@ public class MainPresenter {
             int sentenceModesCount = sentenceModes.length;
 
             if (1 == sentenceModesCount) {
-                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
                     mSelectedSentenceList,
                     (eSentenceMode) sentenceModes[0],
                     true
                 );
             }
             else {
-                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(
+                mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
                         mSelectedSentenceList,
                         null,
                         false
@@ -192,7 +195,7 @@ public class MainPresenter {
         }
 
         mEventBus.post(new TextChangedEvent(mSentenceList));
-        mEventBus.post(sentenceSelectedEvent);
+        mEventBus.post(mSentenceSelectedEvent);
     }
 
 }

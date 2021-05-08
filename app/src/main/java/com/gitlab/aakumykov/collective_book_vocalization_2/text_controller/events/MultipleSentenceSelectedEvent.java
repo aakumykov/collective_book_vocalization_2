@@ -23,5 +23,12 @@ public class MultipleSentenceSelectedEvent extends SentenceSelectedEvent {
         mIsSimilarMode = isSimilarMode;
     }
 
+    @Nullable
+    public eSentenceMode getSentenceMode() {
+        return mSentenceMode;
+    }
 
+    public boolean isSimilarMode() {
+        return mIsSimilarMode;
+    }
 }
