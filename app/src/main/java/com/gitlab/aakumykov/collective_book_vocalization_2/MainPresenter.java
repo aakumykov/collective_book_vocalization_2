@@ -36,30 +36,20 @@ public class MainPresenter {
 
     private iMainView mMainView;
     private Context mAppContext;
-    private EventBus mEventBus;
+    private EventBus mEventBus = EventBus.getDefault();
 
-    private List<Sentence> mSentenceList;
-    private List<Sentence> mSelectedSentencesList;
+    private List<Sentence> mSentenceList = new ArrayList<>();
+    private List<Sentence> mSelectedSentencesList = new ArrayList<>();
     private eSelectionMode mSelectionMode = eSelectionMode.NONE;
 
     private Book mBook;
-
-    // Не очень красивое поле, для удобства
-    private SentenceSelectedEvent mSentenceSelectedEvent;
 
 
     public MainPresenter(Context applicationContext) {
         mAppContext = applicationContext;
 
-        mSentenceList = new ArrayList<>();
-        mSelectedSentencesList = new ArrayList<>();
         mBook = new Book();
 
-        initEventBus();
-    }
-
-    public void initEventBus() {
-        mEventBus = EventBus.getDefault();
         mEventBus.register(this);
     }
 
@@ -191,9 +181,6 @@ public class MainPresenter {
 
     private void continueWork() {
         mEventBus.post(new TextLoadedEvent(mSentenceList));
-
-        if (null != mSentenceSelectedEvent)
-            mEventBus.post(mSentenceSelectedEvent);
     }
 
 
@@ -244,12 +231,15 @@ public class MainPresenter {
 
     private void postSentenceSelectionEvent(Sentence sentence) {
 
+        SentenceSelectedEvent sentenceSelectedEvent =
+                new NoneSentencesSelectedEvent();
+
         switch (mSelectionMode) {
             case NONE:
-                mSentenceSelectedEvent = new NoneSentencesSelectedEvent();
+                sentenceSelectedEvent = new NoneSentencesSelectedEvent();
                 break;
             case SINGLE:
-                mSentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
+                sentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
                 break;
             case MULTIPLE:
                 break;
@@ -259,7 +249,7 @@ public class MainPresenter {
                 throw new RuntimeException("Неизвестное значение mSelectionMode: "+mSelectionMode);
         }
 
-        mEventBus.post(mSentenceSelectedEvent);
+        mEventBus.postSticky(sentenceSelectedEvent);
     }
 
     private void postUpdateTextViewEvent() {

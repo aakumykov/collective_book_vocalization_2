@@ -21,13 +21,17 @@ public class ToolbarController {
 
     private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
-    EventBus mEventBus;
-    private Menu mTheMenu;
+    private EventBus mEventBus;
+    /* Это событие приходит раньше, чем создаётся меню, поэтому
+    приходится сохранять его здесь до соответствующего момента.*/
+    private SentenceSelectedEvent mStoredSentenceSelectedEvent;
+
 
     public ToolbarController() {
         mEventBus = EventBus.getDefault();
         mEventBus.register(this);
     }
+
 
     @Subscribe
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
@@ -37,26 +41,37 @@ public class ToolbarController {
 
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
-        mTheMenu = menuCreatedEvent.getMenu();
         mMenu = menuCreatedEvent.getMenu();
+        applySentenceSelectionMenuMode();
     }
 
-    @Subscribe
+    @Subscribe(sticky = true)
     public void OnSentenceSelected(SentenceSelectedEvent sentenceSelectedEvent) {
-        if (sentenceSelectedEvent instanceof NoneSentencesSelectedEvent) {
+        mStoredSentenceSelectedEvent = sentenceSelectedEvent;
+        applySentenceSelectionMenuMode();
+    }
+
+
+    private void applySentenceSelectionMenuMode() {
+        if (null == mMenu)
+            return;
+
+        if (null == mStoredSentenceSelectedEvent)
+            return;
+
+        if (mStoredSentenceSelectedEvent instanceof NoneSentencesSelectedEvent) {
             onNoneSentencesSelected();
         }
-        else if (sentenceSelectedEvent instanceof OneSentenceSelectedEvent) {
-            onOneSentenceSelected(sentenceSelectedEvent);
+        else if (mStoredSentenceSelectedEvent instanceof OneSentenceSelectedEvent) {
+            onOneSentenceSelected(mStoredSentenceSelectedEvent);
         }
-        else if (sentenceSelectedEvent instanceof MultipleSentenceSelectedEvent) {
-            onMultipleSentencesSelectedEvent(sentenceSelectedEvent);
+        else if (mStoredSentenceSelectedEvent instanceof MultipleSentenceSelectedEvent) {
+            onMultipleSentencesSelectedEvent(mStoredSentenceSelectedEvent);
         }
         else {
-            throw new IllegalArgumentException("Неизвестное событие: "+sentenceSelectedEvent);
+            throw new IllegalArgumentException("Неизвестное событие: "+mStoredSentenceSelectedEvent);
         }
     }
-
 
     private void onNoneSentencesSelected() {
         disableArtistButton();
@@ -165,6 +180,7 @@ public class ToolbarController {
         if (null != menuItem)
             menuItem.setEnabled(false);
     }
+
 
     @Nullable
     private MenuItem findMenuItem(int menuItemId) {
