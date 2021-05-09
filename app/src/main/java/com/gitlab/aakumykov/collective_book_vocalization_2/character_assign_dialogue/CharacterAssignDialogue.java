@@ -93,9 +93,9 @@ public class CharacterAssignDialogue extends DialogFragment {
 
     @Subscribe
     public void onNewCharacterAdded(AddNewCharacterSuccessEvent event) {
-        Character name = event.getName();
-        mCharactersList.add(name);
-        displayCharacter(name);
+        Character character = event.getCharacter();
+        mCharactersList.add(character);
+        displayCharacter(character);
     }
 
 
@@ -147,6 +147,7 @@ public class CharacterAssignDialogue extends DialogFragment {
         );
 
         textView.setText(character.getName());
+        textView.setBackgroundColor(character.getColorInt());
 
         textView.setOnClickListener(v -> onCharacterClicked(character));
 

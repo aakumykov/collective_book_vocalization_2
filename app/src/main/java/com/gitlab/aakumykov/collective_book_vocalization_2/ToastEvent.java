@@ -1,17 +1,16 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
-import androidx.annotation.StringRes;
+import androidx.annotation.NonNull;
 
 public class ToastEvent {
 
-    private final int mMessageId;
+    private final String mText;
 
-    public ToastEvent(@StringRes int stringResourceId) {
-        mMessageId = stringResourceId;
+    public ToastEvent(@NonNull String text) {
+        mText = text;
     }
 
-    @StringRes
-    public int getMessageId() {
-        return mMessageId;
+    public String getText() {
+        return mText;
     }
 }

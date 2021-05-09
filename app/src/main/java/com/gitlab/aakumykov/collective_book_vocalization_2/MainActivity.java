@@ -143,7 +143,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
     @Subscribe
     public void onToastEvent(ToastEvent toastEvent) {
-        Toast.makeText(this, toastEvent.getMessageId(), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, toastEvent.getText(), Toast.LENGTH_SHORT).show();
     }
 
 

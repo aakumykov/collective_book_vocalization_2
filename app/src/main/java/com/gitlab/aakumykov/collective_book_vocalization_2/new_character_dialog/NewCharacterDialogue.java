@@ -11,6 +11,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.flask.colorpicker.ColorPickerView;
+import com.flask.colorpicker.OnColorSelectedListener;
+import com.flask.colorpicker.builder.ColorPickerClickListener;
+import com.flask.colorpicker.builder.ColorPickerDialogBuilder;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
@@ -26,6 +30,7 @@ public class NewCharacterDialogue extends DialogFragment {
 
     private DialogNewCharacterBinding mViewBinding;
     private EventBus mEventBus;
+    private int mColorInt = -1;
 
 
     @Override
@@ -64,19 +69,57 @@ public class NewCharacterDialogue extends DialogFragment {
 
     private void prepareCallbacks() {
         mViewBinding.buttonAdd.setOnClickListener(this::onAddButtonClicked);
+        mViewBinding.colorIcon.setOnClickListener(this::onColorIconClicked);
     }
 
     private void onAddButtonClicked(View view) {
 
         String name = mViewBinding.nameInput.getText().toString().trim();
 
-        if (!TextUtils.isEmpty(name)) {
-            hideErrorMsg();
-            mEventBus.post(new AddNewCharacterRequestEvent(new Character(name)));
-        }
-        else {
+        if (TextUtils.isEmpty(name)) {
             showError(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
+            return;
         }
+
+        if (-1 == mColorInt) {
+            showError(R.string.NEW_CHARACTER_DIALOGUE_no_color_selected_error);
+            return;
+        }
+
+        Character character = new Character(name, mColorInt);
+
+        mEventBus.post(new AddNewCharacterRequestEvent(character));
+    }
+
+    private void onColorIconClicked(View view) {
+        hideErrorMsg();
+
+        ColorPickerDialogBuilder
+                .with(view.getContext())
+                .setTitle("Choose color")
+                .initialColor(R.color.white)
+                .wheelType(ColorPickerView.WHEEL_TYPE.FLOWER)
+                .density(12)
+                .setOnColorSelectedListener(new OnColorSelectedListener() {
+                    @Override
+                    public void onColorSelected(int selectedColor) {
+                        mColorInt = selectedColor;
+                        mViewBinding.colorIcon.setBackgroundColor(selectedColor);
+                    }
+                })
+                .setPositiveButton("ok", new ColorPickerClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int selectedColor, Integer[] allColors) {
+//                        changeBackgroundColor(selectedColor);
+                    }
+                })
+                .setNegativeButton("cancel", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                    }
+                })
+                .build()
+                .show();
     }
 
     private void hideErrorMsg() {

@@ -15,9 +15,9 @@ public class Book {
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
         mCharactersList = new ArrayList(Arrays.asList(
-                new Character("Автор"),
-                new Character("Бобик"),
-                new Character("Барбос")
+//                new Character("Автор"),
+//                new Character("Бобик"),
+//                new Character("Барбос")
         ));
     }
 

@@ -3,18 +3,27 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 
 public class Character implements Parcelable {
 
     private final String mName;
+    private int mColorInt;
 
-    public Character(@NonNull String name) {
+    public Character(@NonNull String name, @ColorInt int colorInt) {
         mName = name;
+        mColorInt = colorInt;
     }
 
+    @NonNull
     public String getName() {
         return mName;
+    }
+
+    @ColorInt
+    public int getColorInt() {
+        return mColorInt;
     }
 
 
@@ -23,6 +32,7 @@ public class Character implements Parcelable {
     public String toString() {
         return Character.class.getSimpleName() + " { " + getName() + " }";
     }
+
 
     // Parcelable
     public static final Creator<Character> CREATOR = new Creator<Character>() {

@@ -4,13 +4,13 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 
 public class AddNewCharacterSuccessEvent {
 
-    private Character mName;
+    private Character mCharacter;
 
-    public AddNewCharacterSuccessEvent(Character name) {
-        mName = name;
+    public AddNewCharacterSuccessEvent(Character character) {
+        mCharacter = character;
     }
 
-    public Character getName() {
-        return mName;
+    public Character getCharacter() {
+        return mCharacter;
     }
 }

@@ -53,4 +53,6 @@ dependencies {
     // OkHTTP
     implementation("com.squareup.okhttp3:okhttp:4.9.0")
 
+    // QuadFlask:colorpicker
+    implementation 'com.github.QuadFlask:colorpicker:0.0.15'
 }

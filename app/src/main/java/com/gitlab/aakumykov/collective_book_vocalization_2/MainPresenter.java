@@ -173,7 +173,9 @@ public class MainPresenter {
     public void onCharacterSelected(CharacterSelectedEvent characterSelectedEvent) {
 
         if (mSentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
-            mEventBus.post(new ToastEvent(R.string.none_sentenses_are_selected));
+            mEventBus.post(new ToastEvent(
+                    mAppContext.getString(R.string.none_sentenses_are_selected)
+            ));
         }
         else if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
             assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
