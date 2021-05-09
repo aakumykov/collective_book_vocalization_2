@@ -9,10 +9,10 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -24,7 +24,7 @@ public class ToolbarController {
     private EventBus mEventBus;
     /* Это событие приходит раньше, чем создаётся меню, поэтому
     приходится сохранять его здесь до соответствующего момента.*/
-    private SentenceSelectedEvent mStoredSentenceSelectedEvent;
+    private SentenceSelectionEvent mStoredSentenceSelectionEvent;
 
 
     public ToolbarController() {
@@ -46,8 +46,8 @@ public class ToolbarController {
     }
 
     @Subscribe(sticky = true)
-    public void OnSentenceSelected(SentenceSelectedEvent sentenceSelectedEvent) {
-        mStoredSentenceSelectedEvent = sentenceSelectedEvent;
+    public void OnSentenceSelected(SentenceSelectionEvent sentenceSelectionEvent) {
+        mStoredSentenceSelectionEvent = sentenceSelectionEvent;
         applySentenceSelectionMenuMode();
     }
 
@@ -56,20 +56,20 @@ public class ToolbarController {
         if (null == mMenu)
             return;
 
-        if (null == mStoredSentenceSelectedEvent)
+        if (null == mStoredSentenceSelectionEvent)
             return;
 
-        if (mStoredSentenceSelectedEvent instanceof NoneSentencesSelectedEvent) {
+        if (mStoredSentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
             onNoneSentencesSelected();
         }
-        else if (mStoredSentenceSelectedEvent instanceof OneSentenceSelectedEvent) {
-            onOneSentenceSelected(mStoredSentenceSelectedEvent);
+        else if (mStoredSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            onOneSentenceSelected(mStoredSentenceSelectionEvent);
         }
-        else if (mStoredSentenceSelectedEvent instanceof MultipleSentenceSelectedEvent) {
-            onMultipleSentencesSelectedEvent(mStoredSentenceSelectedEvent);
+        else if (mStoredSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            onMultipleSentencesSelectedEvent(mStoredSentenceSelectionEvent);
         }
         else {
-            throw new IllegalArgumentException("Неизвестное событие: "+mStoredSentenceSelectedEvent);
+            throw new IllegalArgumentException("Неизвестное событие: "+ mStoredSentenceSelectionEvent);
         }
     }
 
@@ -79,9 +79,10 @@ public class ToolbarController {
         disablePlayButton();
     }
 
-    private void onOneSentenceSelected(SentenceSelectedEvent sentenceSelectedEvent) {
-        OneSentenceSelectedEvent oneSentenceSelectedEvent = (OneSentenceSelectedEvent) sentenceSelectedEvent;
-        eSentenceMode sentenceMode = oneSentenceSelectedEvent.getMode();
+    private void onOneSentenceSelected(SentenceSelectionEvent sentenceSelectionEvent) {
+
+        eSentenceMode sentenceMode = ((OneSentenceSelectionEvent) sentenceSelectionEvent).getSentenceMode();
+
         switch (sentenceMode) {
             case UNASSIGNED:
                 setUnassignedMenuMode();
@@ -98,8 +99,8 @@ public class ToolbarController {
         }
     }
 
-    private void onMultipleSentencesSelectedEvent(SentenceSelectedEvent sentenceSelectedEvent) {
-        MultipleSentenceSelectedEvent multipleSentenceSelectedEvent = (MultipleSentenceSelectedEvent) sentenceSelectedEvent;
+    private void onMultipleSentencesSelectedEvent(SentenceSelectionEvent sentenceSelectionEvent) {
+        MultipleSentenceSelectionEvent multipleSentenceSelectedEvent = (MultipleSentenceSelectionEvent) sentenceSelectionEvent;
 
         boolean isSimilarMode = multipleSentenceSelectedEvent.isSimilarMode();
         eSentenceMode sentenceMode = multipleSentenceSelectedEvent.getSentenceMode();

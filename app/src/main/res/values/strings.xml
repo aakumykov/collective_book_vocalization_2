@@ -12,4 +12,5 @@
     <string name="NEW_CHARACTER_DIALOGUE_add_button_text">Добавить</string>
     <string name="NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error">Введите текст</string>
     <string name="NEW_CHARACTER_DIALOGUE_character_already_exists_error">Такой персонаж уже есть</string>
+    <string name="none_sentenses_are_selected">Не выбрано ни одного предложения</string>
 </resources>

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -126,7 +127,6 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     }
 
 
-
     private void showProgressMessage(String text) {
         showProgressBar();
         showMessage(text);
@@ -134,11 +134,16 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         setMessageBackgroundColor(R.color.info_msg_bg);
     }
 
-
     @Subscribe
     public void hideProgressMessage(HideProgressMessageEvent hideProgressMessageEvent) {
         hideProgressBar();
         hideMessage();
+    }
+
+
+    @Subscribe
+    public void onToastEvent(ToastEvent toastEvent) {
+        Toast.makeText(this, toastEvent.getMessageId(), Toast.LENGTH_SHORT).show();
     }
 
 

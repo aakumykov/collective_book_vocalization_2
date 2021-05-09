@@ -18,6 +18,12 @@ public class Character implements Parcelable {
     }
 
 
+    @NonNull
+    @Override
+    public String toString() {
+        return Character.class.getSimpleName() + " { " + getName() + " }";
+    }
+
     // Parcelable
     public static final Creator<Character> CREATOR = new Creator<Character>() {
         @Override
