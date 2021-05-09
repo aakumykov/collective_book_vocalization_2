@@ -15,6 +15,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
@@ -43,6 +44,7 @@ public class MainPresenter {
     private eSelectionMode mSelectionMode = eSelectionMode.NONE;
 
     private Book mBook;
+    private eSentenceMode mSentenceMode;
 
 
     public MainPresenter(Context applicationContext) {
@@ -50,9 +52,12 @@ public class MainPresenter {
 
         mBook = new Book();
 
-        mEventBus.register(this);
+        initEventBus();
     }
 
+    public void initEventBus() {
+        mEventBus.register(this);
+    }
 
     // Запуск и остановка "экрана"
     @Subscribe
@@ -156,7 +161,11 @@ public class MainPresenter {
             sentence.assignCharacter(character);
             sentence.setSelected(false);
         }
+
         postUpdateTextViewEvent();
+
+        mSelectedSentencesList.clear();
+        mEventBus.postSticky(new NoneSentencesSelectedEvent());
     }
 
     private void assignCharacterToMixedSelectedSentences(@NonNull Character character) {
@@ -210,6 +219,7 @@ public class MainPresenter {
             int sentenceModesCount = sentenceModes.length;
 
             if (1 == sentenceModesCount) {
+                mSentenceMode = (eSentenceMode) sentenceModes[0];
                 mSelectionMode = eSelectionMode.MULTIPLE;
                 /*mSentenceSelectedEvent = new MultipleSentenceSelectedEvent(
                         mSelectedSentenceList,
@@ -231,8 +241,7 @@ public class MainPresenter {
 
     private void postSentenceSelectionEvent(Sentence sentence) {
 
-        SentenceSelectedEvent sentenceSelectedEvent =
-                new NoneSentencesSelectedEvent();
+        SentenceSelectedEvent sentenceSelectedEvent = null;
 
         switch (mSelectionMode) {
             case NONE:
@@ -242,17 +251,22 @@ public class MainPresenter {
                 sentenceSelectedEvent = new OneSentenceSelectedEvent(sentence);
                 break;
             case MULTIPLE:
+                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(mSelectedSentencesList, mSentenceMode, true);
                 break;
             case MIXED:
+                sentenceSelectedEvent = new MultipleSentenceSelectedEvent(mSelectedSentencesList, null, false);
                 break;
             default:
                 throw new RuntimeException("Неизвестное значение mSelectionMode: "+mSelectionMode);
         }
 
-        mEventBus.postSticky(sentenceSelectedEvent);
+        if (null != sentenceSelectedEvent)
+            mEventBus.postSticky(sentenceSelectedEvent);
     }
 
     private void postUpdateTextViewEvent() {
         mEventBus.post(new TextChangedEvent(mSentenceList));
     }
+
+
 }
