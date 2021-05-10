@@ -29,10 +29,6 @@ import java.util.List;
 
 public class TextController {
 
-    private interface iTextProcessedCallback {
-        void onTextProcessed();
-    }
-
     private View mRootView;
     private TextView mTextView;
     private Context mContext;
