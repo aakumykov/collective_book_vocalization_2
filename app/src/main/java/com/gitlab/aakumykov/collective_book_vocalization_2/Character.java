@@ -22,7 +22,7 @@ public class Character implements Parcelable {
     }
 
     @ColorInt
-    public int getBasicColor() {
+    public int getColorInt() {
         return mColorInt;
     }
 

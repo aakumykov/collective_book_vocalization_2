@@ -147,7 +147,7 @@ public class CharacterAssignDialogue extends DialogFragment {
         );
 
         textView.setText(character.getName());
-        textView.setBackgroundColor(character.getBasicColor());
+        textView.setBackgroundColor(character.getColorInt());
 
         textView.setOnClickListener(v -> onCharacterClicked(character));
 

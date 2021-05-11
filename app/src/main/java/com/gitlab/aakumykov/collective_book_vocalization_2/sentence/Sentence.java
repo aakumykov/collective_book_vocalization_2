@@ -48,10 +48,6 @@ public class Sentence {
         mSentenceMode = eSentenceMode.ASSIGNED;
     }
 
-    public Character getCharacter() {
-        return mCharacter;
-    }
-
 
     @NonNull @Override
     public String toString() {
@@ -85,6 +81,5 @@ public class Sentence {
 
         return stringBuilder.toString();
     }
-
 
 }
