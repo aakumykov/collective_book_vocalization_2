@@ -13,12 +13,12 @@ public class SavedSpan extends SentenceSpan {
     }
 
     @Override
-    protected int getFgColorId() {
+    protected int getFgColor() {
         return R.color.saved_sentence_fg;
     }
 
     @Override
-    protected int getBgColorId() {
+    protected int getBgColor() {
         return R.color.saved_sentence_bg;
     }
 }

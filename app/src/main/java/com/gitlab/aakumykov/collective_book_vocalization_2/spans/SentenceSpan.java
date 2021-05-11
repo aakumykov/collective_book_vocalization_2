@@ -7,6 +7,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -26,10 +27,10 @@ public abstract class SentenceSpan extends ClickableSpan {
     }
 
 
-    protected abstract int getFgColorId();
-    protected abstract int getBgColorId();
-    protected int getSelectedBgColorId() {
-        return R.color.default_selected_background_color;
+    protected abstract int getFgColor();
+    protected abstract int getBgColor();
+    protected int getSelectedBgColor() {
+        return mContext.getResources().getColor(R.color.default_selected_background_color);
     }
 
 
@@ -43,18 +44,54 @@ public abstract class SentenceSpan extends ClickableSpan {
         super.updateDrawState(textPaint);
         textPaint.setUnderlineText(false);
 
-        textPaint.setColor(getColor(getFgColorId()));
+//        textPaint.setColor(getFgColor());
 
-        if (mSentence.isSelected())
-            textPaint.bgColor = getColor(getSelectedBgColorId());
-        else
-            textPaint.bgColor = getColor(getBgColorId());
+        textPaint.setColor(
+                ColorUtils.HSLToColor(
+                        new float[]{
+                            180,
+                            0.5f,
+                            0.5f
+                        }
+                )
+        );
+
+        if (mSentence.isSelected()) {
+//            textPaint.bgColor = getSelectedBgColor();
+
+            textPaint.bgColor = ColorUtils.HSLToColor(
+                    new float[]{
+                            180,
+                            0.5f,
+                            0.8f
+                    }
+            );
+        }
+        else {
+//            textPaint.bgColor = getBgColor();
+
+            textPaint.bgColor = ColorUtils.HSLToColor(
+                    new float[]{
+                            180,
+                            0.5f,
+                            0.1f
+                    }
+            );
+        }
+    }
+
+
+    public Context getContext() {
+        return mContext;
     }
 
     private int getColor(int colorId) {
         return ResourcesCompat.getColor(mContext.getResources(), colorId, null);
     }
 
+    public Sentence getSentence() {
+        return mSentence;
+    }
 
     public void setClickListener(iSentenceClickListener clickListener) {
         mSentenceClickListener = clickListener;
