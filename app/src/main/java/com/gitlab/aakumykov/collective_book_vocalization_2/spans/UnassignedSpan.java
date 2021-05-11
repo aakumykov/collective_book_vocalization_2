@@ -13,12 +13,12 @@ public class UnassignedSpan extends SentenceSpan {
     }
 
     @Override
-    protected int getFgColorId() {
-        return R.color.unassigned_sentence_fg;
+    protected int getFgColor() {
+        return getContext().getResources().getColor(R.color.unassigned_sentence_fg);
     }
 
     @Override
-    protected int getBgColorId() {
-        return R.color.unassigned_sentence_bg;
+    protected int getBgColor() {
+        return getContext().getResources().getColor(R.color.unassigned_sentence_bg);
     }
 }

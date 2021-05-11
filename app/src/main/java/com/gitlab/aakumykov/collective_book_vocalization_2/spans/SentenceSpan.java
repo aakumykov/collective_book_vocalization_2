@@ -5,6 +5,7 @@ import android.text.TextPaint;
 import android.text.style.ClickableSpan;
 import android.view.View;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
@@ -27,8 +28,8 @@ public abstract class SentenceSpan extends ClickableSpan {
     }
 
 
-    protected abstract int getFgColorId();
-    protected abstract int getBgColorId();
+    protected abstract int getFgColor();
+    protected abstract int getBgColor();
     protected int getSelectedBgColorId() {
         return R.color.default_selected_background_color;
     }
@@ -44,11 +45,23 @@ public abstract class SentenceSpan extends ClickableSpan {
         super.updateDrawState(textPaint);
         textPaint.setUnderlineText(false);
 
-        textPaint.setColor(getColor(getFgColorId()));
+        // Текст
+        @ColorInt int fgColor = getFgColor();
+        float[] colorComponents = new float[3];
+        ColorUtils.colorToHSL(fgColor, colorComponents);
 
+        int newFgColor = ColorUtils.HSLToColor(new float[]{
+                colorComponents[0],
+                1f,
+                0.9f
+        });
+
+        textPaint.setColor(newFgColor);
+
+        // Фон
         if (mSentence.isSelected())
             textPaint.bgColor = ColorUtils.HSLToColor(new float[]{
-                    50,
+                    150,
                     1f,
                     0.9f
             });
@@ -60,6 +73,7 @@ public abstract class SentenceSpan extends ClickableSpan {
             });;
     }
 
+
     private int getColor(int colorId) {
         return ResourcesCompat.getColor(mContext.getResources(), colorId, null);
     }
@@ -67,5 +81,9 @@ public abstract class SentenceSpan extends ClickableSpan {
 
     public void setClickListener(iSentenceClickListener clickListener) {
         mSentenceClickListener = clickListener;
+    }
+
+    public Context getContext() {
+        return mContext;
     }
 }

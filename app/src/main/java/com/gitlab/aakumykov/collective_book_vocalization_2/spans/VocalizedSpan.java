@@ -12,12 +12,12 @@ public class VocalizedSpan extends SentenceSpan {
     }
 
     @Override
-    protected int getFgColorId() {
+    protected int getFgColor() {
         return R.color.vocalized_sentence_fg;
     }
 
     @Override
-    protected int getBgColorId() {
+    protected int getBgColor() {
         return R.color.vocalized_sentence_bg;
     }
 }
