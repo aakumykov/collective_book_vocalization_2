@@ -7,6 +7,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -46,9 +47,17 @@ public abstract class SentenceSpan extends ClickableSpan {
         textPaint.setColor(getColor(getFgColorId()));
 
         if (mSentence.isSelected())
-            textPaint.bgColor = getColor(getSelectedBgColorId());
+            textPaint.bgColor = ColorUtils.HSLToColor(new float[]{
+                    50,
+                    1f,
+                    0.9f
+            });
         else
-            textPaint.bgColor = getColor(getBgColorId());
+            textPaint.bgColor = ColorUtils.HSLToColor(new float[]{
+                    0,
+                    1f,
+                    1f
+            });;
     }
 
     private int getColor(int colorId) {
