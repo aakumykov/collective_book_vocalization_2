@@ -5,83 +5,86 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.core.content.res.ResourcesCompat;
-
-import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class TextController implements iTextController {
-
-    private List<Sentence> mSentenceList = new ArrayList<>();
+public class TextController {
 
     private View mRootView;
     private TextView mTextView;
     private Context mContext;
-
-    private iSentenceClickedCallback mSentenceClickCallback;
-
+    private EventBus mEventBus;
 
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
 
-        if (mRootView instanceof TextView) {
-            mTextView = (TextView) mRootView;
-            mTextView.setMovementMethod(LinkMovementMethod.getInstance());
-        }
-        else
-            throw new IllegalArgumentException("rootView должен быть типа TextView, сейчас он: "+mRootView.getClass());
+        mEventBus = EventBus.getDefault();
+        mEventBus.register(this);
+
+        mTextView = (TextView) mRootView;
+        mTextView.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
-    public void setSentenceClickCallback(iSentenceClickedCallback sentenceClickCallback) {
-        mSentenceClickCallback = sentenceClickCallback;
-    }
-
-    @Override
-    public void unbindViews() {
-        mSentenceClickCallback = null;
-
+    @Subscribe
+    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+        mEventBus.unregister(this);
         mRootView = null;
         mTextView = null;
         mContext = null;
     }
 
-    @Override
-    public void setText(String text) {
-        mTextView.setText(text);
+    @Subscribe
+    public void displayText(TextLoadedEvent textLoadedEvent) {
+        displaySentenceList(
+                new ArrayList<>(textLoadedEvent.getSentenceList())
+        );
     }
 
-    @Override
-    public void setText(List<Sentence> sentenceList, iDisplayTextCallback callback) {
+    @Subscribe
+    public void onTextChanged(TextChangedEvent textChangedEvent) {
+        displaySentenceList(
+                textChangedEvent.getSentenceList()
+        );
+    }
+
+
+    private void displaySentenceList(List<Sentence> sentenceList) {
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         for (Sentence aSentence : sentenceList) {
 
-            if (aSentence.isNewParagraph())
+            if (aSentence.isNewParagraph()) {
                 spannableStringBuilder.append("\n");
+                spannableStringBuilder.append("  ");
+            }
 
-            Spannable spannable = new SpannableString(aSentence.getText());
+            SentenceSpan sentenceSpan = prepareSpanForSentence(aSentence);
 
-            int fgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_fg, null);
-            int bgColorId = ResourcesCompat.getColor(mContext.getResources(), R.color.unassigned_sentence_bg, null);
-
-            UnassignedSpan unassignedSpan = new UnassignedSpan(fgColorId, bgColorId);
-
-            unassignedSpan.setClickListener(v -> {
-                mSentenceClickCallback.onSentenceClicked(aSentence);
+            sentenceSpan.setClickListener(() -> {
+                onSentenceClicked(aSentence);
             });
 
-            spannable.setSpan(unassignedSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            Spannable spannable = wrapSpanToSpannable(aSentence, sentenceSpan);
 
             spannableStringBuilder.append(spannable);
 
@@ -89,23 +92,49 @@ public class TextController implements iTextController {
         }
 
         mTextView.setText(spannableStringBuilder);
-        callback.onTextDisplayed();
+
+        mEventBus.post(new TextDisplayedEvent());
     }
 
-    @Override
-    public boolean hasText() {
-        return ! TextUtils.isEmpty(
-                mTextView.getText().toString().trim()
-            );
+    private SentenceSpan prepareSpanForSentence(Sentence sentence) {
+        switch (sentence.getMode()) {
+            case ASSIGNED:
+                return createAssignedSpan(sentence);
+            case VOCALIZED:
+                return createVocalizedSpan(sentence);
+            case SAVED:
+                return createSavedSpan(sentence);
+            default:
+                return createUnassignedSpan(sentence);
+        }
     }
 
-    @Override
-    public void updateSentence(Sentence sentence, eSentenceMode sentenceMode) {
-        throw new RuntimeException("Не реализовано");
+    private SentenceSpan createUnassignedSpan(Sentence sentence) {
+        return new UnassignedSpan(mContext, sentence);
     }
 
-    @Override
-    public void onSentenceClicked(Sentence sentence) {
-        throw new RuntimeException("Не реализовано");
+    private SentenceSpan createAssignedSpan(Sentence sentence) {
+        return new AssignedSpan(mContext, sentence);
+    }
+
+    private SentenceSpan createVocalizedSpan(Sentence sentence) {
+        return new VocalizedSpan(mContext, sentence);
+    }
+
+    private SentenceSpan createSavedSpan(Sentence sentence) {
+        return new SavedSpan(mContext, sentence);
+    }
+
+    private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(sentence.getText());
+        spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spannable;
+    }
+
+
+    private void onSentenceClicked(Sentence sentence) {
+        mEventBus.post(new SentenceClickedEvent(sentence));
     }
 }
+
+

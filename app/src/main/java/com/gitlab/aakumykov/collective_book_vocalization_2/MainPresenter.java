@@ -2,95 +2,255 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.iTextController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.iToolbarController;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
 
-public class MainPresenter implements iTextController.iSentenceClickedCallback {
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
-    private final Context mAppContext;
-    private iTextController mTextController;
-    private iToolbarController mToolbarController;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+public class MainPresenter {
+
+    private static final String TAG = MainPresenter.class.getSimpleName();
+
     private iMainView mMainView;
+    private Context mAppContext;
+    private EventBus mEventBus = EventBus.getDefault();
+
+    private List<Sentence> mSentenceList = new ArrayList<>();
+    private List<Sentence> mSelectedSentencesList = new ArrayList<>();
+
+    private Book mBook;
+    private SentenceSelectionEvent mSentenceSelectionEvent;
 
 
     public MainPresenter(Context applicationContext) {
         mAppContext = applicationContext;
+
+        mBook = new Book();
+
+        initEventBus();
     }
 
-    public void bindViews(iMainView mainView, iTextController textController, iToolbarController toolbarController) {
-
-        mMainView = mainView;
-
-        mTextController = textController; //
-        mToolbarController = toolbarController; //
-
-        startOrContinueWork();
+    public void initEventBus() {
+        mEventBus.register(this);
     }
 
-    public void unbindViews() {
-        mTextController.unbindViews();
-        mToolbarController.unbindViews();
 
-        mTextController = null;
-        mToolbarController = null;
+    // Запуск и остановка "экрана"
+    @Subscribe
+    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
+        mMainView = menuCreatedEvent.getMainView();
+
+        if (mSentenceList.isEmpty())
+            startWork();
+        else
+            continueWork();
     }
 
-    @Override
-    public void onSentenceClicked(Sentence sentence) {
+    private void startWork() {
+        mEventBus.post(new ProgressEvent(R.string.loading_book));
 
-        eSentenceMode sentenceMode = sentence.getMode();
+        String bookText = RawBookLoader.readBookFromResource(mAppContext, R.raw.book1);
+        if (null == bookText) {
+            String errorMsg = mAppContext.getString(R.string.error_loading_book);
+            mEventBus.post(new ErrorEvent(errorMsg));
+            return;
+        }
 
-        switch (sentenceMode) {
-            case UNASSIGNED:
-                break;
+        mSentenceList = TextProcessor.splitTextToSentences(bookText);
 
-            case ASSIGNED:
-                break;
+        mEventBus.post(new TextLoadedEvent(mSentenceList));
+    }
 
-            case VOCALIZED:
-                break;
+    private void continueWork() {
+        mEventBus.post(new TextLoadedEvent(mSentenceList));
+    }
 
-            case SAVED:
-                break;
 
-            default:
-                throw new IllegalArgumentException("Неизвестное значение sentenceMode: "+sentenceMode);
+    @Subscribe
+    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+        mEventBus.unregister(this);
+        mMainView = null;
+        mAppContext = null;
+    }
+
+
+    // "Нажатие" предложений
+    @Subscribe
+    public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
+        Sentence sentence = sentenceClickedEvent.getSentence();
+
+        /* Объект Sentence передаётся по ссылке, так что
+           обновлять его в списке не требуется. */
+        sentence.setSelected(!sentence.isSelected());
+
+        if (sentence.isSelected())
+            mSelectedSentencesList.add(sentence);
+        else
+            mSelectedSentencesList.remove(sentence);
+
+        detectSelectionMode(sentence);
+
+        clearSentenceSelectionEvents();
+        mEventBus.postSticky(mSentenceSelectionEvent);
+
+        mEventBus.post(new TextChangedEvent(mSentenceList));
+    }
+
+    private void clearSentenceSelectionEvents() {
+        mEventBus.removeStickyEvent(NoneSentencesSelectionEvent.class);
+        mEventBus.removeStickyEvent(OneSentenceSelectionEvent.class);
+        mEventBus.removeStickyEvent(MultipleSentenceSelectionEvent.class);
+    }
+
+
+    // Нажатие кнопок панели инструментов
+    @Subscribe
+    public void onCharacterButtonClicked(CharacterButtonClickedEvent characterButtonClickedEvent) {
+        mMainView.showCharacterAssignDialogue(mBook.getCharactersList());
+    }
+
+    @Subscribe
+    public void onRecordButtonClicked(RecordButtonClickedEvent recordButtonClickedEvent) {
+
+    }
+
+    @Subscribe
+    public void onPlayButtonClicked(PlayButtonClickedEvent playButtonClickedEvent) {
+
+    }
+
+
+    // Запрос на добавление пользователя
+    @Subscribe
+    public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
+
+        try {
+            Character characterName = event.getName();
+            mBook.addCharacter(characterName);
+            mEventBus.post(new AddNewCharacterSuccessEvent(characterName));
+        }
+        catch (Book.CharacterNameIsEmptyException e) {
+            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
+            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+        }
+        catch (Book.CharacterAlreadyExistsException e) {
+            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
+            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+        }
+        catch (Book.CharacterNameException e) {
+            mEventBus.post(new AddNewCharacterErrorEvent(ExceptionUtils.getMessage(e)));
+            e.printStackTrace();
         }
     }
 
 
-    private void startOrContinueWork() {
-        if (mTextController.hasText())
-            continueWork();
-        else
-            startWork();
+    // Выбран "назначаемый" пользователь
+    @Subscribe
+    public void onCharacterSelected(CharacterSelectedEvent characterSelectedEvent) {
+
+        if (mSentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
+            mEventBus.post(new ToastEvent(
+                    mAppContext.getString(R.string.none_sentenses_are_selected)
+            ));
+        }
+        else if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
+        }
+        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            MultipleSentenceSelectionEvent multipleSentenceSelectionEvent =
+                    (MultipleSentenceSelectionEvent) mSentenceSelectionEvent;
+
+            if (multipleSentenceSelectionEvent.isSimilarMode()) {
+                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
+            }
+            else {
+                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
+            }
+        }
     }
 
-    private void startWork() {
-        mMainView.showProgressMessage(R.string.loading_book);
+    private void assignCharacterToSelectedSentences(@NonNull Character character) {
 
-        mTextController.setText(
-                RawBookLoader.readBookFromResource(mAppContext, R.raw.book1),
-                () -> mMainView.hideProgressMessage()
-        );
+        for (Sentence sentence : mSelectedSentencesList) {
+            sentence.assignCharacter(character);
+            sentence.setSelected(false);
+        }
+
+        mSelectedSentencesList.clear();
+
+        clearSentenceSelectionEvents();
+        mEventBus.postSticky(new NoneSentencesSelectionEvent());
+
+        mEventBus.post(new TextChangedEvent(mSentenceList));
     }
 
-    private void continueWork() {
-
-    }
-
-
-    public void onAssignButtonClicked() {
-
-    }
-
-    public void onVocalizeButtonClicked() {
+    private void assignCharacterToMixedSelectedSentences(@NonNull Character character) {
 
     }
 
-    public void onPlayButtonClicked() {
 
+    private void detectSelectionMode(@NonNull Sentence sentence) {
+
+        int selectedSentencesCount = mSelectedSentencesList.size();
+
+        if (0 == selectedSentencesCount) {
+            mSentenceSelectionEvent = new NoneSentencesSelectionEvent();
+        }
+        else if (1 == selectedSentencesCount) {
+            mSentenceSelectionEvent = new OneSentenceSelectionEvent(sentence.getMode());
+        }
+        else {
+            Object[] sentenceModes = mSelectedSentencesList
+                    .stream()
+                    .map(new Function<Sentence, eSentenceMode>() {
+                        @Override
+                        public eSentenceMode apply(Sentence sentence) {
+                            return sentence.getMode();
+                        }
+                    })
+                    .distinct()
+                    .toArray();
+
+            int sentenceModesCount = sentenceModes.length;
+
+            if (1 == sentenceModesCount) {
+                eSentenceMode sentenceMode = (eSentenceMode) sentenceModes[0];
+                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
+                         sentenceMode,
+                        true
+                );
+            }
+            else {
+                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
+                        null,
+                        false
+                );
+            }
+        }
     }
+
 }

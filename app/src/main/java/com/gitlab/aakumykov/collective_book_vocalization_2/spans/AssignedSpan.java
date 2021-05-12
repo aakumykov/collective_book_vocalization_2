@@ -1,13 +1,43 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.spans;
 
-import android.view.View;
+import android.content.Context;
 
-import androidx.annotation.NonNull;
+import androidx.annotation.ColorInt;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class AssignedSpan extends SentenceSpan {
 
-    @Override
-    public void onClick(@NonNull View widget) {
+    public AssignedSpan(Context context, Sentence sentence) {
+        super(context, sentence);
+    }
 
+    @Override
+    protected int getBasicColor() {
+        return getSentence().getCharacter().getBasicColor();
+    }
+
+    @Override
+    @ColorInt
+    public int getFgColor() {
+        return adjustBasicColor(
+                getDimension(R.dimen.assigned_span_fg_color_saturation),
+                getDimension(R.dimen.assigned_span_fg_color_lightness)
+        );
+    }
+
+    @Override
+    @ColorInt
+    public int getBgColor() {
+        return adjustBasicColor(
+                getDimension(R.dimen.assigned_span_bg_color_saturation),
+                getDimension(R.dimen.assigned_span_bg_color_lightness)
+        );
+    }
+
+    @Override
+    public int getSelectedBgColor() {
+        return super.getSelectedBgColor();
     }
 }

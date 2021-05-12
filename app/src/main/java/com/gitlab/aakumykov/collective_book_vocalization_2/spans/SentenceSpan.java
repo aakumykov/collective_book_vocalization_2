@@ -1,28 +1,103 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.spans;
 
+import android.content.Context;
 import android.text.TextPaint;
 import android.text.style.ClickableSpan;
+import android.util.TypedValue;
 import android.view.View;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
 
 public abstract class SentenceSpan extends ClickableSpan {
 
-    private View.OnClickListener mClickListener;
+    private final Context mContext;
+    private final Sentence mSentence;
+
+    private iSentenceClickListener mSentenceClickListener;
+
+
+    public SentenceSpan(@NonNull Context context, @NonNull Sentence sentence) {
+        mContext = context;
+        mSentence = sentence;
+    }
+
+
+    @ColorInt protected abstract int getBasicColor();
+
+    public abstract int getFgColor();
+    public abstract int getBgColor();
+
+    public int getSelectedFgColor() {
+        return getFgColor();
+    }
+    public int getSelectedBgColor() {
+        return mContext.getResources().getColor(R.color.default_selected_background_color);
+    }
+
+
+    @ColorInt
+    protected int adjustBasicColor(float saturation, float lightness) {
+
+        float[] basicColorComponents = new float[3];
+        ColorUtils.colorToHSL(getBasicColor(), basicColorComponents);
+
+        return ColorUtils.HSLToColor(new float[]{
+                basicColorComponents[0],
+                saturation,
+                lightness
+        });
+    }
+
 
     @Override
     public void onClick(@NonNull View widget) {
-        mClickListener.onClick(widget);
+        mSentenceClickListener.onSentenceClicked();
     }
 
     @Override
     public void updateDrawState(@NonNull TextPaint textPaint) {
         super.updateDrawState(textPaint);
-
         textPaint.setUnderlineText(false);
+
+        if (mSentence.isSelected()) {
+            textPaint.setColor(getSelectedFgColor());
+            textPaint.bgColor = getSelectedBgColor();
+        }
+        else {
+            textPaint.setColor(getFgColor());
+            textPaint.bgColor = getBgColor();
+        }
     }
 
-    public void setClickListener(View.OnClickListener clickListener) {
-        mClickListener = clickListener;
+
+    private int getColor(int colorId) {
+        return ResourcesCompat.getColor(mContext.getResources(), colorId, null);
+    }
+
+
+    public void setClickListener(iSentenceClickListener clickListener) {
+        mSentenceClickListener = clickListener;
+    }
+
+    public Context getContext() {
+        return mContext;
+    }
+
+    @NonNull
+    public Sentence getSentence() {
+        return mSentence;
+    }
+
+    protected float getDimension(int dimensionResourceId) {
+        TypedValue outValue = new TypedValue();
+        getContext().getResources().getValue(dimensionResourceId, outValue, true);
+        return outValue.getFloat();
     }
 }

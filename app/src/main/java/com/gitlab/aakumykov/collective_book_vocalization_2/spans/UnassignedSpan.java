@@ -1,23 +1,29 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.spans;
 
-import android.text.TextPaint;
+import android.content.Context;
 
-import androidx.annotation.NonNull;
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class UnassignedSpan extends SentenceSpan {
 
-    private final int mFgColor;
-    private final int mBgColor;
 
-    public UnassignedSpan(int fgColor, int bgColorId) {
-        this.mFgColor = fgColor;
-        this.mBgColor = bgColorId;
+    public UnassignedSpan(Context context, Sentence sentence) {
+        super(context, sentence);
     }
 
     @Override
-    public void updateDrawState(@NonNull TextPaint textPaint) {
-        super.updateDrawState(textPaint);
-        textPaint.setColor(mFgColor);
-        textPaint.bgColor = mBgColor;
+    protected int getBasicColor() {
+        throw new IllegalStateException("Нельзя использовать метод с этим классом, так как его свойству Sentence ещё не назначен персонаж с цветом.");
+    }
+
+    @Override
+    public int getFgColor() {
+        return getContext().getResources().getColor(R.color.unassigned_sentence_fg);
+    }
+
+    @Override
+    public int getBgColor() {
+        return getContext().getResources().getColor(R.color.unassigned_sentence_bg);
     }
 }

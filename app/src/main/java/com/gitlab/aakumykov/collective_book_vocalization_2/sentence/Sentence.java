@@ -1,11 +1,19 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
+import androidx.annotation.NonNull;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+
 public class Sentence {
 
     private final String mKey;
     private final String mText;
     private final boolean mIsNewParagraph;
+    private String mArtistId;
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
+    private boolean mIsSelected = false;
+    private Character mCharacter;
 
 
     public Sentence(String key, String text, boolean isNewParagraph) {
@@ -19,17 +27,6 @@ public class Sentence {
         return mSentenceMode;
     }
 
-    public void setSentenceMode(eSentenceMode sentenceMode) {
-        mSentenceMode = sentenceMode;
-    }
-
-/*
-    public boolean is(eSentenceMode mode) {
-        return mSentenceMode.equals(mode);
-    }
-*/
-
-
     public String getText() {
         return mText;
     }
@@ -37,4 +34,57 @@ public class Sentence {
     public boolean isNewParagraph() {
         return mIsNewParagraph;
     }
+
+    public boolean isSelected() {
+        return mIsSelected;
+    }
+
+    public void setSelected(boolean isSelected) {
+        mIsSelected = isSelected;
+    }
+
+    public void assignCharacter(@NonNull Character character) {
+        mCharacter = character;
+        mSentenceMode = eSentenceMode.ASSIGNED;
+    }
+
+    @NonNull
+    public Character getCharacter() {
+        return mCharacter;
+    }
+
+
+    @NonNull @Override
+    public String toString() {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        stringBuilder.append(Sentence.class.getSimpleName());
+        stringBuilder.append(" { ");
+
+        stringBuilder.append("text: ");
+        stringBuilder.append(mText);
+
+        stringBuilder.append(", isNewParagraph: ");
+        stringBuilder.append(mIsNewParagraph);
+
+        stringBuilder.append(", artistId: ");
+        stringBuilder.append(mArtistId);
+
+        stringBuilder.append(", sentenceMode: ");
+        stringBuilder.append(mSentenceMode);
+
+        stringBuilder.append(", isSelected: ");
+        stringBuilder.append(mIsSelected);
+
+        /*stringBuilder.append(", : ");
+        stringBuilder.append();*/
+
+        stringBuilder.append(", key: ");
+        stringBuilder.append(mKey);
+
+        stringBuilder.append(" }");
+
+        return stringBuilder.toString();
+    }
+
 }
