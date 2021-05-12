@@ -14,14 +14,25 @@ public class AssignedSpan extends SentenceSpan {
     }
 
     @Override
-    @ColorInt
-    protected int getFgColor() {
-        return getContext().getResources().getColor(R.color.assigned_sentence_fg);
+    protected int getBasicColor() {
+        return getSentence().getCharacter().getBasicColor();
     }
 
     @Override
     @ColorInt
-    protected int getBgColor() {
-        return getContext().getResources().getColor(R.color.assigned_sentence_bg);
+    public int getFgColor() {
+        return adjustBasicColor(
+                getDimension(R.dimen.assigned_span_fg_color_saturation),
+                getDimension(R.dimen.assigned_span_fg_color_lightness)
+        );
+    }
+
+    @Override
+    @ColorInt
+    public int getBgColor() {
+        return adjustBasicColor(
+                getDimension(R.dimen.assigned_span_bg_color_saturation),
+                getDimension(R.dimen.assigned_span_bg_color_lightness)
+        );
     }
 }

@@ -48,6 +48,11 @@ public class Sentence {
         mSentenceMode = eSentenceMode.ASSIGNED;
     }
 
+    @NonNull
+    public Character getCharacter() {
+        return mCharacter;
+    }
+
 
     @NonNull @Override
     public String toString() {

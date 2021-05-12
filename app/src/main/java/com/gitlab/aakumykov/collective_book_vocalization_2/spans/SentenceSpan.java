@@ -3,6 +3,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.spans;
 import android.content.Context;
 import android.text.TextPaint;
 import android.text.style.ClickableSpan;
+import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.ColorInt;
@@ -22,16 +23,31 @@ public abstract class SentenceSpan extends ClickableSpan {
     private iSentenceClickListener mSentenceClickListener;
 
 
-    public SentenceSpan(Context context, Sentence sentence) {
+    public SentenceSpan(@NonNull Context context, @NonNull Sentence sentence) {
         mContext = context;
         mSentence = sentence;
     }
 
 
-    protected abstract int getFgColor();
-    protected abstract int getBgColor();
-    protected int getSelectedBgColorId() {
-        return R.color.default_selected_background_color;
+    @ColorInt protected abstract int getBasicColor();
+    public abstract int getFgColor();
+    public abstract int getBgColor();
+
+    public int getSelectedBgColor() {
+        return mContext.getResources().getColor(R.color.default_selected_background_color);
+    }
+
+    @ColorInt
+    protected int adjustBasicColor(float saturation, float lightness) {
+
+        float[] basicColorComponents = new float[3];
+        ColorUtils.colorToHSL(getBasicColor(), basicColorComponents);
+
+        return ColorUtils.HSLToColor(new float[]{
+                basicColorComponents[0],
+                saturation,
+                lightness
+        });
     }
 
 
@@ -45,32 +61,14 @@ public abstract class SentenceSpan extends ClickableSpan {
         super.updateDrawState(textPaint);
         textPaint.setUnderlineText(false);
 
-        // Текст
-        @ColorInt int fgColor = getFgColor();
-        float[] colorComponents = new float[3];
-        ColorUtils.colorToHSL(fgColor, colorComponents);
-
-        int newFgColor = ColorUtils.HSLToColor(new float[]{
-                colorComponents[0],
-                1f,
-                0.9f
-        });
-
-        textPaint.setColor(newFgColor);
+        // Цвет текста
+        textPaint.setColor(getFgColor());
 
         // Фон
         if (mSentence.isSelected())
-            textPaint.bgColor = ColorUtils.HSLToColor(new float[]{
-                    150,
-                    1f,
-                    0.9f
-            });
+            textPaint.bgColor = getSelectedBgColor();
         else
-            textPaint.bgColor = ColorUtils.HSLToColor(new float[]{
-                    0,
-                    1f,
-                    1f
-            });;
+            textPaint.bgColor = getBgColor();
     }
 
 
@@ -85,5 +83,16 @@ public abstract class SentenceSpan extends ClickableSpan {
 
     public Context getContext() {
         return mContext;
+    }
+
+    @NonNull
+    public Sentence getSentence() {
+        return mSentence;
+    }
+
+    protected float getDimension(int dimensionResourceId) {
+        TypedValue outValue = new TypedValue();
+        getContext().getResources().getValue(dimensionResourceId, outValue, true);
+        return outValue.getFloat();
     }
 }

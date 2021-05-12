@@ -13,12 +13,17 @@ public class UnassignedSpan extends SentenceSpan {
     }
 
     @Override
-    protected int getFgColor() {
+    protected int getBasicColor() {
+        throw new IllegalStateException("Нельзя использовать метод с этим классом, так как его свойству Sentence ещё не назначен персонаж с цветом.");
+    }
+
+    @Override
+    public int getFgColor() {
         return getContext().getResources().getColor(R.color.unassigned_sentence_fg);
     }
 
     @Override
-    protected int getBgColor() {
+    public int getBgColor() {
         return getContext().getResources().getColor(R.color.unassigned_sentence_bg);
     }
 }
