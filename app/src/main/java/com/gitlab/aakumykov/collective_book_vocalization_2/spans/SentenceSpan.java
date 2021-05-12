@@ -30,12 +30,17 @@ public abstract class SentenceSpan extends ClickableSpan {
 
 
     @ColorInt protected abstract int getBasicColor();
+
     public abstract int getFgColor();
     public abstract int getBgColor();
 
+    public int getSelectedFgColor() {
+        return getFgColor();
+    }
     public int getSelectedBgColor() {
         return mContext.getResources().getColor(R.color.default_selected_background_color);
     }
+
 
     @ColorInt
     protected int adjustBasicColor(float saturation, float lightness) {
@@ -61,14 +66,14 @@ public abstract class SentenceSpan extends ClickableSpan {
         super.updateDrawState(textPaint);
         textPaint.setUnderlineText(false);
 
-        // Цвет текста
-        textPaint.setColor(getFgColor());
-
-        // Фон
-        if (mSentence.isSelected())
+        if (mSentence.isSelected()) {
+            textPaint.setColor(getSelectedFgColor());
             textPaint.bgColor = getSelectedBgColor();
-        else
+        }
+        else {
+            textPaint.setColor(getFgColor());
             textPaint.bgColor = getBgColor();
+        }
     }
 
 

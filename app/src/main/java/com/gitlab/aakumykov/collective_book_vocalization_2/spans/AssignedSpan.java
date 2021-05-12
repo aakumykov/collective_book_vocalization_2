@@ -35,4 +35,9 @@ public class AssignedSpan extends SentenceSpan {
                 getDimension(R.dimen.assigned_span_bg_color_lightness)
         );
     }
+
+    @Override
+    public int getSelectedBgColor() {
+        return super.getSelectedBgColor();
+    }
 }
