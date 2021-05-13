@@ -10,11 +10,16 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 
 import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 import org.jetbrains.annotations.NotNull;
 
 public class RecordingDialogue extends DialogFragment {
@@ -35,7 +40,7 @@ public class RecordingDialogue extends DialogFragment {
         super.onCreate(savedInstanceState);
 
         mEventBus = EventBus.getDefault();
-//        mEventBus.register(this);
+        mEventBus.register(this);
 
         mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
@@ -51,7 +56,7 @@ public class RecordingDialogue extends DialogFragment {
         mViewBinding = null;
 
         mEventBus.post(new RecordingDialogueDismissEvent());
-//        mEventBus.unregister(this);
+        mEventBus.unregister(this);
     }
 
     @Override
@@ -68,4 +73,18 @@ public class RecordingDialogue extends DialogFragment {
     }
 
 
+    @Subscribe/*(sticky = true)*/
+    public void onRecordStart(RecordStartEvent event) {
+        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
+    }
+
+    @Subscribe
+    public void onRecordPaused(RecordPausedEvent event) {
+        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
+    }
+
+    @Subscribe
+    public void onRecordStop(RecordStopEvent event) {
+        dismiss();
+    }
 }

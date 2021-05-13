@@ -8,6 +8,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
@@ -17,6 +18,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -304,7 +307,10 @@ public class MainPresenter {
             }
 
             mRecorder.start();
+
             mRecorderState = eRecorderState.RECODING;
+
+            mEventBus.post(new RecordStartEvent());
         }
     }
 
@@ -313,6 +319,7 @@ public class MainPresenter {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mRecorder.pause();
                 mRecorderState = eRecorderState.PAUSED;
+                mEventBus.post(new RecordPausedEvent());
             }
             else {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_pause_not_supported_error));
@@ -334,6 +341,8 @@ public class MainPresenter {
         mRecorder = null;
 
         mRecorderState = eRecorderState.STOPPED;
+
+        mEventBus.post(new RecordStopEvent());
     }
 
     @Subscribe
