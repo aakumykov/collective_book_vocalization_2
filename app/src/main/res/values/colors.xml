@@ -22,7 +22,8 @@
     <color name="default_text_color">@android:color/tab_indicator_text</color>
     <color name="default_background_color">@android:color/background_light</color>
 
-    <color name="default_selected_background_color">#63FFF176</color>
+    <color name="default_selected_foreground_color">#fff</color>
+    <color name="default_selected_background_color">#707070</color>
 
     <color name="unassigned_sentence_fg">@color/default_text_color</color>
     <color name="unassigned_sentence_bg">#F1F1F1</color>

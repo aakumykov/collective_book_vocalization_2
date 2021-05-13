@@ -35,7 +35,7 @@ public abstract class SentenceSpan extends ClickableSpan {
     public abstract int getBgColor();
 
     public int getSelectedFgColor() {
-        return getFgColor();
+        return mContext.getResources().getColor(R.color.default_selected_foreground_color);
     }
     public int getSelectedBgColor() {
         return mContext.getResources().getColor(R.color.default_selected_background_color);
