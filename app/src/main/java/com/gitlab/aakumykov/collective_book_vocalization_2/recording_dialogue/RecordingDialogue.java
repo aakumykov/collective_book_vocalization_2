@@ -1,7 +1,9 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue;
 
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +15,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.ev
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 
 import org.greenrobot.eventbus.EventBus;
+import org.jetbrains.annotations.NotNull;
 
 public class RecordingDialogue extends DialogFragment {
 
@@ -23,6 +26,7 @@ public class RecordingDialogue extends DialogFragment {
 
     public RecordingDialogue() {
         super();
+        setCancelable(false);
     }
 
 
@@ -48,6 +52,12 @@ public class RecordingDialogue extends DialogFragment {
 
         mEventBus.post(new RecordingDialogueDismissEvent());
 //        mEventBus.unregister(this);
+    }
+
+    @Override
+    public void onCancel(@NonNull @NotNull DialogInterface dialog) {
+        //super.onCancel(dialog);
+        Log.d(TAG, "onCancel()");
     }
 
     @NonNull @Override
