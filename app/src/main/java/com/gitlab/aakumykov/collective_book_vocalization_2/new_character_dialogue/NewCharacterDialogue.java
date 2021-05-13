@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog;
+package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -19,9 +19,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;

@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events;
+package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 
