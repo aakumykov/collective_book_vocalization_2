@@ -15,4 +15,7 @@
     <string name="none_sentenses_are_selected">Не выбрано ни одного предложения</string>
     <string name="NEW_CHARACTER_DIALOGUE_no_color_selected_error">Выберите цвет</string>
     <string name="RACORDING_DIALOGUE_title">Запись голоса</string>
+    <string name="MEDIA_RECORDER_initialization_error">Ошибка настройки рекордера</string>
+    <string name="RECORDING_DIALOGUE_done_button_text">Готово</string>
+    <string name="MEDIA_RECORDER_pause_not_supported_error">Не поддерживается в этой версии Android</string>
 </resources>

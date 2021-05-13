@@ -22,9 +22,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -99,13 +99,13 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         EventBus eventBus = EventBus.getDefault();
 
         if (R.id.actionArtist == itemId) {
-            eventBus.post(new CharacterButtonClickedEvent());
+            eventBus.post(new CharacterToolbarButtonClickedEvent());
         }
         else if (R.id.actionRecord == itemId) {
-            eventBus.post(new RecordButtonClickedEvent());
+            eventBus.post(new RecordToolbarButtonClickedEvent());
         }
         else if (R.id.actionPlay == itemId) {
-            eventBus.post(new PlayButtonClickedEvent());
+            eventBus.post(new PlayToolbarButtonClickedEvent());
         }
         else {
             super.onOptionsItemSelected(item);

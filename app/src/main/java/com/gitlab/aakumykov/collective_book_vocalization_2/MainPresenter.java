@@ -1,6 +1,9 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
+import android.media.MediaRecorder;
+import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -14,19 +17,22 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -44,6 +50,9 @@ public class MainPresenter {
 
     private Book mBook;
     private SentenceSelectionEvent mSentenceSelectionEvent;
+
+    private eRecorderState mRecorderState = eRecorderState.STOPPED;
+    private MediaRecorder mRecorder;
 
 
     public MainPresenter(Context applicationContext) {
@@ -126,20 +135,60 @@ public class MainPresenter {
         mEventBus.removeStickyEvent(MultipleSentenceSelectionEvent.class);
     }
 
+    private void detectSelectionMode(@NonNull Sentence sentence) {
+
+        int selectedSentencesCount = mSelectedSentencesList.size();
+
+        if (0 == selectedSentencesCount) {
+            mSentenceSelectionEvent = new NoneSentencesSelectionEvent();
+        }
+        else if (1 == selectedSentencesCount) {
+            mSentenceSelectionEvent = new OneSentenceSelectionEvent(sentence.getMode());
+        }
+        else {
+            Object[] sentenceModes = mSelectedSentencesList
+                    .stream()
+                    .map(new Function<Sentence, eSentenceMode>() {
+                        @Override
+                        public eSentenceMode apply(Sentence sentence) {
+                            return sentence.getMode();
+                        }
+                    })
+                    .distinct()
+                    .toArray();
+
+            int sentenceModesCount = sentenceModes.length;
+
+            if (1 == sentenceModesCount) {
+                eSentenceMode sentenceMode = (eSentenceMode) sentenceModes[0];
+                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
+                        sentenceMode,
+                        true
+                );
+            }
+            else {
+                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
+                        null,
+                        false
+                );
+            }
+        }
+    }
+
 
     // Нажатие кнопок панели инструментов
     @Subscribe
-    public void onCharacterButtonClicked(CharacterButtonClickedEvent characterButtonClickedEvent) {
+    public void onCharacterButtonClicked(CharacterToolbarButtonClickedEvent characterToolbarButtonClickedEvent) {
         mMainView.showCharacterAssignDialogue(mBook.getCharactersList());
     }
 
     @Subscribe
-    public void onRecordButtonClicked(RecordButtonClickedEvent recordButtonClickedEvent) {
+    public void onRecordButtonClicked(RecordToolbarButtonClickedEvent recordToolbarButtonClickedEvent) {
         mMainView.showRecordingDialogue();
     }
 
     @Subscribe
-    public void onPlayButtonClicked(PlayButtonClickedEvent playButtonClickedEvent) {
+    public void onPlayButtonClicked(PlayToolbarButtonClickedEvent playToolbarButtonClickedEvent) {
 
     }
 
@@ -213,44 +262,84 @@ public class MainPresenter {
     }
 
 
-    private void detectSelectionMode(@NonNull Sentence sentence) {
-
-        int selectedSentencesCount = mSelectedSentencesList.size();
-
-        if (0 == selectedSentencesCount) {
-            mSentenceSelectionEvent = new NoneSentencesSelectionEvent();
+    // События рекордера
+    @Subscribe
+    public void onRecordingButtonClicked(RecordingButtonClickedEvent event) {
+        switch (mRecorderState) {
+            case STOPPED:
+                startRecording();
+                break;
+            case PAUSED:
+                continueRecording();
+                break;
+            case RECODING:
+                pauseRecording();
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестное значение mRecorderState: "+mRecorderState);
         }
-        else if (1 == selectedSentencesCount) {
-            mSentenceSelectionEvent = new OneSentenceSelectionEvent(sentence.getMode());
+    }
+
+
+
+    private void startRecording() {
+        if (null == mRecorder || eRecorderState.PAUSED.equals(mRecorderState)) {
+
+            mRecorder = new MediaRecorder();
+            mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+            mRecorder.setOutputFile("audio.3gp");
+            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+
+            try {
+                mRecorder.prepare();
+            }
+            catch (IOException e) {
+                stopRecording(true);
+
+                String errorMsg = ExceptionUtils.getMessage(e);
+                Log.e(TAG, errorMsg, e);
+
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
+            }
+
+            mRecorder.start();
+            mRecorderState = eRecorderState.RECODING;
         }
-        else {
-            Object[] sentenceModes = mSelectedSentencesList
-                    .stream()
-                    .map(new Function<Sentence, eSentenceMode>() {
-                        @Override
-                        public eSentenceMode apply(Sentence sentence) {
-                            return sentence.getMode();
-                        }
-                    })
-                    .distinct()
-                    .toArray();
+    }
 
-            int sentenceModesCount = sentenceModes.length;
-
-            if (1 == sentenceModesCount) {
-                eSentenceMode sentenceMode = (eSentenceMode) sentenceModes[0];
-                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                         sentenceMode,
-                        true
-                );
+    private void pauseRecording() {
+        if (null != mRecorder) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                mRecorder.pause();
+                mRecorderState = eRecorderState.PAUSED;
             }
             else {
-                mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                        null,
-                        false
-                );
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_pause_not_supported_error));
             }
         }
     }
+
+    private void continueRecording() {
+        if (null != mRecorder) {
+            if (eRecorderState.PAUSED.equals(mRecorderState)) {
+                mRecorder.start();
+            }
+        }
+    }
+
+    private void stopRecording(boolean withError) {
+        mRecorder.stop();
+        mRecorder.release();
+        mRecorder = null;
+
+        mRecorderState = eRecorderState.STOPPED;
+    }
+
+    @Subscribe
+    public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
+
+    }
+
 
 }
