@@ -135,7 +135,7 @@ public class MainPresenter {
 
     @Subscribe
     public void onRecordButtonClicked(RecordButtonClickedEvent recordButtonClickedEvent) {
-
+        mMainView.showRecordingDialogue();
     }
 
     @Subscribe

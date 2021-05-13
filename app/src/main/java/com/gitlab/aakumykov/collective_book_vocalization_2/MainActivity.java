@@ -19,6 +19,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.Menu
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.HideProgressMessageEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
@@ -32,6 +33,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements iMainView {
 
+    public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private static final int HIGH_EVENT_PRIORITY = 100;
     private static final int LOW_EVENT_PRIORITY = 10;
     private ActivityMainBinding mViewBinding;
@@ -184,5 +186,11 @@ public class MainActivity extends AppCompatActivity implements iMainView {
                 new CharacterAssignDialogue(charactersList);
         characterAssignDialogue.show(getSupportFragmentManager(), "cad");
 
+    }
+
+    @Override
+    public void showRecordingDialogue() {
+        RecordingDialogue newCharacterDialogue = new RecordingDialogue();
+        newCharacterDialogue.show(getSupportFragmentManager(), RECORDING_DIALOGUE_TAG);
     }
 }
