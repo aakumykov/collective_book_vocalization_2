@@ -38,12 +38,11 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <Button
+    <com.gitlab.aakumykov.collective_book_vocalization_2.DoneButton
         android:id="@+id/doneButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
-        android:text="@string/RECORDING_DIALOGUE_done_button_text"
-        android:visibility="invisible" />
+        android:text="@string/RECORDING_DIALOGUE_done_button_done" />
 
 </LinearLayout>
