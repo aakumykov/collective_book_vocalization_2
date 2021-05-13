@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.Manifest;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -28,9 +29,14 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ev
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity extends AppCompatActivity implements iMainView {
 
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
@@ -65,6 +71,12 @@ public class MainActivity extends AppCompatActivity implements iMainView {
             mPresenter = new MainPresenter(getApplicationContext());
             viewModel.storePresenter(mPresenter);
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull @NotNull String[] permissions, @NonNull @NotNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     @Override
@@ -190,6 +202,11 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
     @Override
     public void showRecordingDialogue() {
+        MainActivityPermissionsDispatcher.displayRecordingDialogueWithPermissionCheck(this);
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void displayRecordingDialogue() {
         RecordingDialogue newCharacterDialogue = new RecordingDialogue();
         newCharacterDialogue.show(getSupportFragmentManager(), RECORDING_DIALOGUE_TAG);
     }

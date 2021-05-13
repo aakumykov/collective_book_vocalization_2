@@ -338,7 +338,7 @@ public class MainPresenter {
 
     @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
-
+        mEventBus.post(new ToastEvent("Обработай запись"));
     }
 
 
