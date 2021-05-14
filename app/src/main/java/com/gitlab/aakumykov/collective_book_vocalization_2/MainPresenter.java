@@ -20,8 +20,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogu
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDoneButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingStartButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -267,7 +268,7 @@ public class MainPresenter {
 
     // События рекордера
     @Subscribe
-    public void onRecordingButtonClicked(RecordingButtonClickedEvent event) {
+    public void onRecordingStartButtonClicked(RecordingStartButtonClickedEvent event) {
         switch (mRecorderState) {
             case STOPPED:
                 startRecording();
@@ -283,34 +284,31 @@ public class MainPresenter {
         }
     }
 
-
+    @Subscribe
+    public void onRecordingDoneButtonClicked(RecordingDoneButtonClickedEvent event) {
+        mEventBus.post(new RecordStopEvent());
+    }
 
     private void startRecording() {
         if (null == mRecorder || eRecorderState.PAUSED.equals(mRecorderState)) {
-
-            mRecorder = new MediaRecorder();
-            mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-            mRecorder.setOutputFile("audio.3gp");
-            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
-
             try {
+                String fileName = mAppContext.getFilesDir() + "/audio.3gp";
+
+                mRecorder = new MediaRecorder();
+                mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+                mRecorder.setOutputFile(fileName);
+                mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+
                 mRecorder.prepare();
+
+                startOrContinueRecording();
             }
             catch (IOException e) {
                 stopRecording(true);
-
-                String errorMsg = ExceptionUtils.getMessage(e);
-                Log.e(TAG, errorMsg, e);
-
+                Log.e(TAG, ExceptionUtils.getMessage(e), e);
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
             }
-
-            mRecorder.start();
-
-            mRecorderState = eRecorderState.RECODING;
-
-            mEventBus.post(new RecordStartEvent());
         }
     }
 
@@ -330,7 +328,7 @@ public class MainPresenter {
     private void continueRecording() {
         if (null != mRecorder) {
             if (eRecorderState.PAUSED.equals(mRecorderState)) {
-                mRecorder.start();
+                startOrContinueRecording();
             }
         }
     }
@@ -343,6 +341,12 @@ public class MainPresenter {
         mRecorderState = eRecorderState.STOPPED;
 
         mEventBus.post(new RecordStopEvent());
+    }
+
+    private void startOrContinueRecording() {
+        mRecorder.start();
+        mRecorderState = eRecorderState.RECODING;
+        mEventBus.post(new RecordStartEvent());
     }
 
     @Subscribe

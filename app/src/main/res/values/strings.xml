@@ -16,7 +16,10 @@
     <string name="NEW_CHARACTER_DIALOGUE_no_color_selected_error">Выберите цвет</string>
     <string name="RACORDING_DIALOGUE_title">Запись голоса</string>
     <string name="MEDIA_RECORDER_initialization_error">Ошибка настройки рекордера</string>
-    <string name="RECORDING_DIALOGUE_done_button_done">Готово</string>
+    <string name="RECORDING_DIALOGUE_done_button_done">Завершить</string>
     <string name="MEDIA_RECORDER_pause_not_supported_error">Не поддерживается в этой версии Android</string>
-    <string name="RECORDING_DIALOGUE_done_button_cancel">Отмена</string>
+    <string name="RECORDING_DIALOGUE_done_button_cancel">Отменить</string>
+    <string name="RECORDING_DIALOGUE_start_button_text_start">Начать запись голоса</string>
+    <string name="RECORDING_DIALOGUE_start_button_text_pause">Пауза</string>
+    <string name="RECORDING_DIALOGUE_start_button_text_continue">Продолжить запись</string>
 </resources>

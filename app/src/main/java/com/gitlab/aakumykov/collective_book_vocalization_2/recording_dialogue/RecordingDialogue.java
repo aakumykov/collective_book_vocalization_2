@@ -15,8 +15,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRec
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDoneButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingStartButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -45,7 +46,11 @@ public class RecordingDialogue extends DialogFragment {
         mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
         mViewBinding.recordingControl.setOnClickListener(v -> {
-            mEventBus.post(new RecordingButtonClickedEvent());
+            mEventBus.post(new RecordingStartButtonClickedEvent());
+        });
+
+        mViewBinding.doneButton.setOnClickListener(v -> {
+            mEventBus.post(new RecordingDoneButtonClickedEvent());
         });
     }
 
@@ -75,11 +80,13 @@ public class RecordingDialogue extends DialogFragment {
 
     @Subscribe/*(sticky = true)*/
     public void onRecordStart(RecordStartEvent event) {
+        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
         mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
     }
 
     @Subscribe
     public void onRecordPaused(RecordPausedEvent event) {
+        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
         mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
     }
 
