@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -80,12 +81,14 @@ public class RecordingDialogue extends DialogFragment {
 
     @Subscribe/*(sticky = true)*/
     public void onRecordStart(RecordStartEvent event) {
+        mViewBinding.startRecordingImage.setImageResource(R.drawable.ic_pause);
         mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
         mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
     }
 
     @Subscribe
     public void onRecordPaused(RecordPausedEvent event) {
+        displayRecordPauseAnimation();
         mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
         mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
     }
@@ -93,5 +96,22 @@ public class RecordingDialogue extends DialogFragment {
     @Subscribe
     public void onRecordStop(RecordStopEvent event) {
         dismiss();
+    }
+
+    private void displayRecordPauseAnimation() {
+        mViewBinding.startRecordingImage.setImageDrawable(null);
+
+        mViewBinding.startRecordingImage.setBackgroundResource(R.drawable.recording_pause_animation);
+
+        AnimationDrawable animationDrawable =
+                (AnimationDrawable) mViewBinding.startRecordingImage.getBackground();
+
+        int animationDuration = animationDrawable.getDuration(0);
+        int fadeDuration = (int) (animationDuration / 2.5);
+
+        animationDrawable.setEnterFadeDuration(fadeDuration);
+        animationDrawable.setExitFadeDuration(fadeDuration);
+
+        animationDrawable.start();
     }
 }
