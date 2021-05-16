@@ -14,6 +14,7 @@ import androidx.fragment.app.DialogFragment;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
@@ -81,9 +82,7 @@ public class RecordingDialogue extends DialogFragment {
 
     @Subscribe/*(sticky = true)*/
     public void onRecordStart(RecordStartEvent event) {
-        mViewBinding.startRecordingImage.setImageResource(R.drawable.ic_pause);
-        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
-        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
+        setStateRecording();
     }
 
     @Subscribe
@@ -91,6 +90,12 @@ public class RecordingDialogue extends DialogFragment {
         displayRecordPauseAnimation();
         mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
         mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
+    }
+
+    @Subscribe
+    public void onRecordResumed(RecordResumedEvent event) {
+        removeRecordPauseAnimation();
+        setStateRecording();
     }
 
     @Subscribe
@@ -113,5 +118,15 @@ public class RecordingDialogue extends DialogFragment {
         animationDrawable.setExitFadeDuration(fadeDuration);
 
         animationDrawable.start();
+    }
+
+    private void removeRecordPauseAnimation() {
+        mViewBinding.startRecordingImage.setBackground(null);
+    }
+
+    private void setStateRecording() {
+        mViewBinding.startRecordingImage.setImageResource(R.drawable.ic_pause);
+        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
+        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
     }
 }

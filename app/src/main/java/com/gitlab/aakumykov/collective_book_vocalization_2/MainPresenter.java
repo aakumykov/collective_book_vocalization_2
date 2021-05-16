@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
@@ -301,8 +302,10 @@ public class MainPresenter {
                 mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
 
                 mRecorder.prepare();
+                mRecorder.start();
 
-                startOrContinueRecording();
+                mRecorderState = eRecorderState.RECODING;
+                mEventBus.post(new RecordStartEvent());
             }
             catch (IOException e) {
                 stopRecording(true);
@@ -320,15 +323,20 @@ public class MainPresenter {
                 mEventBus.post(new RecordPausedEvent());
             }
             else {
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_pause_not_supported_error));
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
             }
         }
     }
 
     private void continueRecording() {
         if (null != mRecorder) {
-            if (eRecorderState.PAUSED.equals(mRecorderState)) {
-                startOrContinueRecording();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                mRecorder.resume();
+                mRecorderState = eRecorderState.RECODING;
+                mEventBus.post(new RecordResumedEvent());
+            }
+            else {
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
             }
         }
     }
@@ -343,11 +351,6 @@ public class MainPresenter {
         mEventBus.post(new RecordStopEvent());
     }
 
-    private void startOrContinueRecording() {
-        mRecorder.start();
-        mRecorderState = eRecorderState.RECODING;
-        mEventBus.post(new RecordStartEvent());
-    }
 
     @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
