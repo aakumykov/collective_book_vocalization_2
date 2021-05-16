@@ -31,6 +31,10 @@ public class Sentence {
         return mText;
     }
 
+    public String getKey() {
+        return mKey;
+    }
+
     public boolean isNewParagraph() {
         return mIsNewParagraph;
     }
