@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -46,6 +47,17 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="8dp"
         android:layout_marginBottom="8dp"
-        android:text="@string/RECORDING_DIALOGUE_done_button_cancel" />
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:text="@string/RECORDING_DIALOGUE_done_button" />
+
+    <Button
+        android:id="@+id/cancelButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        android:backgroundTint="@color/cancel_button_calm"
+        android:text="@string/RECORDING_DIALOGUE_cancel_button" />
 
 </LinearLayout>
