@@ -38,7 +38,4 @@
     <color name="saved_sentence_bg">@color/default_background_color</color>
     <color name="error_icon">#F44336</color>
 
-    <color name="cancel_button_calm">#989898</color>
-    <color name="cancel_button_recording">#EC407A</color>
-
 </resources>

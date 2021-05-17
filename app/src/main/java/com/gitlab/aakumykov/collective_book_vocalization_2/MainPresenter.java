@@ -48,13 +48,13 @@ public class MainPresenter {
 
     private iMainView mMainView;
     private Context mAppContext;
-    private final EventBus mEventBus = EventBus.getDefault();
+    private EventBus mEventBus = EventBus.getDefault();
 
     private List<Sentence> mSentenceList = new ArrayList<>();
-    private final List<Sentence> mSelectedSentencesList = new ArrayList<>();
+    private List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
-    private final Book mBook;
-    private SentenceSelectionEvent mSentenceSelectionEvent = new NoneSentencesSelectionEvent();
+    private Book mBook;
+    private SentenceSelectionEvent mSentenceSelectionEvent;
 
     private eRecorderState mRecorderState = eRecorderState.STOPPED;
     private MediaRecorder mRecorder;
@@ -291,14 +291,9 @@ public class MainPresenter {
     }
 
     private void startRecording() {
-        if (mSelectedSentencesList.size() <= 0) {
-            mEventBus.post(new ToastEvent(mAppContext, R.string.none_sentenses_are_selected));
-            return;
-        }
-
-        if (eRecorderState.STOPPED.equals(mRecorderState)) {
+        if (null == mRecorder || eRecorderState.PAUSED.equals(mRecorderState)) {
             try {
-                String fileName = determineFilePath();
+                String fileName = mAppContext.getFilesDir() + "/audio.3gp";
 
                 mRecorder = new MediaRecorder();
                 mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -318,24 +313,6 @@ public class MainPresenter {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
             }
         }
-    }
-
-    private String determineFilePath() {
-        String dirName = mAppContext.getFilesDir().toString();
-        List<String> fileNameParts = new ArrayList<>();
-
-        if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            fileNameParts.add(mSelectedSentencesList.get(0).getKey());
-        }
-        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
-            for (Sentence sentence : mSelectedSentencesList)
-                fileNameParts.add(sentence.getKey());
-        }
-        else {
-            throw new IllegalStateException("Некорректное значение свойства mSentenceSelectionEvent: "+mSentenceSelectionEvent);
-        }
-
-        return dirName + "/" + MyArrayUtils.join(fileNameParts,"__") + ".3gp";
     }
 
     private void pauseRecording() {
@@ -377,9 +354,7 @@ public class MainPresenter {
 
     @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
-
-
-
+        mEventBus.post(new ToastEvent("Обработай запись"));
     }
 
 

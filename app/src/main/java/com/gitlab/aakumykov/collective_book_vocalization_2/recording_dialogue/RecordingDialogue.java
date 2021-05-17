@@ -12,13 +12,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
-import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingCancelButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDoneButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingStartButtonClickedEvent;
@@ -56,10 +54,6 @@ public class RecordingDialogue extends DialogFragment {
         mViewBinding.doneButton.setOnClickListener(v -> {
             mEventBus.post(new RecordingDoneButtonClickedEvent());
         });
-
-        mViewBinding.cancelButton.setOnClickListener(v -> {
-            mEventBus.post(new RecordingCancelButtonClickedEvent());
-        });
     }
 
     @Override
@@ -95,7 +89,7 @@ public class RecordingDialogue extends DialogFragment {
     public void onRecordPaused(RecordPausedEvent event) {
         displayRecordPauseAnimation();
         mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
-        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_cancel_button);
+        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
     }
 
     @Subscribe
@@ -133,7 +127,6 @@ public class RecordingDialogue extends DialogFragment {
     private void setStateRecording() {
         mViewBinding.startRecordingImage.setImageResource(R.drawable.ic_pause);
         mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
-        ViewUtils.show(mViewBinding.doneButton);
-
+        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
     }
 }
