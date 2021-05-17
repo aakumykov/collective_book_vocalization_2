@@ -15,11 +15,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialoguePrimaryButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueSecondaryButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDoneButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingStartButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -47,12 +47,12 @@ public class RecordingDialogue extends DialogFragment {
 
         mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
-        mViewBinding.recordingControl.setOnClickListener(v -> {
-            mEventBus.post(new RecordingStartButtonClickedEvent());
+        mViewBinding.primaryButton.setOnClickListener(v -> {
+            mEventBus.post(new RecordDialoguePrimaryButtonClickedEvent());
         });
 
-        mViewBinding.doneButton.setOnClickListener(v -> {
-            mEventBus.post(new RecordingDoneButtonClickedEvent());
+        mViewBinding.secondaryButton.setOnClickListener(v -> {
+            mEventBus.post(new RecordDialogueSecondaryButtonClickedEvent());
         });
     }
 
@@ -88,8 +88,8 @@ public class RecordingDialogue extends DialogFragment {
     @Subscribe
     public void onRecordPaused(RecordPausedEvent event) {
         displayRecordPauseAnimation();
-        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
-        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
+        mViewBinding.statusText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
+//        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
     }
 
     @Subscribe
@@ -104,12 +104,12 @@ public class RecordingDialogue extends DialogFragment {
     }
 
     private void displayRecordPauseAnimation() {
-        mViewBinding.startRecordingImage.setImageDrawable(null);
+        mViewBinding.statusImage.setImageDrawable(null);
 
-        mViewBinding.startRecordingImage.setBackgroundResource(R.drawable.recording_pause_animation);
+        mViewBinding.statusImage.setBackgroundResource(R.drawable.recording_pause_animation);
 
         AnimationDrawable animationDrawable =
-                (AnimationDrawable) mViewBinding.startRecordingImage.getBackground();
+                (AnimationDrawable) mViewBinding.statusImage.getBackground();
 
         int animationDuration = animationDrawable.getDuration(0);
         int fadeDuration = (int) (animationDuration / 2.5);
@@ -121,12 +121,12 @@ public class RecordingDialogue extends DialogFragment {
     }
 
     private void removeRecordPauseAnimation() {
-        mViewBinding.startRecordingImage.setBackground(null);
+        mViewBinding.statusImage.setBackground(null);
     }
 
     private void setStateRecording() {
-        mViewBinding.startRecordingImage.setImageResource(R.drawable.ic_pause);
-        mViewBinding.startRecordText.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
-        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_done);
+        mViewBinding.statusText.setText(R.string.RECORDING_DIALOGUE_status_text_recording_is_active);
+        mViewBinding.statusImage.setImageResource(R.drawable.ic_pause);
+        mViewBinding.primaryButton.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
     }
 }

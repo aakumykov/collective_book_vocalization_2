@@ -11,7 +11,7 @@
         android:layout_height="wrap_content">
 
         <ImageView
-            android:id="@+id/startRecordingImage"
+            android:id="@+id/statusImage"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="16dp"
@@ -23,29 +23,39 @@
             app:srcCompat="@drawable/ic_record" />
 
         <TextView
-            android:id="@+id/startRecordText"
+            android:id="@+id/statusText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
-            android:text="@string/RECORDING_DIALOGUE_start_button_text_start"
+            android:text='Запись голоса'
             android:textAlignment="center"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/startRecordingImage"
+            app:layout_constraintStart_toEndOf="@+id/statusImage"
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <Button
-        android:id="@+id/doneButton"
+        android:id="@+id/primaryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="8dp"
         android:layout_marginBottom="8dp"
+        android:backgroundTint="@color/recording_dialogue_primary_button"
+        android:text="@string/RECORDING_DIALOGUE_done_button_start" />
+
+    <Button
+        android:id="@+id/secondaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        android:backgroundTint="@color/recording_dialogue_secondary_button"
         android:text="@string/RECORDING_DIALOGUE_done_button_cancel" />
 
 </LinearLayout>

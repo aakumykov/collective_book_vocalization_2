@@ -19,11 +19,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialoguePrimaryButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueSecondaryButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDoneButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingStartButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -269,7 +269,7 @@ public class MainPresenter {
 
     // События рекордера
     @Subscribe
-    public void onRecordingStartButtonClicked(RecordingStartButtonClickedEvent event) {
+    public void onRecordingStartButtonClicked(RecordDialoguePrimaryButtonClickedEvent event) {
         switch (mRecorderState) {
             case STOPPED:
                 startRecording();
@@ -286,7 +286,7 @@ public class MainPresenter {
     }
 
     @Subscribe
-    public void onRecordingDoneButtonClicked(RecordingDoneButtonClickedEvent event) {
+    public void onRecordingDoneButtonClicked(RecordDialogueSecondaryButtonClickedEvent event) {
         mEventBus.post(new RecordStopEvent());
     }
 
