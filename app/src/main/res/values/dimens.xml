@@ -4,7 +4,6 @@
     <dimen name="characters_list_text_size">20sp</dimen>
     <dimen name="characters_list_padding">20dp</dimen>
 
-
     <item name="assigned_span_fg_color_saturation" format="float" type="dimen">1</item>
     <item name="vocalized_span_fg_color_saturation" format="float" type="dimen">0.9</item>
     <item name="saved_span_fg_color_saturation" format="float" type="dimen">0.8</item>

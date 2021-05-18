@@ -19,7 +19,10 @@ public class Book {
         mCharactersList = new ArrayList(Arrays.asList(
                 new Character("Автор", ColorUtils.HSLToColor(new float[]{0,0.5f,0.5f})),
                 new Character("Мишка", ColorUtils.HSLToColor(new float[]{120,0.5f,0.5f})),
-                new Character("Я", ColorUtils.HSLToColor(new float[]{240,0.5f,0.5f}))
+                new Character("Я", ColorUtils.HSLToColor(new float[]{240,0.5f,0.5f})),
+
+                new Character("Жёлтый", ColorUtils.HSLToColor(new float[]{45,0.5f,0.5f})),
+                new Character("Жёлтенький", ColorUtils.HSLToColor(new float[]{55,0.5f,0.5f}))
         ));
     }
 

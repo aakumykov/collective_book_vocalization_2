@@ -17,12 +17,13 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderPlayEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 
 import org.greenrobot.eventbus.EventBus;
@@ -59,7 +60,7 @@ public class RecordingDialogue extends DialogFragment {
             mEventBus.post(new RecordCloseButtonEvent());
         });
 
-        mViewBinding.finishControl.setOnClickListener(v -> {
+        mViewBinding.saveControl.setOnClickListener(v -> {
             mEventBus.post(new RecordFinishButtonEvent());
         });
     }
@@ -110,24 +111,7 @@ public class RecordingDialogue extends DialogFragment {
     public void onRecordStopped(RecordStopEvent event) {
         mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_recording_is_finished);
         mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
-        ViewUtils.show(mViewBinding.finishControl);
-    }
-
-    private void displayRecordPauseAnimation() {
-        mViewBinding.recordButton.setImageDrawable(null);
-
-        mViewBinding.recordButton.setBackgroundResource(R.drawable.recording_pause_animation);
-
-        AnimationDrawable animationDrawable =
-                (AnimationDrawable) mViewBinding.recordButton.getBackground();
-
-        int animationDuration = animationDrawable.getDuration(0);
-        int fadeDuration = (int) (animationDuration / 2.5);
-
-        animationDrawable.setEnterFadeDuration(fadeDuration);
-        animationDrawable.setExitFadeDuration(fadeDuration);
-
-        animationDrawable.start();
+        ViewUtils.show(mViewBinding.saveControl);
     }
 
     private void removeRecordPauseAnimation() {
@@ -147,8 +131,49 @@ public class RecordingDialogue extends DialogFragment {
 
 
     @Subscribe
-    public void onRecorderPlayEvent(RecorderPlayEvent event) {
+    public void onRecorderPlayEvent(PlayStartedEvent event) {
         mViewBinding.recordButton.setImageResource(R.drawable.ic_pause);
         mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_active);
+    }
+
+    @Subscribe
+    public void onPlayPausedEvent(PlayPausedEvent event) {
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_paused);
+    }
+
+
+    private void displayRecordPauseAnimation() {
+        mViewBinding.recordButton.setImageDrawable(null);
+
+        mViewBinding.recordButton.setBackgroundResource(R.drawable.recording_pause_animation);
+
+        AnimationDrawable animationDrawable =
+                (AnimationDrawable) mViewBinding.recordButton.getBackground();
+
+        int animationDuration = animationDrawable.getDuration(0);
+        int fadeDuration = (int) (animationDuration / 2.5);
+
+        animationDrawable.setEnterFadeDuration(fadeDuration);
+        animationDrawable.setExitFadeDuration(fadeDuration);
+
+        animationDrawable.start();
+    }
+
+    private void displayPlayPauseAnimation() {
+        mViewBinding.recordButton.setImageDrawable(null);
+
+        mViewBinding.recordButton.setBackgroundResource(R.drawable.play_pause_animation);
+
+        AnimationDrawable animationDrawable =
+                (AnimationDrawable) mViewBinding.recordButton.getBackground();
+
+        int animationDuration = animationDrawable.getDuration(0);
+        int fadeDuration = (int) (animationDuration / 2.5);
+
+        animationDrawable.setEnterFadeDuration(fadeDuration);
+        animationDrawable.setExitFadeDuration(fadeDuration);
+
+        animationDrawable.start();
     }
 }

@@ -11,7 +11,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
@@ -22,12 +21,14 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueCancelEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderPlayEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
@@ -63,7 +64,7 @@ public class MainPresenter {
     
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
-    private eRecorderState mRecorderState = eRecorderState.STOPPED;
+    private eRecorderState mRecorderState = eRecorderState.INITIAL;
     private MediaRecorder mRecorder;
     
     private Object mLastRecorderEvent;
@@ -284,32 +285,37 @@ public class MainPresenter {
     @Subscribe
     public void onRecordButtonClicked(RecordStartButtonEvent event) {
         switch (mRecorderState) {
-            case STOPPED:
-                startRecordOrPlay();
+            case INITIAL:
+                startRecording();
                 break;
-            case RECORD_PAUSED:
+
+            case RECODING:
+                stopOrPauseRecording(false);
+                break;
+            case RECORDING_PAUSED:
                 continueRecording();
                 break;
-            case RECODING:
-                stopRecording(false);
+
+            case RECORDING_DONE:
+            case PLAYING_STOPPED:
+                startPlaying();
                 break;
+
             case PLAYING:
-                stopPlaying();
+                stopOrPausePlaying();
                 break;
+            case PLAYING_PAUSED:
+                resumePlaying();
+                break;
+
             default:
                 throw new IllegalArgumentException("Неизвестное значение mRecorderState: "+mRecorderState);
         }
     }
 
-    private void startRecordOrPlay() {
-        if (null == mRecordedFileName)
-            startRecording();
-        else
-            startPlaying();
-    }
-
+    // События рекордера: запись
     private void startRecording() {
-        if (null == mRecorder || eRecorderState.RECORD_PAUSED.equals(mRecorderState)) {
+        if (null == mRecorder || eRecorderState.RECORDING_PAUSED.equals(mRecorderState)) {
             try {
                 mRecordedFileName = determineFilePath();
 
@@ -327,13 +333,48 @@ public class MainPresenter {
                 sendRecorderEvent(new RecordStartEvent());
             }
             catch (IOException | IllegalStateException e) {
-                stopRecording(true);
+                stopOrPauseRecording(true);
                 Log.e(TAG, ExceptionUtils.getMessage(e), e);
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
             }
         }
     }
 
+    private void stopOrPauseRecording(boolean withError) {
+        /*if (null != mRecorder) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                mRecorder.pause();
+                mRecorderState = eRecorderState.RECORDING_PAUSED;
+                sendRecorderEvent(new RecordPausedEvent());
+            }
+            else {
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
+            }
+        }*/
+
+        mRecorder.stop();
+        mRecorder.release();
+        mRecorder = null;
+
+        mRecorderState = eRecorderState.RECORDING_DONE;
+
+        sendRecorderEvent(new RecordStopEvent());
+    }
+
+    private void continueRecording() {
+        if (null != mRecorder) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                mRecorder.resume();
+                mRecorderState = eRecorderState.RECODING;
+                sendRecorderEvent(new RecordResumedEvent());
+            }
+            else {
+                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
+            }
+        }
+    }
+
+    // События рекордера: воспроизведение
     private void startPlaying() {
         try {
             Uri myUri = Uri.fromFile(new File(mRecordedFileName));
@@ -353,13 +394,31 @@ public class MainPresenter {
             mMediaPlayer.start();
 
             mRecorderState = eRecorderState.PLAYING;
-            sendRecorderEvent(new RecorderPlayEvent());
+            sendRecorderEvent(new PlayStartedEvent());
         }
         catch (IOException e) {
             mEventBus.post(new ToastEvent(mAppContext, R.string.error_playing_media));
             Log.e(TAG, ExceptionUtils.getMessage(e), e);
         }
     }
+
+    private void stopOrPausePlaying() {
+        if (null != mMediaPlayer) {
+            mMediaPlayer.stop();
+
+            mRecorderState = eRecorderState.PLAYING_PAUSED;
+            sendRecorderEvent(new PlayPausedEvent());
+        }
+    }
+
+    private void resumePlaying() {
+        if (null != mMediaPlayer) {
+            mMediaPlayer.start();
+            mRecorderState = eRecorderState.PLAYING;
+            sendRecorderEvent(new PlayStartedEvent());
+        }
+    }
+
 
     private String determineFilePath() throws IllegalStateException {
         String dirName = mAppContext.getFilesDir().toString();
@@ -381,51 +440,37 @@ public class MainPresenter {
         return dirName + "/" + fileName + ".3gp";
     }
 
-    private void pauseRecording() {
-        if (null != mRecorder) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                mRecorder.pause();
-                mRecorderState = eRecorderState.RECORD_PAUSED;
-                sendRecorderEvent(new RecordPausedEvent());
-            }
-            else {
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
-            }
-        }
-    }
-
-    private void continueRecording() {
-        if (null != mRecorder) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                mRecorder.resume();
-                mRecorderState = eRecorderState.RECODING;
-                sendRecorderEvent(new RecordResumedEvent());
-            }
-            else {
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
-            }
-        }
-    }
-
-    private void stopRecording(boolean withError) {
-        mRecorder.stop();
-        mRecorder.release();
-        mRecorder = null;
-
-        mRecorderState = eRecorderState.STOPPED;
-
-        sendRecorderEvent(new RecordStopEvent());
-    }
-
-    private void stopPlaying() {
-        if (null != mMediaPlayer)
-            mMediaPlayer.stop();
-    }
-
 
     @Subscribe
     public void onRecordCloseButtonClicked(RecordCloseButtonEvent event) {
-        mEventBus.post(new RecordCancelledEvent());
+
+        switch (mRecorderState) {
+            case RECODING:
+            case RECORDING_PAUSED:
+                showCancelRecordingDialogue();
+                break;
+
+            case RECORDING_DONE:
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void showCancelRecordingDialogue() {
+        mMainView.showCancelDialogue(
+                R.string.RECORDING_DIALOGUE_cancel_recording,
+                () -> {
+                    stopOrPauseRecording(false);
+                    mEventBus.post(new RecordCancelledEvent());
+                }
+        );
+    }
+
+    @Subscribe
+    public void onRecordDialogueCancelled(RecordDialogueCancelEvent event) {
+
     }
 
 
