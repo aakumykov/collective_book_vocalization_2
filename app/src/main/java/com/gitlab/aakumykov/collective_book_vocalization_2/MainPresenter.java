@@ -21,16 +21,15 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayPausedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueCancelEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDoneEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordSaveButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStartEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStopEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.CloseButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.DialogueDismissedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.SaveButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -282,9 +281,9 @@ public class MainPresenter {
     }
 
 
-    // События рекордера
+    // Нажата кнопка записи/воспроизведения диалога записи
     @Subscribe
-    public void onRecordButtonClicked(RecordStartButtonEvent event) {
+    public void onRecordButtonClicked(RecordButtonClickedEvent event) {
         switch (mRecorderState) {
             case INITIAL:
                 startRecording();
@@ -314,7 +313,6 @@ public class MainPresenter {
         }
     }
 
-    // События рекордера: запись
     private void startRecording() {
         if (null == mRecorder || eRecorderState.RECORDING_PAUSED.equals(mRecorderState)) {
             try {
@@ -375,7 +373,6 @@ public class MainPresenter {
         }
     }
 
-    // События рекордера: воспроизведение
     private void startPlaying() {
         try {
             Uri myUri = Uri.fromFile(new File(mRecordedFileName));
@@ -421,33 +418,13 @@ public class MainPresenter {
     }
 
 
-    private String determineFilePath() throws IllegalStateException {
-        String dirName = mAppContext.getFilesDir().toString();
-        String fileName;
-
-        if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            fileName = mSelectedSentencesList.get(0).getKey();
-        }
-        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
-            List<String> selectedSentencesKeys = new ArrayList<>();
-            for (Sentence sentence : mSelectedSentencesList)
-                selectedSentencesKeys.add(sentence.getKey());
-            fileName = MyArrayUtils.join("__", selectedSentencesKeys);
-        }
-        else {
-            throw new IllegalStateException("Некорректный выбор предложений");
-        }
-
-        return dirName + "/" + fileName + ".3gp";
-    }
-
-
+    // Нажата кнопка закрытия диалога записи
     @Subscribe
-    public void onRecordCloseButtonClicked(RecordCloseButtonEvent event) {
+    public void onRecordCloseButtonClicked(CloseButtonClickedEvent event) {
 
         switch (mRecorderState) {
             case INITIAL:
-                closeRecordDialogue();
+                closeRecordingDialogue();
                 break;
 
             case RECODING:
@@ -467,33 +444,29 @@ public class MainPresenter {
         }
     }
 
-    private void stopPlayingAndClose() {
-        mMediaPlayer.stop();
-        closeRecordDialogue();
-    }
-
-    private void closeRecordDialogue() {
-        mEventBus.post(new RecordCancelledEvent());
-    }
-
     private void showCancelRecordingDialogue() {
         mMainView.showCancelDialogue(
                 R.string.RECORDING_DIALOGUE_cancel_recording,
                 () -> {
                     stopOrPauseRecording(false);
-                    mEventBus.post(new RecordCancelledEvent());
+                    mEventBus.post(new com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent());
                 }
         );
     }
 
-    @Subscribe
-    public void onRecordDialogueCancelled(RecordDialogueCancelEvent event) {
+    private void stopPlayingAndClose() {
+        mMediaPlayer.stop();
+        closeRecordingDialogue();
+    }
 
+    private void closeRecordingDialogue() {
+        mEventBus.post(new com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent());
     }
 
 
+    // Нажата кнопка сохранения записи
     @Subscribe
-    public void onRecordSaveButtonClicked(RecordSaveButtonEvent event) {
+    public void onRecordSaveButtonClicked(SaveButtonClickedEvent event) {
 
         mRecorderState = eRecorderState.INITIAL;
 
@@ -522,14 +495,14 @@ public class MainPresenter {
     }
 
 
-
+    // Диалог записи закрылся
     @Subscribe
-    public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
+    public void onRecordingDialogueDismissed(DialogueDismissedEvent event) {
         clearRecorderEvent();
-        mEventBus.post(new ToastEvent("Обработай запись"));
     }
 
 
+    // Вспомогательные методы
     private void sendRecorderEvent(Object event) {
         mLastRecorderEvent = event;
         mEventBus.post(mLastRecorderEvent);
@@ -543,4 +516,25 @@ public class MainPresenter {
     private void clearRecorderEvent() {
         mLastRecorderEvent = null;
     }
+
+    private String determineFilePath() throws IllegalStateException {
+        String dirName = mAppContext.getFilesDir().toString();
+        String fileName;
+
+        if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            fileName = mSelectedSentencesList.get(0).getKey();
+        }
+        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            List<String> selectedSentencesKeys = new ArrayList<>();
+            for (Sentence sentence : mSelectedSentencesList)
+                selectedSentencesKeys.add(sentence.getKey());
+            fileName = MyArrayUtils.join("__", selectedSentencesKeys);
+        }
+        else {
+            throw new IllegalStateException("Некорректный выбор предложений");
+        }
+
+        return dirName + "/" + fileName + ".3gp";
+    }
+
 }
