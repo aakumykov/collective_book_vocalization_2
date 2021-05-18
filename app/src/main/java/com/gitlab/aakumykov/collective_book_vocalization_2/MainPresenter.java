@@ -351,9 +351,11 @@ public class MainPresenter {
             }
         }*/
 
-        mRecorder.stop();
-        mRecorder.release();
-        mRecorder = null;
+        if (null != mRecorder) {
+            mRecorder.stop();
+            mRecorder.release();
+            mRecorder = null;
+        }
 
         mRecorderState = eRecorderState.RECORDING_DONE;
 
