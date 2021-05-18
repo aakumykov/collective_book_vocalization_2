@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -203,6 +204,19 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     @Override
     public void showRecordingDialogue() {
         MainActivityPermissionsDispatcher.displayRecordingDialogueWithPermissionCheck(this);
+    }
+
+    @Override
+    public void showCancelDialogue(int messageId, iCancelDialogueCallbacks callbacks) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+
+        builder.setMessage(messageId);
+
+        builder.setPositiveButton(R.string.yes, (dialog, which) -> callbacks.onCancelConfirmed());
+
+        builder.setNegativeButton(R.string.no, (dialog, which) -> {});
+
+        builder.create().show();
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
