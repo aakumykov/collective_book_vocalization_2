@@ -28,4 +28,6 @@
     <string name="RECORDING_DIALOGUE_save_button">Сохранить</string>
     <string name="RECORDING_DIALOGUE_status_text_initial">Нажмите, чтобы начать</string>
     <string name="some_error">Что-то пошло не так</string>
+    <string name="error_playing_media">Ошибка воспроизведения</string>
+    <string name="RECORDING_DIALOGUE_status_text_playing_is_active">Воспроизведение</string>
 </resources>

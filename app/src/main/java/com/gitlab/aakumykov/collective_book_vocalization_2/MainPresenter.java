@@ -1,7 +1,10 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.media.MediaRecorder;
+import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
@@ -24,6 +27,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.ev
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderPlayEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
@@ -38,6 +42,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ev
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,8 +66,10 @@ public class MainPresenter {
     private eRecorderState mRecorderState = eRecorderState.STOPPED;
     private MediaRecorder mRecorder;
     
-    private Object mLastRecordingEvent;
+    private Object mLastRecorderEvent;
     private String mRecordedFileName;
+
+    private MediaPlayer mMediaPlayer;
 
 
     public MainPresenter() {
@@ -87,7 +94,7 @@ public class MainPresenter {
         else
             continueWork();
 
-        resendLastRecordingEvent();
+        resendLastRecorderEvent();
     }
 
     private void startWork() {
@@ -280,11 +287,14 @@ public class MainPresenter {
             case STOPPED:
                 startRecordOrPlay();
                 break;
-            case PAUSED:
+            case RECORD_PAUSED:
                 continueRecording();
                 break;
             case RECODING:
                 stopRecording(false);
+                break;
+            case PLAYING:
+                stopPlaying();
                 break;
             default:
                 throw new IllegalArgumentException("Неизвестное значение mRecorderState: "+mRecorderState);
@@ -299,7 +309,7 @@ public class MainPresenter {
     }
 
     private void startRecording() {
-        if (null == mRecorder || eRecorderState.PAUSED.equals(mRecorderState)) {
+        if (null == mRecorder || eRecorderState.RECORD_PAUSED.equals(mRecorderState)) {
             try {
                 mRecordedFileName = determineFilePath();
 
@@ -314,7 +324,7 @@ public class MainPresenter {
 
                 mRecorderState = eRecorderState.RECODING;
 
-                sendRecordingEvent(new RecordStartEvent());
+                sendRecorderEvent(new RecordStartEvent());
             }
             catch (IOException | IllegalStateException e) {
                 stopRecording(true);
@@ -325,7 +335,30 @@ public class MainPresenter {
     }
 
     private void startPlaying() {
+        try {
+            Uri myUri = Uri.fromFile(new File(mRecordedFileName));
 
+            mMediaPlayer = new MediaPlayer();
+
+            mMediaPlayer.setAudioAttributes(
+                    new AudioAttributes.Builder()
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .build()
+            );
+
+            mMediaPlayer.setDataSource(mAppContext, myUri);
+
+            mMediaPlayer.prepare();
+            mMediaPlayer.start();
+
+            mRecorderState = eRecorderState.PLAYING;
+            sendRecorderEvent(new RecorderPlayEvent());
+        }
+        catch (IOException e) {
+            mEventBus.post(new ToastEvent(mAppContext, R.string.error_playing_media));
+            Log.e(TAG, ExceptionUtils.getMessage(e), e);
+        }
     }
 
     private String determineFilePath() throws IllegalStateException {
@@ -352,8 +385,8 @@ public class MainPresenter {
         if (null != mRecorder) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mRecorder.pause();
-                mRecorderState = eRecorderState.PAUSED;
-                sendRecordingEvent(new RecordPausedEvent());
+                mRecorderState = eRecorderState.RECORD_PAUSED;
+                sendRecorderEvent(new RecordPausedEvent());
             }
             else {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
@@ -366,7 +399,7 @@ public class MainPresenter {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mRecorder.resume();
                 mRecorderState = eRecorderState.RECODING;
-                sendRecordingEvent(new RecordResumedEvent());
+                sendRecorderEvent(new RecordResumedEvent());
             }
             else {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
@@ -381,7 +414,12 @@ public class MainPresenter {
 
         mRecorderState = eRecorderState.STOPPED;
 
-        sendRecordingEvent(new RecordStopEvent());
+        sendRecorderEvent(new RecordStopEvent());
+    }
+
+    private void stopPlaying() {
+        if (null != mMediaPlayer)
+            mMediaPlayer.stop();
     }
 
 
@@ -399,22 +437,22 @@ public class MainPresenter {
 
     @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
-        clearRecordingEvent();
+        clearRecorderEvent();
         mEventBus.post(new ToastEvent("Обработай запись"));
     }
 
 
-    private void sendRecordingEvent(Object event) {
-        mLastRecordingEvent = event;
-        mEventBus.post(mLastRecordingEvent);
+    private void sendRecorderEvent(Object event) {
+        mLastRecorderEvent = event;
+        mEventBus.post(mLastRecorderEvent);
     }
 
-    private void resendLastRecordingEvent() {
-        if (null != mLastRecordingEvent)
-            mEventBus.post(mLastRecordingEvent);
+    private void resendLastRecorderEvent() {
+        if (null != mLastRecorderEvent)
+            mEventBus.post(mLastRecorderEvent);
     }
 
-    private void clearRecordingEvent() {
-        mLastRecordingEvent = null;
+    private void clearRecorderEvent() {
+        mLastRecorderEvent = null;
     }
 }

@@ -22,6 +22,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.ev
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderPlayEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
 
 import org.greenrobot.eventbus.EventBus;
@@ -142,5 +143,12 @@ public class RecordingDialogue extends DialogFragment {
     @Subscribe
     public void onRecordCancelled(RecordCancelledEvent event) {
         dismiss();
+    }
+
+
+    @Subscribe
+    public void onRecorderPlayEvent(RecorderPlayEvent event) {
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_pause);
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_active);
     }
 }
