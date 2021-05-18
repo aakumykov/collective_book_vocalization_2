@@ -446,17 +446,23 @@ public class MainPresenter {
     public void onRecordCloseButtonClicked(RecordCloseButtonEvent event) {
 
         switch (mRecorderState) {
-            case RECODING:
-            case RECORDING_PAUSED:
-                showCancelRecordingDialogue();
+            case INITIAL:
+                closeRecordDialogue();
                 break;
 
+            case RECODING:
+            case RECORDING_PAUSED:
             case RECORDING_DONE:
+                showCancelRecordingDialogue();
                 break;
 
             default:
                 break;
         }
+    }
+
+    private void closeRecordDialogue() {
+        mEventBus.post(new RecordCancelledEvent());
     }
 
     private void showCancelRecordingDialogue() {
