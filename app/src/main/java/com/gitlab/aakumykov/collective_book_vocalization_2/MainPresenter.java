@@ -456,9 +456,20 @@ public class MainPresenter {
                 showCancelRecordingDialogue();
                 break;
 
+            case PLAYING:
+            case PLAYING_PAUSED:
+            case PLAYING_STOPPED:
+                stopPlayingAndClose();
+                break;
+
             default:
                 break;
         }
+    }
+
+    private void stopPlayingAndClose() {
+        mMediaPlayer.stop();
+        closeRecordDialogue();
     }
 
     private void closeRecordDialogue() {
