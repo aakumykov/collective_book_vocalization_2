@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
             mPresenter.initEventBus();
         }
         else {
-            mPresenter = new MainPresenter(getApplicationContext());
+            mPresenter = new MainPresenter();
             viewModel.storePresenter(mPresenter);
         }
     }
@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         super.onCreateOptionsMenu(menu);
 
         getMenuInflater().inflate(R.menu.main_buttons, menu);
-        mEventBus.post(new MenuCreatedEvent(this, menu));
+        mEventBus.post(new MenuCreatedEvent(this, getApplicationContext(), menu));
 
         return true;
     }

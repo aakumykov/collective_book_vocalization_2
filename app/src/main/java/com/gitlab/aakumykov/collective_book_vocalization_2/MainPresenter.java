@@ -55,17 +55,18 @@ public class MainPresenter {
     private List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
     private Book mBook;
+    
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
     private eRecorderState mRecorderState = eRecorderState.STOPPED;
     private MediaRecorder mRecorder;
+    
+    private Object mLastRecordingEvent;
+    
 
 
-    public MainPresenter(Context applicationContext) {
-        mAppContext = applicationContext;
-
+    public MainPresenter() {
         mBook = new Book();
-
         initEventBus();
     }
 
@@ -77,12 +78,16 @@ public class MainPresenter {
     // Запуск и остановка "экрана"
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
+
         mMainView = menuCreatedEvent.getMainView();
+        mAppContext = menuCreatedEvent.getAppContext();
 
         if (mSentenceList.isEmpty())
             startWork();
         else
             continueWork();
+
+        resendLastRecordingEvent();
     }
 
     private void startWork() {
@@ -301,7 +306,8 @@ public class MainPresenter {
                 mRecorder.start();
 
                 mRecorderState = eRecorderState.RECODING;
-                mEventBus.post(new RecordStartEvent());
+                
+                sendRecordingEvent(new RecordStartEvent());
             }
             catch (IOException e) {
                 stopRecording(true);
@@ -316,7 +322,7 @@ public class MainPresenter {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mRecorder.pause();
                 mRecorderState = eRecorderState.PAUSED;
-                mEventBus.post(new RecordPausedEvent());
+                sendRecordingEvent(new RecordPausedEvent());
             }
             else {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
@@ -329,7 +335,7 @@ public class MainPresenter {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mRecorder.resume();
                 mRecorderState = eRecorderState.RECODING;
-                mEventBus.post(new RecordResumedEvent());
+                sendRecordingEvent(new RecordResumedEvent());
             }
             else {
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
@@ -344,7 +350,7 @@ public class MainPresenter {
 
         mRecorderState = eRecorderState.STOPPED;
 
-        mEventBus.post(new RecordStopEvent());
+        sendRecordingEvent(new RecordStopEvent());
     }
 
 
@@ -362,7 +368,22 @@ public class MainPresenter {
 
     @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
+        clearRecordingEvent();
         mEventBus.post(new ToastEvent("Обработай запись"));
     }
 
+
+    private void sendRecordingEvent(Object event) {
+        mLastRecordingEvent = event;
+        mEventBus.post(mLastRecordingEvent);
+    }
+
+    private void resendLastRecordingEvent() {
+        if (null != mLastRecordingEvent)
+            mEventBus.post(mLastRecordingEvent);
+    }
+
+    private void clearRecordingEvent() {
+        mLastRecordingEvent = null;
+    }
 }
