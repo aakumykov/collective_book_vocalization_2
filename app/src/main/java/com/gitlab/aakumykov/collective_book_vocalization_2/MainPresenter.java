@@ -19,8 +19,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialoguePrimaryButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueSecondaryButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
@@ -269,7 +270,7 @@ public class MainPresenter {
 
     // События рекордера
     @Subscribe
-    public void onRecordingStartButtonClicked(RecordDialoguePrimaryButtonClickedEvent event) {
+    public void onRecordButtonClicked(RecordStartButtonEvent event) {
         switch (mRecorderState) {
             case STOPPED:
                 startRecording();
@@ -278,16 +279,11 @@ public class MainPresenter {
                 continueRecording();
                 break;
             case RECODING:
-                pauseRecording();
+                stopRecording(false);
                 break;
             default:
                 throw new IllegalArgumentException("Неизвестное значение mRecorderState: "+mRecorderState);
         }
-    }
-
-    @Subscribe
-    public void onRecordingDoneButtonClicked(RecordDialogueSecondaryButtonClickedEvent event) {
-        mEventBus.post(new RecordStopEvent());
     }
 
     private void startRecording() {
@@ -353,9 +349,20 @@ public class MainPresenter {
 
 
     @Subscribe
+    public void onRecordCloseButtonClicked(RecordCloseButtonEvent event) {
+        mEventBus.post(new RecordCancelledEvent());
+    }
+
+
+    @Subscribe
+    public void onRecordFinishButtonClicked(RecordFinishButtonEvent event) {
+
+    }
+
+
+    @Subscribe
     public void onRecordingDialogueDismissed(RecordingDialogueDismissEvent event) {
         mEventBus.post(new ToastEvent("Обработай запись"));
     }
-
 
 }

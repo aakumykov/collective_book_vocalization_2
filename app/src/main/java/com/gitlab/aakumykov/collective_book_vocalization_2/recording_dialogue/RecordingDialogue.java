@@ -12,11 +12,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
-import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
+import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.RecDia2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialoguePrimaryButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueSecondaryButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordingDialogueDismissEvent;
@@ -29,7 +32,7 @@ public class RecordingDialogue extends DialogFragment {
 
     private static final String TAG = RecordingDialogue.class.getSimpleName();
     private EventBus mEventBus;
-    private DialogRecordingBinding mViewBinding;
+    private RecDia2Binding mViewBinding;
 
 
     public RecordingDialogue() {
@@ -45,14 +48,18 @@ public class RecordingDialogue extends DialogFragment {
         mEventBus = EventBus.getDefault();
         mEventBus.register(this);
 
-        mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
+        mViewBinding = RecDia2Binding.inflate(requireActivity().getLayoutInflater());
 
-        mViewBinding.primaryButton.setOnClickListener(v -> {
-            mEventBus.post(new RecordDialoguePrimaryButtonClickedEvent());
+        mViewBinding.recordButton.setOnClickListener(v -> {
+            mEventBus.post(new RecordStartButtonEvent());
         });
 
-        mViewBinding.secondaryButton.setOnClickListener(v -> {
-            mEventBus.post(new RecordDialogueSecondaryButtonClickedEvent());
+        mViewBinding.closeControl.setOnClickListener(v -> {
+            mEventBus.post(new RecordCloseButtonEvent());
+        });
+
+        mViewBinding.finishControl.setOnClickListener(v -> {
+            mEventBus.post(new RecordFinishButtonEvent());
         });
     }
 
@@ -82,34 +89,36 @@ public class RecordingDialogue extends DialogFragment {
 
     @Subscribe/*(sticky = true)*/
     public void onRecordStart(RecordStartEvent event) {
-        setStateRecording();
+        showStateRecording();
     }
 
     @Subscribe
     public void onRecordPaused(RecordPausedEvent event) {
         displayRecordPauseAnimation();
-        mViewBinding.statusText.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_start_button_text_continue);
 //        mViewBinding.doneButton.setText(R.string.RECORDING_DIALOGUE_done_button_cancel);
     }
 
     @Subscribe
     public void onRecordResumed(RecordResumedEvent event) {
         removeRecordPauseAnimation();
-        setStateRecording();
+        showStateRecording();
     }
 
     @Subscribe
-    public void onRecordStop(RecordStopEvent event) {
-        dismiss();
+    public void onRecordStopped(RecordStopEvent event) {
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_recording_is_finished);
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
+        ViewUtils.show(mViewBinding.finishControl);
     }
 
     private void displayRecordPauseAnimation() {
-        mViewBinding.statusImage.setImageDrawable(null);
+        mViewBinding.recordButton.setImageDrawable(null);
 
-        mViewBinding.statusImage.setBackgroundResource(R.drawable.recording_pause_animation);
+        mViewBinding.recordButton.setBackgroundResource(R.drawable.recording_pause_animation);
 
         AnimationDrawable animationDrawable =
-                (AnimationDrawable) mViewBinding.statusImage.getBackground();
+                (AnimationDrawable) mViewBinding.recordButton.getBackground();
 
         int animationDuration = animationDrawable.getDuration(0);
         int fadeDuration = (int) (animationDuration / 2.5);
@@ -121,12 +130,17 @@ public class RecordingDialogue extends DialogFragment {
     }
 
     private void removeRecordPauseAnimation() {
-        mViewBinding.statusImage.setBackground(null);
+        mViewBinding.recordButton.setBackground(null);
     }
 
-    private void setStateRecording() {
-        mViewBinding.statusText.setText(R.string.RECORDING_DIALOGUE_status_text_recording_is_active);
-        mViewBinding.statusImage.setImageResource(R.drawable.ic_pause);
-        mViewBinding.primaryButton.setText(R.string.RECORDING_DIALOGUE_start_button_text_pause);
+    private void showStateRecording() {
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_recording_is_active);
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_stop);
+    }
+
+
+    @Subscribe
+    public void onRecordCancelled(RecordCancelledEvent event) {
+        dismiss();
     }
 }

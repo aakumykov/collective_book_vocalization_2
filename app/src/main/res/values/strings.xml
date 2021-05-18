@@ -24,4 +24,6 @@
     <string name="RECORDING_DIALOGUE_start_button_text_continue">Продолжить запись</string>
     <string name="RECORDING_DIALOGUE_done_button_start">Начать запись</string>
     <string name="RECORDING_DIALOGUE_status_text_recording_is_active">Идёт запись</string>
+    <string name="RECORDING_DIALOGUE_status_text_recording_is_finished">Запись завершена</string>
+    <string name="RECORDING_DIALOGUE_save_button">Сохранить</string>
 </resources>
