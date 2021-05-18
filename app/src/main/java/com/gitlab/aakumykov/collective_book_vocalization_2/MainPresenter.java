@@ -62,7 +62,7 @@ public class MainPresenter {
     private MediaRecorder mRecorder;
     
     private Object mLastRecordingEvent;
-    
+    private String mRecordedFileName;
 
 
     public MainPresenter() {
@@ -278,7 +278,7 @@ public class MainPresenter {
     public void onRecordButtonClicked(RecordStartButtonEvent event) {
         switch (mRecorderState) {
             case STOPPED:
-                startRecording();
+                startRecordOrPlay();
                 break;
             case PAUSED:
                 continueRecording();
@@ -291,30 +291,61 @@ public class MainPresenter {
         }
     }
 
+    private void startRecordOrPlay() {
+        if (null == mRecordedFileName)
+            startRecording();
+        else
+            startPlaying();
+    }
+
     private void startRecording() {
         if (null == mRecorder || eRecorderState.PAUSED.equals(mRecorderState)) {
             try {
-                String fileName = mAppContext.getFilesDir() + "/audio.3gp";
+                mRecordedFileName = determineFilePath();
 
                 mRecorder = new MediaRecorder();
                 mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
                 mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-                mRecorder.setOutputFile(fileName);
+                mRecorder.setOutputFile(mRecordedFileName);
                 mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
 
                 mRecorder.prepare();
                 mRecorder.start();
 
                 mRecorderState = eRecorderState.RECODING;
-                
+
                 sendRecordingEvent(new RecordStartEvent());
             }
-            catch (IOException e) {
+            catch (IOException | IllegalStateException e) {
                 stopRecording(true);
                 Log.e(TAG, ExceptionUtils.getMessage(e), e);
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
             }
         }
+    }
+
+    private void startPlaying() {
+
+    }
+
+    private String determineFilePath() throws IllegalStateException {
+        String dirName = mAppContext.getFilesDir().toString();
+        String fileName;
+
+        if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            fileName = mSelectedSentencesList.get(0).getKey();
+        }
+        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            List<String> selectedSentencesKeys = new ArrayList<>();
+            for (Sentence sentence : mSelectedSentencesList)
+                selectedSentencesKeys.add(sentence.getKey());
+            fileName = MyArrayUtils.join("__", selectedSentencesKeys);
+        }
+        else {
+            throw new IllegalStateException("Некорректный выбор предложений");
+        }
+
+        return dirName + "/" + fileName + ".3gp";
     }
 
     private void pauseRecording() {

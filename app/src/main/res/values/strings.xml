@@ -27,4 +27,5 @@
     <string name="RECORDING_DIALOGUE_status_text_recording_is_finished">Запись завершена</string>
     <string name="RECORDING_DIALOGUE_save_button">Сохранить</string>
     <string name="RECORDING_DIALOGUE_status_text_initial">Нажмите, чтобы начать</string>
+    <string name="some_error">Что-то пошло не так</string>
 </resources>

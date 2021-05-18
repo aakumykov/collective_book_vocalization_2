@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 public class MyArrayUtils {
 
     @Nullable
-    public static String join(List<String> inputList, String glue) {
+    public static String join(String glue, List<String> inputList) {
 
         if (0 == inputList.size())
             return null;
