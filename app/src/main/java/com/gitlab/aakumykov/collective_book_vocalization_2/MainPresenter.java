@@ -25,7 +25,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.ev
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDialogueCancelEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDoneEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordSaveButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
@@ -475,9 +476,34 @@ public class MainPresenter {
 
 
     @Subscribe
-    public void onRecordFinishButtonClicked(RecordFinishButtonEvent event) {
+    public void onRecordSaveButtonClicked(RecordSaveButtonEvent event) {
 
+        mRecorderState = eRecorderState.INITIAL;
+
+        if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            Sentence sentence = mSelectedSentencesList.get(0);
+            sentence.setRecordedFileName(mRecordedFileName);
+            sentence.setVocalizedInGroup(false);
+        }
+        else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            for (Sentence sentence : mSelectedSentencesList) {
+                sentence.setRecordedFileName(mRecordedFileName);
+                sentence.setVocalizedInGroup(true);
+            }
+        }
+        else {
+            throw new IllegalStateException("Неизвестный режим выбора предложений: "+mSentenceSelectionEvent);
+        }
+
+        for (Sentence sentence : mSelectedSentencesList)
+            sentence.setSelected(false);
+
+        mSelectedSentencesList.clear();
+
+        mEventBus.post(new RecordDoneEvent());
+        mEventBus.post(new TextChangedEvent(mSentenceList));
     }
+
 
 
     @Subscribe

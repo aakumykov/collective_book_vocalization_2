@@ -20,7 +20,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedE
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordFinishButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordDoneEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordSaveButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordStopEvent;
@@ -61,7 +62,7 @@ public class RecordingDialogue extends DialogFragment {
         });
 
         mViewBinding.saveControl.setOnClickListener(v -> {
-            mEventBus.post(new RecordFinishButtonEvent());
+            mEventBus.post(new RecordSaveButtonEvent());
         });
     }
 
@@ -140,6 +141,12 @@ public class RecordingDialogue extends DialogFragment {
     public void onPlayPausedEvent(PlayPausedEvent event) {
         mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
         mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_paused);
+    }
+
+
+    @Subscribe
+    public void onRecordDone(RecordDoneEvent event) {
+        dismiss();
     }
 
 
