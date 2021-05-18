@@ -14,7 +14,7 @@ import androidx.fragment.app.DialogFragment;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
-import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.RecDia2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordCloseButtonEvent;
@@ -32,7 +32,7 @@ public class RecordingDialogue extends DialogFragment {
 
     private static final String TAG = RecordingDialogue.class.getSimpleName();
     private EventBus mEventBus;
-    private RecDia2Binding mViewBinding;
+    private DialogRecordingBinding mViewBinding;
 
 
     public RecordingDialogue() {
@@ -48,7 +48,7 @@ public class RecordingDialogue extends DialogFragment {
         mEventBus = EventBus.getDefault();
         mEventBus.register(this);
 
-        mViewBinding = RecDia2Binding.inflate(requireActivity().getLayoutInflater());
+        mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
         mViewBinding.recordButton.setOnClickListener(v -> {
             mEventBus.post(new RecordStartButtonEvent());
