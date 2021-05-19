@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayPauseEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
@@ -75,6 +77,23 @@ public class ToolbarController {
         mStoredSentenceSelectionEvent = sentenceSelectionEvent;
         applySentenceSelectionMenuMode();
     }
+
+
+    // Воспроизведение озвучки предложений
+    @Subscribe
+    public void onSentencePlayStartEvent(SentencePlayStartEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_pause);
+
+        MenuItem menuItem = findMenuItem(R.id.actionPlay);
+        if (null != menuItem)
+            menuItem.setActionView(R.layout.ic_menu_play);
+    }
+
+    @Subscribe
+    public void onSentencePlayPauseEvent(SentencePlayPauseEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
 
 
     private void applySentenceSelectionMenuMode() {
@@ -213,4 +232,10 @@ public class ToolbarController {
         return (null != mMenu) ? mMenu.findItem(menuItemId) : null;
     }
 
+
+    private void setMenuItemIcon(int itemId, int imageResourceId) {
+        MenuItem menuItem = findMenuItem(itemId);
+        if (null != menuItem)
+            menuItem.setIcon(imageResourceId);
+    }
 }
