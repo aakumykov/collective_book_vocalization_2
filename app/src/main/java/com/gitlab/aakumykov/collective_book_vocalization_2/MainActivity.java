@@ -64,7 +64,6 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         if (viewModel.hasPresenter()) {
             mPresenter = viewModel.getPresenter();
-            mPresenter.initEventBus();
         }
         else {
             mPresenter = new MainPresenter();
@@ -82,7 +81,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     protected void onStart() {
         super.onStart();
         mEventBus.register(this);
-        mEventBus.post(new ActivityStartedEvent(this));
+        mEventBus.post(new ActivityStartedEvent(this, this));
     }
 
     @Override

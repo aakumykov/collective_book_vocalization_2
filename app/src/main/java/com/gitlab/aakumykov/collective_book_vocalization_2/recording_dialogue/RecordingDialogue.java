@@ -15,6 +15,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
@@ -124,6 +126,7 @@ public class RecordingDialogue extends DialogFragment {
     // События воспроизведения
     @Subscribe
     public void onPlayStartedEvent(PlayStartedEvent event) {
+        hideErrorMsg();
         mViewBinding.recordButton.setImageResource(R.drawable.ic_pause);
         mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_active);
     }
@@ -134,7 +137,28 @@ public class RecordingDialogue extends DialogFragment {
         mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_playing_is_paused);
     }
 
+    @Subscribe
+    public void onPlayCompleteEvent(PlayCompleteEvent event) {
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
+        mViewBinding.statusTextView.setText("");
+    }
 
+    @Subscribe
+    public void onPlayErrorEvent(PlayErrorEvent event) {
+        mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
+        showErrorMsg(event.getErrorMsg());
+    }
+
+
+    private void showErrorMsg(String errorMsg) {
+        mViewBinding.errorView.setText(errorMsg);
+        ViewUtils.show(mViewBinding.errorView);
+    }
+
+    private void hideErrorMsg() {
+        mViewBinding.errorView.setText("");
+        ViewUtils.hide(mViewBinding.errorView);
+    }
 
     private void displayRecordPauseAnimation() {
         mViewBinding.recordButton.setImageDrawable(null);

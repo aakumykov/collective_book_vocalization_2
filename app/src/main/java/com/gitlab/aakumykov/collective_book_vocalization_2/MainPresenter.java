@@ -12,14 +12,20 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedE
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.FilePlayer;
+import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.iFilePlayer;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStopEvent;
@@ -39,6 +45,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ev
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -51,36 +58,49 @@ public class MainPresenter {
 
     private iMainView mMainView;
     private Context mAppContext;
-    private EventBus mEventBus = EventBus.getDefault();
+
+    private final EventBus mEventBus = EventBus.getDefault();
 
     private List<Sentence> mSentenceList = new ArrayList<>();
-    private List<Sentence> mSelectedSentencesList = new ArrayList<>();
+    private final List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
-    private Book mBook;
+    private final Book mBook;
     
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
-    private eRecorderState mRecorderState = eRecorderState.INITIAL;
     private MediaRecorder mRecorder;
-    
-    private Object mPersistentEvent;
+    private eRecorderState mRecorderState = eRecorderState.INITIAL;
     private String mRecordedFileName;
 
-    private FilePlayer mFilePlayer;
+    private Object mPersistentEvent;
+
+    private iFilePlayer mFilePlayer;
 
 
     public MainPresenter() {
         mBook = new Book();
-        initEventBus();
-        mFilePlayer = new FilePlayer(mAppContext);
-    }
-
-    public void initEventBus() {
         mEventBus.register(this);
     }
 
 
-    // Запуск и остановка "экрана"
+    // События создания и уничтожения Activity
+    @Subscribe
+    public void onActivityStarted(ActivityStartedEvent event) {
+        mMainView = event.getMainView();
+        mAppContext = event.getContext();
+        mFilePlayer = new FilePlayer(mAppContext);
+    }
+
+    @Subscribe
+    public void onActivityStopped(ActivityStopedEvent activityStopedEvent) {
+        mEventBus.unregister(this);
+        mAppContext = null;
+        mMainView = null;
+        mFilePlayer = null;
+    }
+
+
+    // Момент создания меню
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
 
@@ -112,14 +132,6 @@ public class MainPresenter {
 
     private void continueWork() {
         mEventBus.post(new TextLoadedEvent(mSentenceList));
-    }
-
-
-    @Subscribe
-    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
-        mEventBus.unregister(this);
-        mMainView = null;
-        mAppContext = null;
     }
 
 
@@ -311,7 +323,7 @@ public class MainPresenter {
 
             case RECORDING_DONE:
             case PLAYING_STOPPED:
-                startPlaying();
+                playCurrentRecordedFile();
                 break;
 
             case PLAYING:
@@ -371,25 +383,36 @@ public class MainPresenter {
         }
     }
 
-    private void startPlaying() {
-        mFilePlayer.play(mRecordedFileName);
+    private void playCurrentRecordedFile() {
+
+        mFilePlayer.play(mRecordedFileName, new iFilePlayer.Callbacks() {
+            @Override
+            public void onPlayComplete() {
+                mRecorderState = eRecorderState.PLAYING_STOPPED;
+                sendPlayerEvent(new PlayCompleteEvent());
+            }
+
+            @Override
+            public void onPlayError(@NonNull @NotNull String errorMsg) {
+                mRecorderState = eRecorderState.PLAYING_ERROR;
+                sendPlayerEvent(new PlayErrorEvent(errorMsg));
+            }
+        });
+
+        mRecorderState = eRecorderState.PLAYING;
+        sendPlayerEvent(new PlayStartedEvent());
     }
 
     private void stopOrPausePlaying() {
-        /*if (null != mMediaPlayer) {
-            mMediaPlayer.stop();
-
-            mRecorderState = eRecorderState.PLAYING_PAUSED;
-            sendRecorderEvent(new PlayPausedEvent());
-        }*/
+        mFilePlayer.pause();
+        mRecorderState = eRecorderState.PLAYING_PAUSED;
+        sendRecorderEvent(new PlayPausedEvent());
     }
 
     private void resumePlaying() {
-        /*if (null != mMediaPlayer) {
-            mMediaPlayer.start();
-            mRecorderState = eRecorderState.PLAYING;
-            sendRecorderEvent(new PlayStartedEvent());
-        }*/
+        mFilePlayer.resume();
+        mRecorderState = eRecorderState.PLAYING;
+        sendRecorderEvent(new PlayStartedEvent());
     }
 
 
@@ -433,12 +456,13 @@ public class MainPresenter {
     }
 
     private void stopPlayingAndClose() {
-//        mMediaPlayer.stop();
-        closeRecordingDialogue();
+        mFilePlayer.stop();
+        mRecordedFileName = null;
+        mRecorderState = eRecorderState.INITIAL;
     }
 
     private void closeRecordingDialogue() {
-        mEventBus.post(new com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent());
+        mEventBus.post(new RecordCancelledEvent());
     }
 
 
