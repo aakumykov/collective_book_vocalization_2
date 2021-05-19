@@ -1,18 +1,13 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
 import android.media.MediaRecorder;
-import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.PlayErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.PlayStoppedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
@@ -21,11 +16,10 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.Acti
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.FilePlayer;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStopEvent;
@@ -46,7 +40,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ev
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,12 +66,13 @@ public class MainPresenter {
     private Object mPersistentEvent;
     private String mRecordedFileName;
 
-    private MediaPlayer mMediaPlayer;
+    private FilePlayer mFilePlayer;
 
 
     public MainPresenter() {
         mBook = new Book();
         initEventBus();
+        mFilePlayer = new FilePlayer(mAppContext);
     }
 
     public void initEventBus() {
@@ -378,63 +372,24 @@ public class MainPresenter {
     }
 
     private void startPlaying() {
-        /*try {
-            play(mRecordedFileName);
-
-            mRecorderState = eRecorderState.PLAYING;
-            sendRecorderEvent(new PlayStartedEvent());
-        }
-        catch (IOException e) {
-            releasePlayer();
-
-            mEventBus.post(new ToastEvent(mAppContext, R.string.error_playing_media));
-            Log.e(TAG, ExceptionUtils.getMessage(e), e);
-        }*/
-
-        FilePlayer filePlayer = new FilePlayer(mAppContext, new FilePlayer.iFilePlayerCallbacks() {
-            @Override
-            public void onStarted() {
-                mRecorderState = eRecorderState.PLAYING;
-                sendPlayerEvent(new PlayStartedEvent());
-            }
-
-            @Override
-            public void onPaused() {
-                mRecorderState = eRecorderState.PLAYING_PAUSED;
-                sendPlayerEvent(new PlayPausedEvent());
-            }
-
-            @Override
-            public void onStopped() {
-                mRecorderState = eRecorderState.PLAYING_STOPPED;
-                sendPlayerEvent(new PlayStoppedEvent());
-            }
-
-            @Override
-            public void onPlayError(String errorMsg) {
-                mRecorderState = eRecorderState.PLAYING_ERROR;
-                sendPlayerEvent(new PlayErrorEvent(errorMsg));
-            }
-        });
-
-        filePlayer.play(mRecordedFileName);
+        mFilePlayer.play(mRecordedFileName);
     }
 
     private void stopOrPausePlaying() {
-        if (null != mMediaPlayer) {
+        /*if (null != mMediaPlayer) {
             mMediaPlayer.stop();
 
             mRecorderState = eRecorderState.PLAYING_PAUSED;
             sendRecorderEvent(new PlayPausedEvent());
-        }
+        }*/
     }
 
     private void resumePlaying() {
-        if (null != mMediaPlayer) {
+        /*if (null != mMediaPlayer) {
             mMediaPlayer.start();
             mRecorderState = eRecorderState.PLAYING;
             sendRecorderEvent(new PlayStartedEvent());
-        }
+        }*/
     }
 
 
@@ -478,7 +433,7 @@ public class MainPresenter {
     }
 
     private void stopPlayingAndClose() {
-        mMediaPlayer.stop();
+//        mMediaPlayer.stop();
         closeRecordingDialogue();
     }
 
@@ -583,7 +538,7 @@ public class MainPresenter {
 
     private void playFile(String fileName) throws IOException {
 
-        Uri myUri = Uri.fromFile(new File(fileName));
+        /*Uri myUri = Uri.fromFile(new File(fileName));
 
         mMediaPlayer = new MediaPlayer();
 
@@ -597,14 +552,14 @@ public class MainPresenter {
         mMediaPlayer.setDataSource(mAppContext, myUri);
 
         mMediaPlayer.prepare();
-        mMediaPlayer.start();
+        mMediaPlayer.start();*/
     }
 
     private void releasePlayer() {
-        if (null != mMediaPlayer) {
+        /*if (null != mMediaPlayer) {
             mMediaPlayer.release();
             mMediaPlayer = null;
-        }
+        }*/
     }
 
     private void sendEvent(Object event) {
