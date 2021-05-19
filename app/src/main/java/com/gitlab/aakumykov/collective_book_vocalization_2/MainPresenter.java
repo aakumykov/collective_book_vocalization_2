@@ -290,7 +290,7 @@ public class MainPresenter {
                 break;
 
             case RECODING:
-                stopOrPauseRecording(false);
+                stopOrPauseRecording();
                 break;
             case RECORDING_PAUSED:
                 continueRecording();
@@ -332,33 +332,16 @@ public class MainPresenter {
                 sendRecorderEvent(new RecordStartEvent());
             }
             catch (IOException | IllegalStateException e) {
-                stopOrPauseRecording(true);
+                stopOrPauseRecording();
                 Log.e(TAG, ExceptionUtils.getMessage(e), e);
                 mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
             }
         }
     }
 
-    private void stopOrPauseRecording(boolean withError) {
-        /*if (null != mRecorder) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                mRecorder.pause();
-                mRecorderState = eRecorderState.RECORDING_PAUSED;
-                sendRecorderEvent(new RecordPausedEvent());
-            }
-            else {
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
-            }
-        }*/
-
-        if (null != mRecorder) {
-            mRecorder.stop();
-            mRecorder.release();
-            mRecorder = null;
-        }
-
+    private void stopOrPauseRecording() {
+        releaseRecorder();
         mRecorderState = eRecorderState.RECORDING_DONE;
-
         sendRecorderEvent(new RecordStopEvent());
     }
 
@@ -449,11 +432,14 @@ public class MainPresenter {
     private void showCancelRecordingDialogue() {
         mMainView.showCancelDialogue(
                 R.string.RECORDING_DIALOGUE_cancel_recording,
-                () -> {
-                    stopOrPauseRecording(false);
-                    mEventBus.post(new com.gitlab.aakumykov.collective_book_vocalization_2.RecordCancelledEvent());
-                }
+                this::cancelRecording
         );
+    }
+
+    private void cancelRecording() {
+        releaseRecorder();
+        mRecorderState = eRecorderState.INITIAL;
+        mEventBus.post(new RecordCancelledEvent());
     }
 
     private void stopPlayingAndClose() {
@@ -490,10 +476,15 @@ public class MainPresenter {
         for (Sentence sentence : mSelectedSentencesList)
             sentence.setSelected(false);
 
-        mSelectedSentencesList.clear();
+        clearSelection();
 
         mEventBus.post(new RecordDoneEvent());
         mEventBus.post(new TextChangedEvent(mSentenceList));
+    }
+
+    private void clearSelection() {
+        mSelectedSentencesList.clear();
+        mEventBus.post(new NoneSentencesSelectionEvent());
     }
 
 
@@ -539,4 +530,11 @@ public class MainPresenter {
         return dirName + "/" + fileName + ".3gp";
     }
 
+    private void releaseRecorder() {
+        if (null != mRecorder) {
+            mRecorder.stop();
+            mRecorder.release();
+            mRecorder = null;
+        }
+    }
 }
