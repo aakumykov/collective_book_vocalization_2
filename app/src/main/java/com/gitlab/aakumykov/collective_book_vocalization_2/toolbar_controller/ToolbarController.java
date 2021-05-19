@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
 
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -13,6 +14,10 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -21,7 +26,7 @@ public class ToolbarController {
 
     private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
-    private EventBus mEventBus;
+    private final EventBus mEventBus;
     /* Это событие приходит раньше, чем создаётся меню, поэтому
     приходится сохранять его здесь до соответствующего момента.*/
     private SentenceSelectionEvent mStoredSentenceSelectionEvent;
@@ -32,6 +37,26 @@ public class ToolbarController {
         mEventBus.register(this);
     }
 
+
+    @Subscribe
+    public void onToolbarButtonClicked(ToolbarButtonClickedEvent event) {
+
+        int itemId = event.getItemId();
+
+        if (R.id.actionArtist == itemId) {
+            mEventBus.post(new CharacterToolbarButtonClickedEvent());
+        }
+        else if (R.id.actionRecord == itemId) {
+            mEventBus.post(new RecordToolbarButtonClickedEvent());
+        }
+        else if (R.id.actionPlay == itemId) {
+            mEventBus.post(new PlayToolbarButtonClickedEvent());
+        }
+        else {
+            Log.e(TAG, "Неизвестный id элемента меню: "+itemId);
+        }
+
+    }
 
     @Subscribe
     public void onViewStopped(ActivityStopedEvent activityStopedEvent) {

@@ -24,9 +24,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.Progr
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -107,23 +105,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        int itemId = item.getItemId();
-
-        EventBus eventBus = EventBus.getDefault();
-
-        if (R.id.actionArtist == itemId) {
-            eventBus.post(new CharacterToolbarButtonClickedEvent());
-        }
-        else if (R.id.actionRecord == itemId) {
-            eventBus.post(new RecordToolbarButtonClickedEvent());
-        }
-        else if (R.id.actionPlay == itemId) {
-            eventBus.post(new PlayToolbarButtonClickedEvent());
-        }
-        else {
-            super.onOptionsItemSelected(item);
-        }
-
+        mEventBus.post(new ToolbarButtonClickedEvent(item.getItemId()));
         return true;
     }
 
