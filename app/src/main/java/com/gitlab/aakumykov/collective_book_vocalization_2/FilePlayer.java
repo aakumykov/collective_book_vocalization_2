@@ -37,7 +37,7 @@ public class FilePlayer {
     }
 
 
-    public void playFile(@NonNull String fileName) {
+    public void play(@NonNull String fileName) {
 
         try {
             Uri myUri = Uri.fromFile(new File(fileName));

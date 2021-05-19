@@ -11,6 +11,8 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.PlayStoppedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
@@ -376,8 +378,8 @@ public class MainPresenter {
     }
 
     private void startPlaying() {
-        try {
-            playFile(mRecordedFileName);
+        /*try {
+            play(mRecordedFileName);
 
             mRecorderState = eRecorderState.PLAYING;
             sendRecorderEvent(new PlayStartedEvent());
@@ -387,7 +389,35 @@ public class MainPresenter {
 
             mEventBus.post(new ToastEvent(mAppContext, R.string.error_playing_media));
             Log.e(TAG, ExceptionUtils.getMessage(e), e);
-        }
+        }*/
+
+        FilePlayer filePlayer = new FilePlayer(mAppContext, new FilePlayer.iFilePlayerCallbacks() {
+            @Override
+            public void onStarted() {
+                mRecorderState = eRecorderState.PLAYING;
+                sendPlayerEvent(new PlayStartedEvent());
+            }
+
+            @Override
+            public void onPaused() {
+                mRecorderState = eRecorderState.PLAYING_PAUSED;
+                sendPlayerEvent(new PlayPausedEvent());
+            }
+
+            @Override
+            public void onStopped() {
+                mRecorderState = eRecorderState.PLAYING_STOPPED;
+                sendPlayerEvent(new PlayStoppedEvent());
+            }
+
+            @Override
+            public void onPlayError(String errorMsg) {
+                mRecorderState = eRecorderState.PLAYING_ERROR;
+                sendPlayerEvent(new PlayErrorEvent(errorMsg));
+            }
+        });
+
+        filePlayer.play(mRecordedFileName);
     }
 
     private void stopOrPausePlaying() {

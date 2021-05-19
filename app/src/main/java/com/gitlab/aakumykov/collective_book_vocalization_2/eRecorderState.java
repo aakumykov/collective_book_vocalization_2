@@ -9,5 +9,6 @@ public enum eRecorderState {
 
     PLAYING,
     PLAYING_PAUSED,
-    PLAYING_STOPPED
+    PLAYING_STOPPED,
+    PLAYING_ERROR
 }
