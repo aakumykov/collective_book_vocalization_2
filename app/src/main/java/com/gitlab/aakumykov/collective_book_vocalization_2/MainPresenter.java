@@ -15,24 +15,24 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEven
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordDoneEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStartEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.FilePlayer;
 import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.iFilePlayer;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayCompleteEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStartEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.CloseButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.DialogueDismissedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.RecordButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.SaveButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -79,9 +79,11 @@ public class MainPresenter {
 
     public MainPresenter() {
         mBook = new Book();
-        mEventBus.register(this);
     }
 
+    public void initialize() {
+        mEventBus.register(this);
+    }
 
     // События создания и уничтожения Activity
     @Subscribe
@@ -428,13 +430,13 @@ public class MainPresenter {
             case RECODING:
             case RECORDING_PAUSED:
             case RECORDING_DONE:
-                showCancelRecordingDialogue();
+                showCancelRecordingDialogue(R.string.RECORDING_DIALOGUE_cancel_recording);
                 break;
 
             case PLAYING:
             case PLAYING_PAUSED:
             case PLAYING_STOPPED:
-                stopPlayingAndClose();
+                showCancelRecordingDialogue(R.string.RECORDING_DIALOGUE_cancel_record_saving);
                 break;
 
             default:
@@ -442,9 +444,9 @@ public class MainPresenter {
         }
     }
 
-    private void showCancelRecordingDialogue() {
+    private void showCancelRecordingDialogue(int messageStringResourceId) {
         mMainView.showCancelDialogue(
-                R.string.RECORDING_DIALOGUE_cancel_recording,
+                messageStringResourceId,
                 this::cancelRecording
         );
     }
@@ -453,12 +455,6 @@ public class MainPresenter {
         releaseRecorder();
         mRecorderState = eRecorderState.INITIAL;
         mEventBus.post(new RecordCancelledEvent());
-    }
-
-    private void stopPlayingAndClose() {
-        mFilePlayer.stop();
-        mRecordedFileName = null;
-        mRecorderState = eRecorderState.INITIAL;
     }
 
     private void closeRecordingDialogue() {
@@ -597,4 +593,6 @@ public class MainPresenter {
     private void sendToast(@NonNull String text) {
         mEventBus.post(new ToastEvent(text));
     }
+
+
 }

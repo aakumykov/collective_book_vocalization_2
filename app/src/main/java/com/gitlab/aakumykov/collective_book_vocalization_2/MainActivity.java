@@ -64,9 +64,11 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         if (viewModel.hasPresenter()) {
             mPresenter = viewModel.getPresenter();
+            mPresenter.initialize();
         }
         else {
             mPresenter = new MainPresenter();
+            mPresenter.initialize();
             viewModel.storePresenter(mPresenter);
         }
     }

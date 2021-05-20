@@ -26,14 +26,16 @@
     <string name="RECORDING_DIALOGUE_status_text_recording_is_active">Идёт запись</string>
     <string name="RECORDING_DIALOGUE_status_text_recording_is_finished">Запись завершена</string>
     <string name="RECORDING_DIALOGUE_save_button">Сохранить запись</string>
-    <string name="RECORDING_DIALOGUE_status_text_initial">Нажмите, чтобы начать</string>
+    <string name="RECORDING_DIALOGUE_status_text_recorder_initial">Нажмите, для начала записи</string>
+    <string name="RECORDING_DIALOGUE_status_text_player_initial">Нажмите, для начала записи</string>
     <string name="some_error">Что-то пошло не так</string>
     <string name="error_playing_media">Ошибка воспроизведения</string>
     <string name="RECORDING_DIALOGUE_status_text_playing_is_active">Воспроизведение</string>
     <string name="yes">Да</string>
-    <string name="RECORDING_DIALOGUE_cancel_recording">Отменить запись?</string>
     <string name="no">Нет</string>
     <string name="not_implemented_yet">Ещё не реализовано</string>
     <string name="RECORDING_DIALOGUE_status_text_playing_is_paused">Пауза</string>
     <string name="FILE_PLAYER_play_error">Ошибка воспроизведения</string>
+    <string name="RECORDING_DIALOGUE_cancel_recording">Отменить запись?</string>
+    <string name="RECORDING_DIALOGUE_cancel_record_saving">Отказаться от записи?</string>
 </resources>

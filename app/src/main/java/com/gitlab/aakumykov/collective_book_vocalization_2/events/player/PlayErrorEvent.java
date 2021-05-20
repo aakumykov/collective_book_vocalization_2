@@ -1,8 +1,8 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.events;
+package com.gitlab.aakumykov.collective_book_vocalization_2.events.player;
 
 public class PlayErrorEvent {
 
-    private String mErrorMsg;
+    private final String mErrorMsg;
 
     public PlayErrorEvent(String errorMsg) {
         mErrorMsg = errorMsg;

@@ -15,17 +15,17 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.ViewUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogRecordingBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordPausedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayCompleteEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayPausedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.play_events.PlayStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordDoneEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStartEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.input_events.record_events.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.CloseButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.DialogueDismissedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.RecordButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.output_events.SaveButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayStartedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordDoneEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStartEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStopEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -53,9 +53,17 @@ public class RecordingDialogue extends DialogFragment {
 
         mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
-        mViewBinding.recordButton.setOnClickListener(v -> mEventBus.post(new RecordButtonClickedEvent()));
-        mViewBinding.closeControl.setOnClickListener(v -> mEventBus.post(new CloseButtonClickedEvent()));
-        mViewBinding.saveControl.setOnClickListener(v -> mEventBus.post(new SaveButtonClickedEvent()));
+        mViewBinding.recordButton.setOnClickListener(v -> {
+            mEventBus.post(new RecordButtonClickedEvent());
+        });
+
+        mViewBinding.closeControl.setOnClickListener(v -> {
+            mEventBus.post(new CloseButtonClickedEvent());
+        });
+
+        mViewBinding.saveControl.setOnClickListener(v -> {
+            mEventBus.post(new SaveButtonClickedEvent());
+        });
     }
 
     @NonNull @Override
@@ -140,7 +148,7 @@ public class RecordingDialogue extends DialogFragment {
     @Subscribe
     public void onPlayCompleteEvent(PlayCompleteEvent event) {
         mViewBinding.recordButton.setImageResource(R.drawable.ic_play);
-        mViewBinding.statusTextView.setText("");
+        mViewBinding.statusTextView.setText(R.string.RECORDING_DIALOGUE_status_text_player_initial);
     }
 
     @Subscribe
