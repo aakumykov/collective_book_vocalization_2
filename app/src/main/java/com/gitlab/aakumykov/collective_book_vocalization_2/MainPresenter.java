@@ -142,6 +142,13 @@ public class MainPresenter {
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
         Sentence sentence = sentenceClickedEvent.getSentence();
 
+        toggleSentenceSelection(sentence);
+        detectSentenceSelectionMode(sentence);
+        sendSentenceSelectionEvent();
+        sendTextChangedEvent();
+    }
+
+    private void toggleSentenceSelection(@NonNull Sentence sentence) {
         /* Объект Sentence передаётся по ссылке, так что
            обновлять его в списке не требуется. */
         sentence.setSelected(!sentence.isSelected());
@@ -150,22 +157,9 @@ public class MainPresenter {
             mSelectedSentencesList.add(sentence);
         else
             mSelectedSentencesList.remove(sentence);
-
-        detectSelectionMode(sentence);
-
-        clearSentenceSelectionEvents();
-        mEventBus.postSticky(mSentenceSelectionEvent);
-
-        mEventBus.post(new TextChangedEvent(mSentenceList));
     }
 
-    private void clearSentenceSelectionEvents() {
-        mEventBus.removeStickyEvent(NoneSentencesSelectionEvent.class);
-        mEventBus.removeStickyEvent(OneSentenceSelectionEvent.class);
-        mEventBus.removeStickyEvent(MultipleSentenceSelectionEvent.class);
-    }
-
-    private void detectSelectionMode(@NonNull Sentence sentence) {
+    private void detectSentenceSelectionMode(@NonNull Sentence sentence) {
 
         int selectedSentencesCount = mSelectedSentencesList.size();
 
@@ -203,6 +197,14 @@ public class MainPresenter {
                 );
             }
         }
+    }
+
+    private void sendSentenceSelectionEvent() {
+        mEventBus.removeStickyEvent(NoneSentencesSelectionEvent.class);
+        mEventBus.removeStickyEvent(OneSentenceSelectionEvent.class);
+        mEventBus.removeStickyEvent(MultipleSentenceSelectionEvent.class);
+
+        mEventBus.postSticky(mSentenceSelectionEvent);
     }
 
 
@@ -284,12 +286,8 @@ public class MainPresenter {
             sentence.setSelected(false);
         }
 
-        mSelectedSentencesList.clear();
-
-        clearSentenceSelectionEvents();
-        mEventBus.postSticky(new NoneSentencesSelectionEvent());
-
-        mEventBus.post(new TextChangedEvent(mSentenceList));
+        clearSentenceSelection();
+        sendTextChangedEvent();
     }
 
     private void assignCharacterToMixedSelectedSentences(@NonNull Character character) {
@@ -510,6 +508,15 @@ public class MainPresenter {
 
 
     // Вспомогательные методы
+    private void clearSentenceSelection() {
+        mSelectedSentencesList.clear();
+        mEventBus.postSticky(new NoneSentencesSelectionEvent());
+    }
+
+    private void sendTextChangedEvent() {
+        mEventBus.post(new TextChangedEvent(mSentenceList));
+    }
+
     private void sendRecorderEvent(Object event) {
         sendPersistentEvent(event);
     }
