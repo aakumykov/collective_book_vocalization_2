@@ -44,6 +44,8 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     private ActivityMainBinding mViewBinding;
     private EventBus mEventBus;
     private MainPresenter mPresenter;
+    private TextController mTextController;
+    private ToolbarController mToolbarController;
 
 
     @Override
@@ -58,9 +60,9 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         mEventBus = EventBus.getDefault();
 
-        TextController textController = new TextController(mViewBinding.bookTextView);
+        mTextController = new TextController(mViewBinding.bookTextView);
 
-        ToolbarController toolbarController = new ToolbarController();
+        mToolbarController = new ToolbarController();
 
         if (viewModel.hasPresenter()) {
             mPresenter = viewModel.getPresenter();
@@ -80,10 +82,12 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     @Override
     protected void onStart() {
         super.onStart();
-
         mEventBus.register(this);
 
-        mPresenter.initialize();
+        // Не очень красивое решение, но зато в одном месте.
+        mPresenter.initEventBus();
+        mTextController.initEventBus();
+        mToolbarController.initEventBus();
 
         mEventBus.post(new ActivityStartedEvent(this, this));
     }

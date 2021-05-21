@@ -32,14 +32,11 @@ public class TextController {
     private View mRootView;
     private TextView mTextView;
     private Context mContext;
-    private EventBus mEventBus;
+    private EventBus mEventBus = EventBus.getDefault();
 
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
-
-        mEventBus = EventBus.getDefault();
-        mEventBus.register(this);
 
         mTextView = (TextView) mRootView;
         mTextView.setMovementMethod(LinkMovementMethod.getInstance());
@@ -51,6 +48,10 @@ public class TextController {
         mRootView = null;
         mTextView = null;
         mContext = null;
+    }
+
+    public void initEventBus() {
+        mEventBus.register(this);
     }
 
     @Subscribe

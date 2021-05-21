@@ -30,17 +30,16 @@ public class ToolbarController {
 
     private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
-    private final EventBus mEventBus;
+    private final EventBus mEventBus = EventBus.getDefault();
     /* Это событие приходит раньше, чем создаётся меню, поэтому
     приходится сохранять его здесь до соответствующего момента.*/
     private SentenceSelectionEvent mStoredSentenceSelectionEvent;
 
 
-    public ToolbarController() {
-        mEventBus = EventBus.getDefault();
+
+    public void initEventBus() {
         mEventBus.register(this);
     }
-
 
     @Subscribe
     public void onToolbarButtonClicked(ToolbarButtonClickedEvent event) {
@@ -250,4 +249,6 @@ public class ToolbarController {
         if (null != menuItem)
             menuItem.setIcon(imageResourceId);
     }
+
+
 }

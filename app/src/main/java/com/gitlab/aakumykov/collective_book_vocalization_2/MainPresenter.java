@@ -81,9 +81,10 @@ public class MainPresenter {
         mBook = new Book();
     }
 
-    public void initialize() {
+    public void initEventBus() {
         mEventBus.register(this);
     }
+
 
     // События создания и уничтожения Activity
     @Subscribe
