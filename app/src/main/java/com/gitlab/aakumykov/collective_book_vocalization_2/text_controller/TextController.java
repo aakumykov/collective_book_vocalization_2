@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
@@ -34,6 +33,7 @@ public class TextController {
     private Context mContext;
     private EventBus mEventBus = EventBus.getDefault();
 
+
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
@@ -42,17 +42,17 @@ public class TextController {
         mTextView.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
-    @Subscribe
-    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+    public void init() {
+        mEventBus.register(this);
+    }
+
+    public void uninit() {
         mEventBus.unregister(this);
         mRootView = null;
         mTextView = null;
         mContext = null;
     }
 
-    public void initEventBus() {
-        mEventBus.register(this);
-    }
 
     @Subscribe
     public void displayText(TextLoadedEvent textLoadedEvent) {

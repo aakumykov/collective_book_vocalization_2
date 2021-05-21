@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
@@ -36,9 +35,24 @@ public class ToolbarController {
     private SentenceSelectionEvent mStoredSentenceSelectionEvent;
 
 
+    public ToolbarController() {
+    }
 
-    public void initEventBus() {
+
+    public void init() {
         mEventBus.register(this);
+    }
+
+    public void uninit() {
+        mEventBus.unregister(this);
+        mMenu = null;
+    }
+
+
+    @Subscribe
+    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
+        mMenu = menuCreatedEvent.getMenu();
+        applySentenceSelectionMenuMode();
     }
 
     @Subscribe
@@ -59,18 +73,6 @@ public class ToolbarController {
             Log.e(TAG, "Неизвестный id элемента меню: "+itemId);
         }
 
-    }
-
-    @Subscribe
-    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
-        mEventBus.unregister(this);
-        mMenu = null;
-    }
-
-    @Subscribe
-    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
-        mMenu = menuCreatedEvent.getMenu();
-        applySentenceSelectionMenuMode();
     }
 
     @Subscribe(sticky = true)
@@ -249,6 +251,7 @@ public class ToolbarController {
         if (null != menuItem)
             menuItem.setIcon(imageResourceId);
     }
+
 
 
 }

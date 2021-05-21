@@ -11,8 +11,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dial
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
@@ -57,7 +55,7 @@ public class MainPresenter {
     private static final String TAG = MainPresenter.class.getSimpleName();
 
     private iMainView mMainView;
-    private Context mAppContext;
+    private Context mContext;
 
     private final EventBus mEventBus = EventBus.getDefault();
 
@@ -81,24 +79,19 @@ public class MainPresenter {
         mBook = new Book();
     }
 
-    public void initEventBus() {
+    public void init(@NonNull iMainView mainView, @NonNull Context context) {
+        mMainView = mainView;
+        mContext = context;
+        mFilePlayer = new FilePlayer(mContext);
+
         mEventBus.register(this);
     }
 
-
-    // События создания и уничтожения Activity
-    @Subscribe
-    public void onActivityStarted(ActivityStartedEvent event) {
-        mMainView = event.getMainView();
-        mAppContext = event.getContext();
-        mFilePlayer = new FilePlayer(mAppContext);
-    }
-
-    @Subscribe
-    public void onActivityStopped(ActivityStopedEvent activityStopedEvent) {
+    public void uninit() {
         mEventBus.unregister(this);
-        mAppContext = null;
+
         mMainView = null;
+        mContext = null;
         mFilePlayer = null;
     }
 
@@ -106,9 +99,6 @@ public class MainPresenter {
     // Момент создания меню
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
-
-        mMainView = menuCreatedEvent.getMainView();
-        mAppContext = menuCreatedEvent.getAppContext();
 
         if (mSentenceList.isEmpty())
             startWork();
@@ -121,9 +111,9 @@ public class MainPresenter {
     private void startWork() {
         mEventBus.post(new ProgressEvent(R.string.loading_book));
 
-        String bookText = RawBookLoader.readBookFromResource(mAppContext, R.raw.book1);
+        String bookText = RawBookLoader.readBookFromResource(mContext, R.raw.book1);
         if (null == bookText) {
-            String errorMsg = mAppContext.getString(R.string.error_loading_book);
+            String errorMsg = mContext.getString(R.string.error_loading_book);
             mEventBus.post(new ErrorEvent(errorMsg));
             return;
         }
@@ -241,11 +231,11 @@ public class MainPresenter {
             mEventBus.post(new AddNewCharacterSuccessEvent(characterName));
         }
         catch (Book.CharacterNameIsEmptyException e) {
-            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
+            String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
             mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
         }
         catch (Book.CharacterAlreadyExistsException e) {
-            String errorMsg = mAppContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
+            String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
             mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
         }
         catch (Book.CharacterNameException e) {
@@ -261,7 +251,7 @@ public class MainPresenter {
 
         if (mSentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
             mEventBus.post(new ToastEvent(
-                    mAppContext.getString(R.string.none_sentenses_are_selected)
+                    mContext.getString(R.string.none_sentenses_are_selected)
             ));
         }
         else if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
@@ -349,7 +339,7 @@ public class MainPresenter {
             catch (IOException | IllegalStateException e) {
                 stopOrPauseRecording();
                 Log.e(TAG, ExceptionUtils.getMessage(e), e);
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_initialization_error));
+                mEventBus.post(new ToastEvent(mContext, R.string.MEDIA_RECORDER_initialization_error));
             }
         }
     }
@@ -368,7 +358,7 @@ public class MainPresenter {
                 sendRecorderEvent(new RecordResumedEvent());
             }
             else {
-                mEventBus.post(new ToastEvent(mAppContext, R.string.MEDIA_RECORDER_not_supported_error));
+                mEventBus.post(new ToastEvent(mContext, R.string.MEDIA_RECORDER_not_supported_error));
             }
         }
     }
@@ -537,7 +527,7 @@ public class MainPresenter {
     }
 
     private String determineFilePath() throws IllegalStateException {
-        String dirName = mAppContext.getFilesDir().toString();
+        String dirName = mContext.getFilesDir().toString();
         String fileName;
 
         if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
@@ -569,12 +559,11 @@ public class MainPresenter {
     }
 
     private void sendToast(int stringResourceId) {
-        mEventBus.post(new ToastEvent(mAppContext, stringResourceId));
+        mEventBus.post(new ToastEvent(mContext, stringResourceId));
     }
 
     private void sendToast(@NonNull String text) {
         mEventBus.post(new ToastEvent(text));
     }
-
 
 }

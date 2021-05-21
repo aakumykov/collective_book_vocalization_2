@@ -15,8 +15,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.HideProgressMessageEvent;
@@ -84,18 +82,19 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         super.onStart();
         mEventBus.register(this);
 
-        // Не очень красивое решение, но зато в одном месте.
-        mPresenter.initEventBus();
-        mTextController.initEventBus();
-        mToolbarController.initEventBus();
-
-        mEventBus.post(new ActivityStartedEvent(this, this));
+        mPresenter.init(this, this);
+        mTextController.init();
+        mToolbarController.init();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        mEventBus.post(new ActivityStopedEvent());
+
+        mPresenter.uninit();
+        mTextController.uninit();
+        mToolbarController.uninit();
+
         mEventBus.unregister(this);
     }
 
@@ -105,7 +104,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         super.onCreateOptionsMenu(menu);
 
         getMenuInflater().inflate(R.menu.main_buttons, menu);
-        mEventBus.post(new MenuCreatedEvent(this, getApplicationContext(), menu));
+        mEventBus.post(new MenuCreatedEvent(menu));
 
         return true;
     }
