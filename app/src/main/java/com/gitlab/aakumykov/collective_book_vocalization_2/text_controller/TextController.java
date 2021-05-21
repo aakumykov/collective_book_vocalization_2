@@ -48,9 +48,8 @@ public class TextController {
 
     public void uninit() {
         mEventBus.unregister(this);
-        mRootView = null;
-        mTextView = null;
-        mContext = null;
+        // При уничтожении страницы контроллер пересоздаётся,
+        // поэтому нет нужды обнулять свойство menu.
     }
 
 

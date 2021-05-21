@@ -45,7 +45,8 @@ public class ToolbarController {
 
     public void uninit() {
         mEventBus.unregister(this);
-        mMenu = null;
+        // При уничтожении страницы контроллер пересоздаётся,
+        // поэтому нет нужды обнулять свойство menu.
     }
 
 
