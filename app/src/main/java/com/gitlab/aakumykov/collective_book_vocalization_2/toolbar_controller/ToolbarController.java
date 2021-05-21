@@ -8,10 +8,12 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayPauseEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
@@ -81,16 +83,26 @@ public class ToolbarController {
 
     // Воспроизведение озвучки предложений
     @Subscribe
-    public void onSentencePlayStartEvent(SentencePlayStartEvent event) {
+    public void onPlayStartEvent(PlayStartedEvent event) {
         setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_pause);
 
-        MenuItem menuItem = findMenuItem(R.id.actionPlay);
+        /*MenuItem menuItem = findMenuItem(R.id.actionPlay);
         if (null != menuItem)
-            menuItem.setActionView(R.layout.ic_menu_play);
+            menuItem.setActionView(R.layout.ic_menu_play);*/
     }
 
     @Subscribe
-    public void onSentencePlayPauseEvent(SentencePlayPauseEvent event) {
+    public void onPlayPausedEvent(PlayPausedEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
+    @Subscribe
+    public void onPlayCompleteEvent(PlayCompleteEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
+    @Subscribe
+    public void onPlayErrorEvent(PlayErrorEvent event) {
         setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
     }
 

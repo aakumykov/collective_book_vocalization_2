@@ -29,7 +29,7 @@
     <string name="RECORDING_DIALOGUE_status_text_recorder_initial">Нажмите для начала записи</string>
     <string name="RECORDING_DIALOGUE_status_text_player_initial">Нажмите, чтобы прослушать</string>
     <string name="some_error">Что-то пошло не так</string>
-    <string name="error_playing_media">Ошибка воспроизведения</string>
+    <string name="playing_error">Ошибка воспроизведения</string>
     <string name="RECORDING_DIALOGUE_status_text_playing_is_active">Воспроизведение</string>
     <string name="yes">Да</string>
     <string name="no">Нет</string>

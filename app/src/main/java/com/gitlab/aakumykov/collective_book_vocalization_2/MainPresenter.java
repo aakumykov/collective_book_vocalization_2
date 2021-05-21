@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.RecordResumedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.SentencePlayStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
@@ -30,6 +29,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogu
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueAppearedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
@@ -69,7 +69,7 @@ public class MainPresenter {
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
     private MediaRecorder mRecorder;
-    private eRecorderState mRecorderState = eRecorderState.INITIAL;
+    private eRecorderState mRecorderState = eRecorderState.HIDDEN;
     private String mRecordedFileName;
 
     private Object mPersistentEvent;
@@ -219,23 +219,12 @@ public class MainPresenter {
 
     @Subscribe
     public void onPlayToolbarButtonClicked(PlayToolbarButtonClickedEvent playToolbarButtonClickedEvent) {
+
         if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            playOneSelectedSentence();
+            playFile(mSelectedSentencesList.get(0).getFileName());
         }
         else
             sendToast(R.string.not_implemented_yet);
-    }
-
-    private void playOneSelectedSentence() {
-        Sentence sentence = mSelectedSentencesList.get(0);
-
-        try {
-            playFile(sentence.getFileName());
-            sendPlayerEvent(new SentencePlayStartEvent());
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
 
@@ -325,7 +314,7 @@ public class MainPresenter {
 
             case RECORDING_DONE:
             case PLAYING_STOPPED:
-                playCurrentRecordedFile();
+                playFile(mRecordedFileName);
                 break;
 
             case PLAYING:
@@ -385,9 +374,9 @@ public class MainPresenter {
         }
     }
 
-    private void playCurrentRecordedFile() {
+    private void playFile(@NonNull String filePath) {
 
-        mFilePlayer.play(mRecordedFileName, new iFilePlayer.Callbacks() {
+        mFilePlayer.play(filePath, new iFilePlayer.Callbacks() {
             @Override
             public void onPlayComplete() {
                 mRecorderState = eRecorderState.PLAYING_STOPPED;
@@ -398,6 +387,7 @@ public class MainPresenter {
             public void onPlayError(@NonNull @NotNull String errorMsg) {
                 mRecorderState = eRecorderState.PLAYING_ERROR;
                 sendPlayerEvent(new PlayErrorEvent(errorMsg));
+                Log.e(TAG, errorMsg);
             }
         });
 
@@ -416,6 +406,7 @@ public class MainPresenter {
         mRecorderState = eRecorderState.PLAYING;
         sendRecorderEvent(new PlayStartedEvent());
     }
+
 
 
     // Нажата кнопка закрытия диалога записи
@@ -498,10 +489,23 @@ public class MainPresenter {
     }
 
 
-    // Диалог записи закрылся
+    // Появление и исчезновение диалога записи
+    @Subscribe
+    public void onRecordingDialogueDismissed(DialogueAppearedEvent event) {
+        mRecorderState = eRecorderState.INITIAL;
+    }
+
     @Subscribe
     public void onRecordingDialogueDismissed(DialogueDismissedEvent event) {
-        clearPersistentEvent();
+        mRecorderState = eRecorderState.HIDDEN;
+    }
+
+
+    // Разное
+    @Subscribe
+    public void onPlayErrorEvent(PlayErrorEvent event) {
+        if (eRecorderState.HIDDEN.equals(mRecorderState))
+            sendToast(R.string.playing_error);
     }
 
 
@@ -522,10 +526,6 @@ public class MainPresenter {
     private void resendPersistentEvent() {
         if (null != mPersistentEvent)
             mEventBus.post(mPersistentEvent);
-    }
-
-    private void clearPersistentEvent() {
-        mPersistentEvent = null;
     }
 
     private String determineFilePath() throws IllegalStateException {
@@ -554,32 +554,6 @@ public class MainPresenter {
             mRecorder.release();
             mRecorder = null;
         }
-    }
-
-    private void playFile(String fileName) throws IOException {
-
-        /*Uri myUri = Uri.fromFile(new File(fileName));
-
-        mMediaPlayer = new MediaPlayer();
-
-        mMediaPlayer.setAudioAttributes(
-                new AudioAttributes.Builder()
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .build()
-        );
-
-        mMediaPlayer.setDataSource(mAppContext, myUri);
-
-        mMediaPlayer.prepare();
-        mMediaPlayer.start();*/
-    }
-
-    private void releasePlayer() {
-        /*if (null != mMediaPlayer) {
-            mMediaPlayer.release();
-            mMediaPlayer = null;
-        }*/
     }
 
     private void sendEvent(Object event) {

@@ -23,6 +23,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.Recor
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueAppearedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
@@ -71,6 +72,12 @@ public class RecordingDialogue extends DialogFragment {
         return new AlertDialog.Builder(getContext())
                 .setView(mViewBinding.getRoot())
                 .create();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        mEventBus.post(new DialogueAppearedEvent());
     }
 
     @Override
