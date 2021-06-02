@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
@@ -10,9 +11,9 @@ import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
 
-/*@Entity(
+@Entity(
         tableName = "sentences"
-)*/
+)
 public class Sentence {
 
     @NonNull @PrimaryKey
@@ -25,16 +26,16 @@ public class Sentence {
     private final String text;
 
     @NonNull
-    private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
+    private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
 
     @Ignore
-    private boolean mIsSelected = false;
+    private boolean isSelected = false;
 
     @Ignore
-    private Character mCharacter;
+    private Character character;
 
     @Exclude
-    private String mFileName;
+    private String fileName;
 
     private boolean isNewParagraph = false;
     private boolean vocalizedInGroup = false;
@@ -49,7 +50,7 @@ public class Sentence {
 
 
     public eSentenceMode getMode() {
-        return mSentenceMode;
+        return sentenceMode;
     }
 
     public String getText() {
@@ -60,26 +61,48 @@ public class Sentence {
         return id;
     }
 
+    @NonNull
+    public eSentenceMode getSentenceMode() {
+        return sentenceMode;
+    }
+
+    public void setSentenceMode(@NonNull eSentenceMode sentenceMode) {
+        this.sentenceMode = sentenceMode;
+    }
+
+    public boolean isVocalizedInGroup() {
+        return vocalizedInGroup;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    @NonNull
+    public String getBookId() {
+        return bookId;
+    }
+
     public boolean isNewParagraph() {
         return isNewParagraph;
     }
 
     public boolean isSelected() {
-        return mIsSelected;
+        return isSelected;
     }
 
     public void setSelected(boolean isSelected) {
-        mIsSelected = isSelected;
+        this.isSelected = isSelected;
     }
 
     public void assignCharacter(@NonNull Character character) {
-        mCharacter = character;
-        mSentenceMode = eSentenceMode.ASSIGNED;
+        this.character = character;
+        sentenceMode = eSentenceMode.ASSIGNED;
     }
 
     @NonNull
     public Character getCharacter() {
-        return mCharacter;
+        return character;
     }
 
 
@@ -97,10 +120,10 @@ public class Sentence {
         stringBuilder.append(isNewParagraph);
 
         stringBuilder.append(", sentenceMode: ");
-        stringBuilder.append(mSentenceMode);
+        stringBuilder.append(sentenceMode);
 
         stringBuilder.append(", isSelected: ");
-        stringBuilder.append(mIsSelected);
+        stringBuilder.append(isSelected);
 
         /*stringBuilder.append(", : ");
         stringBuilder.append();*/
@@ -114,12 +137,12 @@ public class Sentence {
     }
 
     public void setRecordedFileName(String recordedFileName) {
-        mSentenceMode = eSentenceMode.VOCALIZED;
-        mFileName = recordedFileName;
+        sentenceMode = eSentenceMode.VOCALIZED;
+        fileName = recordedFileName;
     }
 
     public String getFileName() {
-        return mFileName;
+        return fileName;
     }
 
     public void setVocalizedInGroup(boolean b) {

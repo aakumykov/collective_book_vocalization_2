@@ -4,25 +4,36 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
+import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+@Entity(tableName = "books")
 public class Book {
 
     @NonNull
+    @PrimaryKey
     private final String id;
 
     @Ignore
-    private List<Character> mCharactersList;
+    private final List<Sentence> mSentenceList;
+
+    @Ignore
+    private final List<Character> mCharactersList;
 
 
     public Book(@NonNull String id) {
 
         this.id = id;
+
+        mSentenceList = new ArrayList<>();
 
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
@@ -51,10 +62,6 @@ public class Book {
     }
 
 
-    public List<Character> getCharactersList() {
-        return mCharactersList;
-    }
-
     public void addCharacter(Character character) throws CharacterNameException {
 
         if (TextUtils.isEmpty(character.getName()))
@@ -64,6 +71,20 @@ public class Book {
             throw new CharacterAlreadyExistsException();
 
         mCharactersList.add(character);
+    }
+
+    public List<Character> getCharactersList() {
+        return mCharactersList;
+    }
+
+
+    public List<Sentence> getSentenceList() {
+        return mSentenceList;
+    }
+
+    public void setSentenceList(List<Sentence> sentenceList) {
+        mSentenceList.clear();
+        mSentenceList.addAll(sentenceList);
     }
 
 

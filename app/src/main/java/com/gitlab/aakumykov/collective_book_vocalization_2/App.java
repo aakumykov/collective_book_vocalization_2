@@ -2,6 +2,8 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.app.Application;
 
+import androidx.room.Room;
+
 public class App extends Application {
 
     private static App self;
@@ -17,7 +19,7 @@ public class App extends Application {
         return self;
     }
 
-    /*public BooksDatabase getBooksDatabase() {
+    public BooksDatabase getBooksDatabase() {
         return Room
                 .databaseBuilder(
                         getApplicationContext(),
@@ -30,5 +32,5 @@ public class App extends Application {
 
                 )
                 .build();
-    }*/
+    }
 }

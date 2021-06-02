@@ -120,6 +120,14 @@ public class MainPresenter {
 
         mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
 
+
+        Book book = new Book("bookId");
+        book.setSentenceList(mSentenceList);
+
+        BookDao bookDao = App.getInstance().getBooksDatabase().getBookDao();
+
+        bookDao.insertBook(book);
+
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
