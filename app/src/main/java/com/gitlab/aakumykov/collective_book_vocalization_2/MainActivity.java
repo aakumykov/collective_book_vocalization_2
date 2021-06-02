@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.books_repository.BooksRepository;
+import com.gitlab.aakumykov.collective_book_vocalization_2.books_repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
@@ -44,7 +46,7 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     private MainPresenter mPresenter;
     private TextController mTextController;
     private ToolbarController mToolbarController;
-
+    private iBooksRepository mBooksRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,6 +63,8 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         mTextController = new TextController(mViewBinding.bookTextView);
 
         mToolbarController = new ToolbarController();
+
+        mBooksRepository = BooksRepository.getInstance();
 
         if (viewModel.hasPresenter()) {
             mPresenter = viewModel.getPresenter();
