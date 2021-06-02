@@ -2,7 +2,9 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
+import androidx.room.Ignore;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,10 +12,17 @@ import java.util.List;
 
 public class Book {
 
-    private static final String TAG = Book.class.getSimpleName();
+    @NonNull
+    private final String id;
+
+    @Ignore
     private List<Character> mCharactersList;
 
-    public Book() {
+
+    public Book(@NonNull String id) {
+
+        this.id = id;
+
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
         mCharactersList = new ArrayList(Arrays.asList(
@@ -25,19 +34,12 @@ public class Book {
                 new Character("Витя", ColorUtils.HSLToColor(new float[]{220,0.5f,0.5f})),
                 new Character("Коля", ColorUtils.HSLToColor(new float[]{265,0.5f,0.5f}))
         ));
+    }
 
-        /*mCharactersList = new ArrayList<>();
-        for (int i=0; i<360; i+=5) {
-            mCharactersList.add(new Character(
-                    String.valueOf(i),
-                    ColorUtils.HSLToColor(new float[]{
-                            i,
-                            0.5f,
-                            0.5f
-                    })
-            ));
-        }*/
 
+    @NonNull
+    public String getId() {
+        return id;
     }
 
 

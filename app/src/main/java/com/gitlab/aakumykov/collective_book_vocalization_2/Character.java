@@ -8,27 +8,49 @@ import androidx.annotation.NonNull;
 
 public class Character implements Parcelable {
 
-    private final String mName;
-    private int mColorInt;
+    @NonNull
+    private final String id;
 
-    public Character(@NonNull String name, @ColorInt int colorInt) {
-        mName = name;
-        mColorInt = colorInt;
+    @NonNull
+    private final String bookId;
+
+    @NonNull
+    private final String name;
+
+    private int colorInt;
+
+
+    public Character(@NonNull String id, @NonNull String bookId, @NonNull String name, @ColorInt int colorInt) {
+        this.id = id;
+        this.bookId = bookId;
+        this.name = name;
+        this.colorInt = colorInt;
     }
+
+    protected Character(Parcel in) {
+        id = in.readString();
+        bookId = in.readString();
+        name = in.readString();
+        colorInt = in.readInt();
+    }
+
 
     @NonNull
     public String getName() {
-        return mName;
+        return name;
     }
 
     @ColorInt
     public int getBasicColor() {
-        return mColorInt;
+        return colorInt;
+    }
+
+    public void setBasicColor(int colorInt) {
+        this.colorInt = colorInt;
     }
 
 
-    @NonNull
-    @Override
+    @NonNull @Override
     public String toString() {
         return Character.class.getSimpleName() + " { " + getName() + " }";
     }
@@ -47,10 +69,6 @@ public class Character implements Parcelable {
         }
     };
 
-    protected Character(Parcel in) {
-        mName = in.readString();
-    }
-
     @Override
     public int describeContents() {
         return 0;
@@ -58,7 +76,10 @@ public class Character implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
-        dest.writeString(mName);
+        dest.writeString(id);
+        dest.writeString(bookId);
+        dest.writeString(name);
+        dest.writeInt(colorInt);
     }
 
 }

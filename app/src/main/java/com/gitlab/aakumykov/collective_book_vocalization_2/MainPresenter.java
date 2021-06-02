@@ -76,7 +76,7 @@ public class MainPresenter {
 
 
     public MainPresenter() {
-        mBook = new Book();
+        mBook = new Book("book1");
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {
@@ -118,7 +118,7 @@ public class MainPresenter {
             return;
         }
 
-        mSentenceList = TextProcessor.splitTextToSentences(bookText);
+        mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
@@ -531,12 +531,12 @@ public class MainPresenter {
         String fileName;
 
         if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            fileName = mSelectedSentencesList.get(0).getKey();
+            fileName = mSelectedSentencesList.get(0).getId();
         }
         else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
             List<String> selectedSentencesKeys = new ArrayList<>();
             for (Sentence sentence : mSelectedSentencesList)
-                selectedSentencesKeys.add(sentence.getKey());
+                selectedSentencesKeys.add(sentence.getId());
             fileName = MyArrayUtils.join("__", selectedSentencesKeys);
         }
         else {

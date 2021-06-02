@@ -1,29 +1,50 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.google.firebase.firestore.Exclude;
 
+import org.jetbrains.annotations.NotNull;
+
+/*@Entity(
+        tableName = "sentences"
+)*/
 public class Sentence {
 
-    private final String mKey;
-    private final String mText;
-    private final boolean mIsNewParagraph;
-    private String mArtistId;
+    @NonNull @PrimaryKey
+    private final String id;
+
+    @NonNull
+    private final String bookId;
+
+    @NonNull
+    private final String text;
+
+    @NonNull
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
+
+    @Ignore
     private boolean mIsSelected = false;
+
+    @Ignore
     private Character mCharacter;
+
     @Exclude
     private String mFileName;
-    private boolean mVocalizedInGroup;
+
+    private boolean isNewParagraph = false;
+    private boolean vocalizedInGroup = false;
 
 
-    public Sentence(String key, String text, boolean isNewParagraph) {
-        mKey = key;
-        mText = text;
-        mIsNewParagraph = isNewParagraph;
+    public Sentence(@NotNull String id, @NotNull String bookId, @NotNull String text, boolean isNewParagraph) {
+        this.id = id;
+        this.bookId = bookId;
+        this.text = text;
+        this.isNewParagraph = isNewParagraph;
     }
 
 
@@ -32,15 +53,15 @@ public class Sentence {
     }
 
     public String getText() {
-        return mText;
+        return text;
     }
 
-    public String getKey() {
-        return mKey;
+    public String getId() {
+        return id;
     }
 
     public boolean isNewParagraph() {
-        return mIsNewParagraph;
+        return isNewParagraph;
     }
 
     public boolean isSelected() {
@@ -70,13 +91,10 @@ public class Sentence {
         stringBuilder.append(" { ");
 
         stringBuilder.append("text: ");
-        stringBuilder.append(mText);
+        stringBuilder.append(text);
 
         stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(mIsNewParagraph);
-
-        stringBuilder.append(", artistId: ");
-        stringBuilder.append(mArtistId);
+        stringBuilder.append(isNewParagraph);
 
         stringBuilder.append(", sentenceMode: ");
         stringBuilder.append(mSentenceMode);
@@ -88,7 +106,7 @@ public class Sentence {
         stringBuilder.append();*/
 
         stringBuilder.append(", key: ");
-        stringBuilder.append(mKey);
+        stringBuilder.append(id);
 
         stringBuilder.append(" }");
 
@@ -105,6 +123,6 @@ public class Sentence {
     }
 
     public void setVocalizedInGroup(boolean b) {
-        mVocalizedInGroup = b;
+        vocalizedInGroup = b;
     }
 }
