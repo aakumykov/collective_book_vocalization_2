@@ -53,6 +53,7 @@ import java.util.function.Function;
 public class MainPresenter {
 
     private static final String TAG = MainPresenter.class.getSimpleName();
+    private final BookDao mBookDao;
 
     private iMainView mMainView;
     private Context mContext;
@@ -73,10 +74,12 @@ public class MainPresenter {
     private Object mPersistentEvent;
 
     private iFilePlayer mFilePlayer;
+    private String mBookId = "book1";
 
 
     public MainPresenter() {
-        mBook = new Book("book1");
+        mBook = new Book(mBookId);
+        mBookDao = App.getInstance().getBooksDatabase().getBookDao();
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {
@@ -100,15 +103,16 @@ public class MainPresenter {
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
 
-        if (mSentenceList.isEmpty())
-            startWork();
-        else
+        if (mBookDao.hasBook(mBookId))
             continueWork();
+        else
+            startWork();
 
         resendPersistentEvent();
     }
 
     private void startWork() {
+
         mEventBus.post(new ProgressEvent(R.string.loading_book));
 
         String bookText = RawBookLoader.readBookFromResource(mContext, R.raw.book1);
@@ -120,13 +124,9 @@ public class MainPresenter {
 
         mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
 
+        mBook.setSentenceList(mSentenceList);
 
-        Book book = new Book("bookId");
-        book.setSentenceList(mSentenceList);
-
-        BookDao bookDao = App.getInstance().getBooksDatabase().getBookDao();
-
-        bookDao.insertBook(book);
+        mBookDao.insertBook(mBook);
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
