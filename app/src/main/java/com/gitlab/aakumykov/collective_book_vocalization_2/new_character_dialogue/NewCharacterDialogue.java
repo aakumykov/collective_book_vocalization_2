@@ -26,8 +26,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogu
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-import java.util.UUID;
-
 public class NewCharacterDialogue extends DialogFragment {
 
     private DialogNewCharacterBinding mViewBinding;
@@ -88,12 +86,7 @@ public class NewCharacterDialogue extends DialogFragment {
             return;
         }
 
-        Character character = new Character(
-                UUID.randomUUID().toString(),
-                name,
-                mColorInt,
-                "book1"
-        );
+        Character character = new Character(name, mColorInt);
 
         mEventBus.post(new AddNewCharacterRequestEvent(character));
     }

@@ -5,68 +5,25 @@ import android.os.Parcelable;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
-import androidx.room.Entity;
-import androidx.room.ForeignKey;
-import androidx.room.PrimaryKey;
 
-import static androidx.room.ForeignKey.CASCADE;
-import static androidx.room.ForeignKey.RESTRICT;
-
-@Entity(
-        tableName = "characters",
-        foreignKeys = @ForeignKey(
-                entity = Book.class,
-                parentColumns = "id",
-                childColumns = "bookId",
-                onDelete = CASCADE,
-                onUpdate = RESTRICT
-        )
-)
 public class Character implements Parcelable {
 
-    @NonNull
-    @PrimaryKey
-    private String id;
+    private final String mName;
+    private int mColorInt;
 
-    @NonNull
-    private final String name;
-
-    @NonNull
-    private final String bookId;
-
-    private int colorInt;
-
-
-    public Character(@NonNull String id, @NonNull String name, @ColorInt int colorInt, @NonNull String bookId) {
-        this.id = id;
-        this.name = name;
-        this.colorInt = colorInt;
-        this.bookId = bookId;
-    }
-
-
-    @NonNull
-    public String getId() {
-        return id;
-    }
-
-    public void setId(@NonNull String id) {
-        this.id = id;
-    }
-
-    @NonNull
-    public String getBookId() {
-        return bookId;
+    public Character(@NonNull String name, @ColorInt int colorInt) {
+        mName = name;
+        mColorInt = colorInt;
     }
 
     @NonNull
     public String getName() {
-        return name;
+        return mName;
     }
 
     @ColorInt
     public int getBasicColor() {
-        return colorInt;
+        return mColorInt;
     }
 
 
@@ -91,7 +48,7 @@ public class Character implements Parcelable {
     };
 
     protected Character(Parcel in) {
-        name = in.readString();
+        mName = in.readString();
     }
 
     @Override
@@ -101,7 +58,7 @@ public class Character implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
-        dest.writeString(name);
+        dest.writeString(mName);
     }
 
 }

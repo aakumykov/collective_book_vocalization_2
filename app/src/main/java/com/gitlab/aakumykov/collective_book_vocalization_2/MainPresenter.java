@@ -76,7 +76,7 @@ public class MainPresenter {
 
 
     public MainPresenter() {
-        mBook = new Book("book1");
+        mBook = new Book();
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {

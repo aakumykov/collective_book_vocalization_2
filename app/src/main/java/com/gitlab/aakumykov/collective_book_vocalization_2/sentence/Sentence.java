@@ -35,10 +35,6 @@ public class Sentence {
         return mText;
     }
 
-    public String getId() {
-        return mKey;
-    }
-
     public String getKey() {
         return mKey;
     }
