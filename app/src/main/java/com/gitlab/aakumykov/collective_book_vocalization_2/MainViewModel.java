@@ -7,8 +7,6 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import javax.annotation.Nullable;
-
 public class MainViewModel extends AndroidViewModel {
 
     private MainPresenter mPresenter;
@@ -27,8 +25,11 @@ public class MainViewModel extends AndroidViewModel {
         mPresenter = presenter;
     }
 
-    @Nullable
+    @NonNull
     public MainPresenter getPresenter() {
+        if (null == mPresenter)
+            throw new IllegalStateException("Попытка получить свойство mPresenter до того, как оно инициализировано");
+
         return mPresenter;
     }
 

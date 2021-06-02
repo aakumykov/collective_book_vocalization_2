@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
 
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -7,12 +8,19 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayPausedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -21,23 +29,26 @@ public class ToolbarController {
 
     private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
-    private EventBus mEventBus;
+    private final EventBus mEventBus = EventBus.getDefault();
     /* Это событие приходит раньше, чем создаётся меню, поэтому
     приходится сохранять его здесь до соответствующего момента.*/
     private SentenceSelectionEvent mStoredSentenceSelectionEvent;
 
 
     public ToolbarController() {
-        mEventBus = EventBus.getDefault();
+    }
+
+
+    public void init() {
         mEventBus.register(this);
     }
 
-
-    @Subscribe
-    public void onViewStopped(ActivityStopedEvent activityStopedEvent) {
+    public void uninit() {
         mEventBus.unregister(this);
-        mMenu = null;
+        // При уничтожении страницы контроллер пересоздаётся,
+        // поэтому нет нужды обнулять свойство menu.
     }
+
 
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
@@ -45,11 +56,58 @@ public class ToolbarController {
         applySentenceSelectionMenuMode();
     }
 
+    @Subscribe
+    public void onToolbarButtonClicked(ToolbarButtonClickedEvent event) {
+
+        int itemId = event.getItemId();
+
+        if (R.id.actionArtist == itemId) {
+            mEventBus.post(new CharacterToolbarButtonClickedEvent());
+        }
+        else if (R.id.actionRecord == itemId) {
+            mEventBus.post(new RecordToolbarButtonClickedEvent());
+        }
+        else if (R.id.actionPlay == itemId) {
+            mEventBus.post(new PlayToolbarButtonClickedEvent());
+        }
+        else {
+            Log.e(TAG, "Неизвестный id элемента меню: "+itemId);
+        }
+
+    }
+
     @Subscribe(sticky = true)
     public void OnSentenceSelected(SentenceSelectionEvent sentenceSelectionEvent) {
         mStoredSentenceSelectionEvent = sentenceSelectionEvent;
         applySentenceSelectionMenuMode();
     }
+
+
+    // Воспроизведение озвучки предложений
+    @Subscribe
+    public void onPlayStartEvent(PlayStartedEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_pause);
+
+        /*MenuItem menuItem = findMenuItem(R.id.actionPlay);
+        if (null != menuItem)
+            menuItem.setActionView(R.layout.ic_menu_play);*/
+    }
+
+    @Subscribe
+    public void onPlayPausedEvent(PlayPausedEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
+    @Subscribe
+    public void onPlayCompleteEvent(PlayCompleteEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
+    @Subscribe
+    public void onPlayErrorEvent(PlayErrorEvent event) {
+        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    }
+
 
 
     private void applySentenceSelectionMenuMode() {
@@ -187,5 +245,14 @@ public class ToolbarController {
     private MenuItem findMenuItem(int menuItemId) {
         return (null != mMenu) ? mMenu.findItem(menuItemId) : null;
     }
+
+
+    private void setMenuItemIcon(int itemId, int imageResourceId) {
+        MenuItem menuItem = findMenuItem(itemId);
+        if (null != menuItem)
+            menuItem.setIcon(imageResourceId);
+    }
+
+
 
 }

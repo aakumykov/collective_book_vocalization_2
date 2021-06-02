@@ -4,4 +4,7 @@ import java.util.List;
 
 public interface iMainView {
     void showCharacterAssignDialogue(List<Character> charactersList);
+    void showRecordingDialogue();
+
+    void showCancelDialogue(int messageId, iCancelDialogueCallbacks callbacks);
 }

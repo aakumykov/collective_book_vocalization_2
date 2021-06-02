@@ -4,21 +4,24 @@
     <dimen name="characters_list_text_size">20sp</dimen>
     <dimen name="characters_list_padding">20dp</dimen>
 
-
+    <!-- Насыщенность текста -->
     <item name="assigned_span_fg_color_saturation" format="float" type="dimen">1</item>
     <item name="vocalized_span_fg_color_saturation" format="float" type="dimen">0.9</item>
     <item name="saved_span_fg_color_saturation" format="float" type="dimen">0.8</item>
 
-    <item name="assigned_span_fg_color_lightness" format="float" type="dimen">0.4</item>
-    <item name="vocalized_span_fg_color_lightness" format="float" type="dimen">0.5</item>
+    <!-- Светлость текста -->
+    <item name="assigned_span_fg_color_lightness" format="float" type="dimen">0.33</item>
+    <item name="vocalized_span_fg_color_lightness" format="float" type="dimen">0.30</item>
     <item name="saved_span_fg_color_lightness" format="float" type="dimen">0.6</item>
 
+    <!-- Насыщенность фона -->
     <item name="assigned_span_bg_color_saturation" format="float" type="dimen">1</item>
     <item name="vocalized_span_bg_color_saturation" format="float" type="dimen">1</item>
     <item name="saved_span_bg_color_saturation" format="float" type="dimen">1</item>
 
+    <!-- Светлость фона -->
     <item name="assigned_span_bg_color_lightness" format="float" type="dimen">0.8</item>
-    <item name="vocalized_span_bg_color_lightness" format="float" type="dimen">0.9</item>
+    <item name="vocalized_span_bg_color_lightness" format="float" type="dimen">0.96</item>
     <item name="saved_span_bg_color_lightness" format="float" type="dimen">1</item>
 
 </resources>

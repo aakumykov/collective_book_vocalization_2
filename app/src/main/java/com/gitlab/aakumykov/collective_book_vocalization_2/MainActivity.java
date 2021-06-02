@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.Manifest;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -7,36 +8,42 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMainBinding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStartedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.ActivityStopedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.HideProgressMessageEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.progress.ProgressEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.TextController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ToolbarButtonClickedEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity extends AppCompatActivity implements iMainView {
 
+    public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private static final int HIGH_EVENT_PRIORITY = 100;
     private static final int LOW_EVENT_PRIORITY = 10;
     private ActivityMainBinding mViewBinding;
     private EventBus mEventBus;
     private MainPresenter mPresenter;
+    private TextController mTextController;
+    private ToolbarController mToolbarController;
 
 
     @Override
@@ -51,31 +58,43 @@ public class MainActivity extends AppCompatActivity implements iMainView {
 
         mEventBus = EventBus.getDefault();
 
-        TextController textController = new TextController(mViewBinding.bookTextView);
+        mTextController = new TextController(mViewBinding.bookTextView);
 
-        ToolbarController toolbarController = new ToolbarController();
+        mToolbarController = new ToolbarController();
 
         if (viewModel.hasPresenter()) {
             mPresenter = viewModel.getPresenter();
-            mPresenter.initEventBus();
         }
         else {
-            mPresenter = new MainPresenter(getApplicationContext());
+            mPresenter = new MainPresenter();
             viewModel.storePresenter(mPresenter);
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull @NotNull String[] permissions, @NonNull @NotNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         mEventBus.register(this);
-        mEventBus.post(new ActivityStartedEvent(this));
+
+        mPresenter.init(this, this);
+        mTextController.init();
+        mToolbarController.init();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        mEventBus.post(new ActivityStopedEvent());
+
+        mPresenter.uninit();
+        mTextController.uninit();
+        mToolbarController.uninit();
+
         mEventBus.unregister(this);
     }
 
@@ -85,30 +104,14 @@ public class MainActivity extends AppCompatActivity implements iMainView {
         super.onCreateOptionsMenu(menu);
 
         getMenuInflater().inflate(R.menu.main_buttons, menu);
-        mEventBus.post(new MenuCreatedEvent(this, menu));
+        mEventBus.post(new MenuCreatedEvent(menu));
 
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        int itemId = item.getItemId();
-
-        EventBus eventBus = EventBus.getDefault();
-
-        if (R.id.actionArtist == itemId) {
-            eventBus.post(new CharacterButtonClickedEvent());
-        }
-        else if (R.id.actionRecord == itemId) {
-            eventBus.post(new RecordButtonClickedEvent());
-        }
-        else if (R.id.actionPlay == itemId) {
-            eventBus.post(new PlayButtonClickedEvent());
-        }
-        else {
-            super.onOptionsItemSelected(item);
-        }
-
+        mEventBus.post(new ToolbarButtonClickedEvent(item.getItemId()));
         return true;
     }
 
@@ -184,5 +187,29 @@ public class MainActivity extends AppCompatActivity implements iMainView {
                 new CharacterAssignDialogue(charactersList);
         characterAssignDialogue.show(getSupportFragmentManager(), "cad");
 
+    }
+
+    @Override
+    public void showRecordingDialogue() {
+        MainActivityPermissionsDispatcher.displayRecordingDialogueWithPermissionCheck(this);
+    }
+
+    @Override
+    public void showCancelDialogue(int messageId, iCancelDialogueCallbacks callbacks) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+
+        builder.setMessage(messageId);
+
+        builder.setPositiveButton(R.string.yes, (dialog, which) -> callbacks.onCancelConfirmed());
+
+        builder.setNegativeButton(R.string.no, (dialog, which) -> {});
+
+        builder.create().show();
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void displayRecordingDialogue() {
+        RecordingDialogue newCharacterDialogue = new RecordingDialogue();
+        newCharacterDialogue.show(getSupportFragmentManager(), RECORDING_DIALOGUE_TAG);
     }
 }

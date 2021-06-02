@@ -55,4 +55,9 @@ dependencies {
 
     // QuadFlask:colorpicker
     implementation 'com.github.QuadFlask:colorpicker:0.0.15'
+
+    // Диспетчер разрешений
+    implementation "com.github.permissions-dispatcher:permissionsdispatcher:4.8.0"
+    annotationProcessor "com.github.permissions-dispatcher:permissionsdispatcher-processor:4.8.0"
+
 }

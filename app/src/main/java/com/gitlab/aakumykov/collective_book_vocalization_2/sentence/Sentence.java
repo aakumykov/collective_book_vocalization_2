@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.google.firebase.firestore.Exclude;
 
 public class Sentence {
 
@@ -14,6 +15,9 @@ public class Sentence {
     private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
     private boolean mIsSelected = false;
     private Character mCharacter;
+    @Exclude
+    private String mFileName;
+    private boolean mVocalizedInGroup;
 
 
     public Sentence(String key, String text, boolean isNewParagraph) {
@@ -29,6 +33,10 @@ public class Sentence {
 
     public String getText() {
         return mText;
+    }
+
+    public String getKey() {
+        return mKey;
     }
 
     public boolean isNewParagraph() {
@@ -87,4 +95,16 @@ public class Sentence {
         return stringBuilder.toString();
     }
 
+    public void setRecordedFileName(String recordedFileName) {
+        mSentenceMode = eSentenceMode.VOCALIZED;
+        mFileName = recordedFileName;
+    }
+
+    public String getFileName() {
+        return mFileName;
+    }
+
+    public void setVocalizedInGroup(boolean b) {
+        mVocalizedInGroup = b;
+    }
 }

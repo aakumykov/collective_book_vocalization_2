@@ -38,6 +38,11 @@ public class AssignedSpan extends SentenceSpan {
 
     @Override
     public int getSelectedBgColor() {
-        return super.getSelectedBgColor();
+        return getFgColor();
+    }
+
+    @Override
+    public int getSelectedFgColor() {
+        return getContext().getResources().getColor(R.color.white);
     }
 }
