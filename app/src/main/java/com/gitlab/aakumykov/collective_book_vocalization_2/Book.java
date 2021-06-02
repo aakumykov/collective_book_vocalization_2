@@ -9,6 +9,7 @@ import androidx.room.Ignore;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 public class Book {
 
@@ -26,13 +27,20 @@ public class Book {
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
         mCharactersList = new ArrayList(Arrays.asList(
-                new Character("Автор", ColorUtils.HSLToColor(new float[]{0,0.5f,0.5f})),
-                new Character("Мишка", ColorUtils.HSLToColor(new float[]{25,0.5f,0.5f})),
-                new Character("Я", ColorUtils.HSLToColor(new float[]{55,0.5f,0.5f})),
-                new Character("Жёлтый", ColorUtils.HSLToColor(new float[]{115,0.5f,0.5f})),
-                new Character("Жёлтенький", ColorUtils.HSLToColor(new float[]{180,0.5f,0.5f})),
-                new Character("Витя", ColorUtils.HSLToColor(new float[]{220,0.5f,0.5f})),
-                new Character("Коля", ColorUtils.HSLToColor(new float[]{265,0.5f,0.5f}))
+
+                new Character(UUID.randomUUID().toString(), this.id, "Автор", ColorUtils.HSLToColor(new float[]{0,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Мишка", ColorUtils.HSLToColor(new float[]{25,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Я", ColorUtils.HSLToColor(new float[]{55,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Жёлтый", ColorUtils.HSLToColor(new float[]{115,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Жёлтенький", ColorUtils.HSLToColor(new float[]{180,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Витя", ColorUtils.HSLToColor(new float[]{220,0.5f,0.5f})),
+
+                new Character(UUID.randomUUID().toString(), this.id, "Коля", ColorUtils.HSLToColor(new float[]{265,0.5f,0.5f}))
         ));
     }
 

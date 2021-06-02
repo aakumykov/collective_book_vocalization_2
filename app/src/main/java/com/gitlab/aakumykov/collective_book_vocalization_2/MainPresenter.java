@@ -566,4 +566,7 @@ public class MainPresenter {
         mEventBus.post(new ToastEvent(text));
     }
 
+    public Book getBook() {
+        return mBook;
+    }
 }

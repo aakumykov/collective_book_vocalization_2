@@ -36,12 +36,14 @@ public class CharacterAssignDialogue extends DialogFragment {
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
     private final ArrayList<Character> mCharactersList = new ArrayList<Character>();
+    private String mBookId;
 
 
     public CharacterAssignDialogue() {
     }
 
-    public CharacterAssignDialogue(List<Character> charactersList) {
+    public CharacterAssignDialogue(@NonNull String bookId, List<Character> charactersList) {
+        mBookId = bookId;
         mCharactersList.addAll(charactersList);
     }
 
@@ -121,7 +123,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
     private void onAddCharacterClicked() {
 //        showNewCharacterForm();
-        NewCharacterDialogue newCharacterDialogue = new NewCharacterDialogue();
+        NewCharacterDialogue newCharacterDialogue = new NewCharacterDialogue(mBookId);
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
