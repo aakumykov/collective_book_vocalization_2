@@ -105,11 +105,26 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
+
         Book book = bookWithNestedObjects.getBook();
         setTitle(book.getTitle());
 
-        for (Sentence sentence : bookWithNestedObjects.getSentenceList())
-            mViewBinding.bookTextView.append(sentence.getText());
+        StringBuilder stringBuilder = new StringBuilder();
+        boolean isFirstSentence = true;
+
+        for (Sentence sentence : bookWithNestedObjects.getSentenceList()) {
+            String prefix = (sentence.isNewParagraph()) ? "\n\t" : "";
+            String text = prefix + sentence.getText();
+
+            if (isFirstSentence) {
+                text = "\t" + text.trim();
+                isFirstSentence = false;
+            }
+
+            stringBuilder.append(text);
+        }
+
+        mViewBinding.bookTextView.setText(stringBuilder);
     }
 
 }
