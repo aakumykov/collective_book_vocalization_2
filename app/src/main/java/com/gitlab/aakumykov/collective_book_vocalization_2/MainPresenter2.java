@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +20,7 @@ public class MainPresenter2 implements LifecycleObserver {
     private static final String TAG = MainPresenter2.class.getSimpleName();
 
     private final Context mAppContext;
-    private iBooksRepository mBooksRepository;
+    private final iBooksRepository mBooksRepository;
 
     private final String mBookId;
 
@@ -57,6 +58,8 @@ public class MainPresenter2 implements LifecycleObserver {
 
     private void loadBookFromResource(@NonNull String mBookId, iBookLoadedCallback bookLoadedCallback) {
 
+        Log.d(TAG, "loadBookFromResource()");
+
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
         @Nullable
@@ -84,6 +87,8 @@ public class MainPresenter2 implements LifecycleObserver {
     }
 
     private void displayBook(@NonNull String mBookId) {
+
+        Log.d(TAG, "displayBook()");
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 

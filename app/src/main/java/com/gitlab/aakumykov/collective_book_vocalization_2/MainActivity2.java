@@ -104,7 +104,7 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void displayBook(@NonNull Book book) {
-        mViewBinding.bookTextView.setText(book.getTitle());
+        setTitle(book.getTitle());
     }
 
 }

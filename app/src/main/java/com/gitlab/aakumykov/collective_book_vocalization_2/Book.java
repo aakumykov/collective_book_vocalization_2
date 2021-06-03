@@ -65,9 +65,14 @@ public class Book {
         return id;
     }
 
+
     @NonNull
     public String getTitle() {
         return title;
+    }
+
+    public void setTitle(@NonNull String title) {
+        this.title = title;
     }
 
 

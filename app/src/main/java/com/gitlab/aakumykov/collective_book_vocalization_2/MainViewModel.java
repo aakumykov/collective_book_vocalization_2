@@ -46,7 +46,7 @@ public class MainViewModel extends AndroidViewModel {
 
     @NonNull
     public MainPresenter2 getPresenter2() {
-        if (null == mPresenter)
+        if (null == mPresenter2)
             throw new IllegalStateException("Попытка получить свойство mPresenter2 до того, как оно инициализировано");
 
         return mPresenter2;

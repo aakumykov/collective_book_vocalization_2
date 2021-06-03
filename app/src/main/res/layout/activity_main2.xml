@@ -38,8 +38,7 @@
         android:id="@+id/bookTextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:lineSpacingMultiplier="1.4"
+        style="@style/book_text_view"
         tools:text="Ткст книги" />
 
 </LinearLayout>
