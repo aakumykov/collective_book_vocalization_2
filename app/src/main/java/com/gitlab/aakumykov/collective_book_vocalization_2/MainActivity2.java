@@ -9,6 +9,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class MainActivity2 extends AppCompatActivity {
 
@@ -71,11 +72,11 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mPresenter2.getBookLiveData().observe(this, new Observer<Book>() {
+        mPresenter2.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
             @Override
-            public void onChanged(Book book) {
+            public void onChanged(BookWithNestedObjects bookWithNestedObjects) {
                 hideProgressMessage();
-                displayBook(book);
+                displayBook(bookWithNestedObjects);
             }
         });
     }
@@ -103,8 +104,12 @@ public class MainActivity2 extends AppCompatActivity {
         mViewBinding.errorTextView.setVisibility(View.GONE);
     }
 
-    private void displayBook(@NonNull Book book) {
+    private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
+        Book book = bookWithNestedObjects.getBook();
         setTitle(book.getTitle());
+
+        for (Sentence sentence : bookWithNestedObjects.getSentenceList())
+            mViewBinding.bookTextView.append(sentence.getText());
     }
 
 }

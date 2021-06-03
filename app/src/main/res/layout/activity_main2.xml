@@ -28,9 +28,7 @@
         android:id="@+id/errorTextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAlignment="center"
-        android:textColor="@color/error_msg_fg"
-        android:visibility="gone"
+        style="@style/error_message_view"
         tools:text="Сообщение об ошибке"
         tools:visibility="visible" />
 

@@ -2,7 +2,6 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import androidx.annotation.NonNull;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
@@ -31,9 +30,9 @@ public abstract class BookDao {
     @Insert
     abstract void insertSentences(List<Sentence> sentenceList);
 
-    @Query("SELECT * FROM books WHERE id = :id")
-    abstract Book getBookById(String id);
+    @Query("SELECT * FROM books WHERE id = :bookId")
+    abstract Book getBookById(String bookId);
 
-    @Delete
-    abstract void deleteBook(Book book);
+    @Query("SELECT * FROM books WHERE id = :bookId")
+    abstract BookWithNestedObjects getBookWithNestedObjects(String bookId);
 }

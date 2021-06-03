@@ -15,8 +15,8 @@
     <color name="info_msg_fg">@color/white</color>
     <color name="info_msg_bg">@color/teal_200</color>
 
-    <color name="error_msg_fg">#EF5350</color>
-    <color name="error_msg_bg">@color/white</color>
+    <color name="error_msg_fg">@color/white</color>
+    <color name="error_msg_bg">#EF5350</color>
 
 
     <color name="default_text_color">@android:color/tab_indicator_text</color>

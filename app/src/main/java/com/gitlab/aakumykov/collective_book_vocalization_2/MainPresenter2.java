@@ -26,7 +26,7 @@ public class MainPresenter2 implements LifecycleObserver {
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData;
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData;
-    private final MutableLiveData<Book> mBookLiveData;
+    private final MutableLiveData<BookWithNestedObjects> mBookLiveData;
 
 
     public MainPresenter2(@NonNull Context appContext) {
@@ -92,13 +92,13 @@ public class MainPresenter2 implements LifecycleObserver {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        Book book = mBooksRepository.getBook(mBookId);
-        if (null == book) {
+        BookWithNestedObjects bookWithNestedObjects = mBooksRepository.getBookWithNestedObjects(mBookId);
+        if (null == bookWithNestedObjects) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
 
-        mBookLiveData.postValue(book);
+        mBookLiveData.postValue(bookWithNestedObjects);
     }
 
 
@@ -119,7 +119,7 @@ public class MainPresenter2 implements LifecycleObserver {
         return (LiveData<ErrorMsg>) mErrorMessageLiveData;
     }
 
-    public LiveData<Book> getBookLiveData() {
-        return (LiveData<Book>) mBookLiveData;
+    public LiveData<BookWithNestedObjects> getBookLiveData() {
+        return (LiveData<BookWithNestedObjects>) mBookLiveData;
     }
 }
