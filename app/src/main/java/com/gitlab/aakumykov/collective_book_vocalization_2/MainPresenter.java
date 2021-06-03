@@ -78,7 +78,7 @@ public class MainPresenter {
 
 
     public MainPresenter() {
-        mBook = new Book(mBookId);
+        mBook = new Book(mBookId, "Книга 1");
         mBookDao = App.getInstance().getBooksDatabase().getBookDao();
     }
 
@@ -115,7 +115,7 @@ public class MainPresenter {
 
         mEventBus.post(new ProgressEvent(R.string.loading_book));
 
-        String bookText = RawBookLoader.readBookFromResource(mContext, R.raw.book1);
+        String bookText = RawTextLoader.readTextFromResource(mContext, R.raw.book1);
         if (null == bookText) {
             String errorMsg = mContext.getString(R.string.error_loading_book);
             mEventBus.post(new ErrorEvent(errorMsg));

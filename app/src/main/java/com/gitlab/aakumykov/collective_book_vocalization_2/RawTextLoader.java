@@ -11,13 +11,13 @@ import java.io.InputStreamReader;
 
 import javax.annotation.Nullable;
 
-public class RawBookLoader {
+public class RawTextLoader {
 
     public static final String PARAGRAPH_DELIMITER = "@PARAGRAPH@";
-    private static final String TAG = RawBookLoader.class.getSimpleName();
+    private static final String TAG = RawTextLoader.class.getSimpleName();
 
     @Nullable
-    public static String readBookFromResource(Context context, int rawTextResourceId) {
+    public static String readTextFromResource(Context context, int rawTextResourceId) {
 
         StringBuilder stringBuilder = new StringBuilder();
 

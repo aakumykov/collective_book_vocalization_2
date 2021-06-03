@@ -30,7 +30,7 @@ public class TextProcessor {
         sentencePatternList.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
         sentencePatternList.add(new SentencePattern(":", "@SENTENCE_COLON@"));
 
-        String[] lines = rawText.split(RawBookLoader.PARAGRAPH_DELIMITER);
+        String[] lines = rawText.split(RawTextLoader.PARAGRAPH_DELIMITER);
         List<Sentence> sentenceList = new ArrayList<>();
 
         for (String textLine : lines) {

@@ -18,9 +18,11 @@ import java.util.UUID;
 @Entity(tableName = "books")
 public class Book {
 
-    @NonNull
-    @PrimaryKey
+    @NonNull @PrimaryKey
     private final String id;
+
+    @NonNull
+    private String title;
 
     @Ignore
     private final List<Sentence> mSentenceList;
@@ -29,9 +31,11 @@ public class Book {
     private final List<Character> mCharactersList;
 
 
-    public Book(@NonNull String id) {
+    public Book(@NonNull String id, @NonNull String title) {
 
         this.id = id;
+
+        this.title = title;
 
         mSentenceList = new ArrayList<>();
 
@@ -61,6 +65,11 @@ public class Book {
         return id;
     }
 
+    @NonNull
+    public String getTitle() {
+        return title;
+    }
+
 
     public void addCharacter(Character character) throws CharacterNameException {
 
@@ -78,13 +87,13 @@ public class Book {
     }
 
 
-    public List<Sentence> getSentenceList() {
-        return mSentenceList;
-    }
-
     public void setSentenceList(List<Sentence> sentenceList) {
         mSentenceList.clear();
         mSentenceList.addAll(sentenceList);
+    }
+
+    public List<Sentence> getSentenceList() {
+        return mSentenceList;
     }
 
 

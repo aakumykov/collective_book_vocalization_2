@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 public class MainViewModel extends AndroidViewModel {
 
     private MainPresenter mPresenter;
+    private MainPresenter2 mPresenter2;
 
 
     public MainViewModel(@NonNull Application application) {
@@ -21,9 +22,19 @@ public class MainViewModel extends AndroidViewModel {
         return null != mPresenter;
     }
 
+    public boolean hasPresenter2() {
+        return null != mPresenter2;
+    }
+
+
     public void storePresenter(@NonNull MainPresenter presenter) {
         mPresenter = presenter;
     }
+
+    public void storePresenter2(@NonNull MainPresenter2 presenter2) {
+        mPresenter2 = presenter2;
+    }
+
 
     @NonNull
     public MainPresenter getPresenter() {
@@ -31,6 +42,14 @@ public class MainViewModel extends AndroidViewModel {
             throw new IllegalStateException("Попытка получить свойство mPresenter до того, как оно инициализировано");
 
         return mPresenter;
+    }
+
+    @NonNull
+    public MainPresenter2 getPresenter2() {
+        if (null == mPresenter)
+            throw new IllegalStateException("Попытка получить свойство mPresenter2 до того, как оно инициализировано");
+
+        return mPresenter2;
     }
 
 
