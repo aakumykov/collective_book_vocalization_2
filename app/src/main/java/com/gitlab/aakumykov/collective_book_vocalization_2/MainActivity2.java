@@ -15,7 +15,7 @@ public class MainActivity2 extends AppCompatActivity {
 
     private ActivityMain2Binding mViewBinding;
     private MainViewModel mViewModel;
-    private MainPresenter2 mPresenter2;
+    private BookController mBookController;
 
 
     @Override
@@ -24,7 +24,7 @@ public class MainActivity2 extends AppCompatActivity {
 
         prepareLayout();
         prepareViewModel();
-        preparePresenter();
+        prepareBookController();
         prepareLiveData();
     }
 
@@ -42,21 +42,21 @@ public class MainActivity2 extends AppCompatActivity {
         mViewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
     }
 
-    private void preparePresenter() {
+    private void prepareBookController() {
 
         if (mViewModel.hasPresenter2())
-            mPresenter2 = mViewModel.getPresenter2();
+            mBookController = mViewModel.getPresenter2();
         else {
-            mPresenter2 = new MainPresenter2(getApplicationContext());
-            mViewModel.storePresenter2(mPresenter2);
+            mBookController = new BookController(getApplicationContext());
+            mViewModel.storePresenter2(mBookController);
         }
 
-        getLifecycle().addObserver(mPresenter2);
+        getLifecycle().addObserver(mBookController);
     }
 
     private void prepareLiveData() {
 
-        mPresenter2.getProgressMessageLiveData().observe(this, new Observer<ProgressMsg>() {
+        mBookController.getProgressMessageLiveData().observe(this, new Observer<ProgressMsg>() {
             @Override
             public void onChanged(ProgressMsg progressMessage) {
                 hideErrorMessage();
@@ -64,7 +64,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mPresenter2.getErrorMessageLiveData().observe(this, new Observer<ErrorMsg>() {
+        mBookController.getErrorMessageLiveData().observe(this, new Observer<ErrorMsg>() {
             @Override
             public void onChanged(ErrorMsg errorMsg) {
                 hideProgressMessage();
@@ -72,7 +72,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mPresenter2.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
+        mBookController.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
             @Override
             public void onChanged(BookWithNestedObjects bookWithNestedObjects) {
                 hideProgressMessage();

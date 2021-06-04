@@ -15,9 +15,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;
 
-public class MainPresenter2 implements LifecycleObserver {
+public class BookController implements LifecycleObserver {
 
-    private static final String TAG = MainPresenter2.class.getSimpleName();
+    private static final String TAG = BookController.class.getSimpleName();
 
     private final Context mAppContext;
     private final iBooksRepository mBooksRepository;
@@ -29,7 +29,7 @@ public class MainPresenter2 implements LifecycleObserver {
     private final MutableLiveData<BookWithNestedObjects> mBookLiveData;
 
 
-    public MainPresenter2(@NonNull Context appContext) {
+    public BookController(@NonNull Context appContext) {
 
         mBookId = "book1";
 
