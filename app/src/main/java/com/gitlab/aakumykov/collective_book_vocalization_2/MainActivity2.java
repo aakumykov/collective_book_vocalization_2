@@ -1,6 +1,9 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.os.Bundle;
+import android.text.Spannable;
+import android.text.method.LinkMovementMethod;
+import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -10,13 +13,17 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
+import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.SpannableHelper;
 
 public class MainActivity2 extends AppCompatActivity {
 
+    private static final String TAG = MainActivity2.class.getSimpleName();
     private ActivityMain2Binding mViewBinding;
     private MainViewModel mViewModel;
     private BookController mBookController;
-
+    private SpanCreator mSpanCreator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +33,8 @@ public class MainActivity2 extends AppCompatActivity {
         prepareViewModel();
         prepareBookController();
         prepareLiveData();
+
+        mSpanCreator = new SpanCreator(this);
     }
 
     private void prepareLayout() {
@@ -106,14 +115,15 @@ public class MainActivity2 extends AppCompatActivity {
 
     private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
 
-        Book book = bookWithNestedObjects.getBook();
-        setTitle(book.getTitle());
+        setPageTitle(bookWithNestedObjects.getBook());
 
         StringBuilder stringBuilder = new StringBuilder();
+
         boolean isFirstSentence = true;
 
         for (Sentence sentence : bookWithNestedObjects.getSentenceList()) {
-            String prefix = (sentence.isNewParagraph()) ? "\n\t" : "";
+
+            /*String prefix = (sentence.isNewParagraph()) ? "\n\t" : "";
             String text = prefix + sentence.getText();
 
             if (isFirstSentence) {
@@ -121,10 +131,29 @@ public class MainActivity2 extends AppCompatActivity {
                 isFirstSentence = false;
             }
 
-            stringBuilder.append(text);
+            stringBuilder.append(text);*/
+
+            SentenceSpan sentenceSpan = mSpanCreator.wrapSentenceToSpan(sentence);
+
+            sentenceSpan.setClickListener(new iSentenceClickListener() {
+                @Override
+                public void onSentenceClicked() {
+                    Log.d(TAG, "onSentenceClicked()");
+                }
+            });
+
+            Spannable spannable = SpannableHelper.wrapSpanToSpannable(sentence, sentenceSpan);
+
+            stringBuilder.append(spannable);
         }
 
         mViewBinding.bookTextView.setText(stringBuilder);
+
+        mViewBinding.bookTextView.setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
+    private void setPageTitle(@NonNull Book book) {
+        setTitle(book.getTitle());
     }
 
 }

@@ -2,21 +2,16 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller;
 
 import android.content.Context;
 import android.text.Spannable;
-import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.SpanCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
 
@@ -32,11 +27,12 @@ public class TextController {
     private TextView mTextView;
     private Context mContext;
     private EventBus mEventBus = EventBus.getDefault();
-
+    private SpanCreator mSpanCreator;
 
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
+        mSpanCreator = new SpanCreator(mContext);
 
         mTextView = (TextView) mRootView;
         mTextView.setMovementMethod(LinkMovementMethod.getInstance());
@@ -78,13 +74,13 @@ public class TextController {
                 spannableStringBuilder.append("  ");
             }
 
-            SentenceSpan sentenceSpan = prepareSpanForSentence(aSentence);
+            SentenceSpan sentenceSpan = mSpanCreator.wrapSentenceToSpan(aSentence);
 
-            sentenceSpan.setClickListener(() -> {
+            /*sentenceSpan.setClickListener(() -> {
                 onSentenceClicked(aSentence);
-            });
+            });*/
 
-            Spannable spannable = wrapSpanToSpannable(aSentence, sentenceSpan);
+            Spannable spannable = SpannableHelper.wrapSpanToSpannable(aSentence, sentenceSpan);
 
             spannableStringBuilder.append(spannable);
 
@@ -96,7 +92,7 @@ public class TextController {
         mEventBus.post(new TextDisplayedEvent());
     }
 
-    private SentenceSpan prepareSpanForSentence(Sentence sentence) {
+    /*private SentenceSpan prepareSpanForSentence(Sentence sentence) {
         switch (sentence.getMode()) {
             case ASSIGNED:
                 return createAssignedSpan(sentence);
@@ -124,12 +120,13 @@ public class TextController {
     private SentenceSpan createSavedSpan(Sentence sentence) {
         return new SavedSpan(mContext, sentence);
     }
+*/
 
-    private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
+    /*private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
         Spannable spannable = new SpannableString(sentence.getText());
         spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
-    }
+    }*/
 
 
     private void onSentenceClicked(Sentence sentence) {
