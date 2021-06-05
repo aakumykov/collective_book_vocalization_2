@@ -45,8 +45,21 @@ public enum eSentenceMode {
         public int bgColorId() {
             return R.color.saved_sentence_bg;
         }
+    },
+    DUMMY_MODE {
+        @Override
+        public int fgColorId() {
+            throw new RuntimeException(DUMMY_MODE_EXCEPTION_MESSAGE);
+        }
+
+        @Override
+        public int bgColorId() {
+            throw new RuntimeException(DUMMY_MODE_EXCEPTION_MESSAGE);
+        }
     };
 
     public abstract int fgColorId();
     public abstract int bgColorId();
+
+    private static final String DUMMY_MODE_EXCEPTION_MESSAGE = "Это значение-заглушка, не предназначено для установки цветов";
 }

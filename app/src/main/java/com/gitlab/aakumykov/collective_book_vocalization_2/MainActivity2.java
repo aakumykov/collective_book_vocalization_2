@@ -5,6 +5,7 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
+import android.view.Menu;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -17,6 +18,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.SpannableHelper;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import java.util.List;
 
@@ -27,17 +29,34 @@ public class MainActivity2 extends AppCompatActivity {
     private MainViewModel mViewModel;
     private BookController mBookController;
     private SpanCreator mSpanCreator;
+    private iToolbarController mToolbarController;
+    private SelectionProcessor mSelectionProcessor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         prepareLayout();
-        prepareViewModel();
-        prepareBookController();
-        prepareLiveData();
 
-        mSpanCreator = new SpanCreator(this);
+        prepareViewModel();
+
+        prepareBookController();
+
+        prepareToolbarController();
+
+        prepareSelectionProcessor();
+
+        prepareSpansCreator();
+
+        prepareLiveData();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        super.onCreateOptionsMenu(menu);
+        getMenuInflater().inflate(R.menu.main_buttons, menu);
+        mToolbarController.setMenu(menu);
+        return true;
     }
 
     private void prepareLayout() {
@@ -52,6 +71,19 @@ public class MainActivity2 extends AppCompatActivity {
         MainViewModel.Factory factory = new MainViewModel.Factory(getApplication());
 
         mViewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
+    }
+
+    private void prepareToolbarController() {
+        mToolbarController = new BasicToolbarController();
+    }
+
+    private void prepareSelectionProcessor() {
+        mSelectionProcessor = new SelectionProcessor(mToolbarController);
+        getLifecycle().addObserver(mSelectionProcessor);
+    }
+
+    private void prepareSpansCreator() {
+        mSpanCreator = new SpanCreator(this);
     }
 
     private void prepareBookController() {
@@ -89,6 +121,13 @@ public class MainActivity2 extends AppCompatActivity {
             public void onChanged(BookWithNestedObjects bookWithNestedObjects) {
                 hideProgressMessage();
                 displayBook(bookWithNestedObjects);
+            }
+        });
+
+        mBookController.getSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
+            @Override
+            public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
+                mSelectionProcessor.processSelection(sentenceSelectionEvent);
             }
         });
     }

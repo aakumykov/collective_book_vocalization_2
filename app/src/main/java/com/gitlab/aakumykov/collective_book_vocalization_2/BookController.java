@@ -12,7 +12,13 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class BookController implements LifecycleObserver {
@@ -20,37 +26,61 @@ public class BookController implements LifecycleObserver {
     private static final String TAG = BookController.class.getSimpleName();
 
     private final Context mAppContext;
+
+    private final EventBus mEventBus;
+
     private final iBooksRepository mBooksRepository;
 
     private final String mBookId;
 
+    private final List<Sentence> mSelectedSentenceList;
+
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData;
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData;
     private final MutableLiveData<BookWithNestedObjects> mBookLiveData;
+    private final MutableLiveData<SentenceSelectionEvent> mSelectionLiveData;
 
 
     public BookController(@NonNull Context appContext) {
 
-        mBookId = "book1";
-
         mAppContext = appContext;
+
+        mEventBus = EventBus.getDefault();
+
+        mBookId = "book1";
+        mSelectedSentenceList = new ArrayList<>();
+        mBooksRepository = BooksRepository.getInstance();
 
         mErrorMessageLiveData = new MutableLiveData<>();
         mProgressMessageLiveData = new MutableLiveData<>();
         mBookLiveData = new MutableLiveData<>();
 
-        mBooksRepository = BooksRepository.getInstance();
+        mSelectionLiveData = new MutableLiveData<>();
     }
 
 
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
 
+        mEventBus.register(this);
+
         if (mBooksRepository.hasBook(mBookId))
             displayBook(mBookId);
         else
             loadBookFromResource(mBookId, () -> displayBook(mBookId));
     }
+
+    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+    private void onStop() {
+        mEventBus.unregister(this);
+    }
+
+
+    @Subscribe
+    public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
+
+    }
+
 
     private interface iBookLoadedCallback {
         void onBookLoaded();
@@ -112,14 +142,19 @@ public class BookController implements LifecycleObserver {
 
 
     public LiveData<ProgressMsg> getProgressMessageLiveData() {
-        return (LiveData<ProgressMsg>) mProgressMessageLiveData;
+        return mProgressMessageLiveData;
     }
 
     public LiveData<ErrorMsg> getErrorMessageLiveData() {
-        return (LiveData<ErrorMsg>) mErrorMessageLiveData;
+        return mErrorMessageLiveData;
     }
 
     public LiveData<BookWithNestedObjects> getBookLiveData() {
-        return (LiveData<BookWithNestedObjects>) mBookLiveData;
+        return mBookLiveData;
     }
+
+    public LiveData<SentenceSelectionEvent> getSelectionLiveData() {
+        return mSelectionLiveData;
+    }
+
 }
