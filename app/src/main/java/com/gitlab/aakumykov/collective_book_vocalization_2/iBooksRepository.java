@@ -8,9 +8,6 @@ public interface iBooksRepository {
     void addBook(@NonNull Book book);
 
     @Nullable
-    Book getBook(@NonNull String bookId);
-
-    @Nullable
     BookWithNestedObjects getBookWithNestedObjects(@NonNull String bookId);
 
     boolean hasBook(@NonNull String bookId);
