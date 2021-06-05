@@ -54,6 +54,7 @@ public class MainPresenter {
 
     private static final String TAG = MainPresenter.class.getSimpleName();
     private final BookDao mBookDao;
+    private final BooksRepository mBooksRepository;
 
     private iMainView mMainView;
     private Context mContext;
@@ -63,7 +64,7 @@ public class MainPresenter {
     private List<Sentence> mSentenceList = new ArrayList<>();
     private final List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
-    private final Book mBook;
+    private Book mBook;
     
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
@@ -78,8 +79,8 @@ public class MainPresenter {
 
 
     public MainPresenter() {
-        mBook = new Book(mBookId, "Книга 1");
         mBookDao = App.getInstance().getBooksDatabase().getBookDao();
+        mBooksRepository = new BooksRepository();
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {
@@ -103,7 +104,7 @@ public class MainPresenter {
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
 
-        if (mBookDao.hasBook(mBookId))
+        if (mBooksRepository.hasBook(mBookId))
             continueWork();
         else
             startWork();
@@ -124,14 +125,31 @@ public class MainPresenter {
 
         mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
 
+        mBook = new Book(mBookId, mSentenceList.get(0).getText());
+
         mBook.setSentenceList(mSentenceList);
 
-        mBookDao.insertBook(mBook);
+        mBooksRepository.addBook(mBook);
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
     private void continueWork() {
+
+        BookWithNestedObjects bookWithNestedObjects =
+                mBooksRepository.getBookWithNestedObjects(mBookId);
+
+        if (null == bookWithNestedObjects) {
+            mEventBus.post(new ErrorEvent("Ошибка загрузки книги"));
+            return;
+        }
+
+        // TODO: убрать getSentenceList() из Book ?
+
+        mBook = bookWithNestedObjects.getBook();
+
+        mSentenceList = bookWithNestedObjects.getSentenceList();
+
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 

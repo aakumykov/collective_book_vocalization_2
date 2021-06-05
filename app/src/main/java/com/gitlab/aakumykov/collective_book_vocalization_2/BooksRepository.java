@@ -7,6 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class BooksRepository implements iBooksRepository {
 
+    // TODO: сделать singleton-ом
+
     private BookDao mBookDao;
 
     
