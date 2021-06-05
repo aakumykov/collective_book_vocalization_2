@@ -39,7 +39,7 @@ public class BookController implements LifecycleObserver {
         mProgressMessageLiveData = new MutableLiveData<>();
         mBookLiveData = new MutableLiveData<>();
 
-        mBooksRepository = new BooksRepository();
+        mBooksRepository = BooksRepository.getInstance();
     }
 
 

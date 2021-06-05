@@ -80,7 +80,7 @@ public class MainPresenter {
 
     public MainPresenter() {
         mBookDao = App.getInstance().getBooksDatabase().getBookDao();
-        mBooksRepository = new BooksRepository();
+        mBooksRepository = BooksRepository.getInstance();
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {

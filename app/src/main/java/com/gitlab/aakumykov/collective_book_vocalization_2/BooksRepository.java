@@ -7,12 +7,19 @@ import org.jetbrains.annotations.NotNull;
 
 public class BooksRepository implements iBooksRepository {
 
-    // TODO: сделать singleton-ом
-
+    private static BooksRepository sOurInstance;
     private BookDao mBookDao;
 
+
+    public static BooksRepository getInstance() {
+        synchronized (BooksRepository.class) {
+            if (null == sOurInstance)
+                sOurInstance = new BooksRepository();
+            return sOurInstance;
+        }
+    }
     
-    public BooksRepository() {
+    private BooksRepository() {
         mBookDao = App.getInstance().getBooksDatabase().getBookDao();
     }
 
