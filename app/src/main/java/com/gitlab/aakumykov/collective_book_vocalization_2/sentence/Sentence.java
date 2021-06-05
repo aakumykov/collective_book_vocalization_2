@@ -37,7 +37,8 @@ public class Sentence {
     @Exclude
     private String fileName;
 
-    private boolean isNewParagraph = false;
+    private final boolean isNewParagraph;
+
     private boolean vocalizedInGroup = false;
 
 

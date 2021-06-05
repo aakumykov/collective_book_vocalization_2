@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.os.Bundle;
 import android.text.Spannable;
+import android.text.SpannableStringBuilder;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.View;
@@ -16,6 +17,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.SpannableHelper;
+
+import java.util.List;
 
 public class MainActivity2 extends AppCompatActivity {
 
@@ -117,21 +120,20 @@ public class MainActivity2 extends AppCompatActivity {
 
         setPageTitle(bookWithNestedObjects.getBook());
 
-        StringBuilder stringBuilder = new StringBuilder();
+        displaySentences(bookWithNestedObjects.getSentenceList());
+    }
+
+    private void setPageTitle(@NonNull Book book) {
+        setTitle(book.getTitle());
+    }
+
+    private void displaySentences(List<Sentence> sentenceList) {
+
+        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         boolean isFirstSentence = true;
 
-        for (Sentence sentence : bookWithNestedObjects.getSentenceList()) {
-
-            /*String prefix = (sentence.isNewParagraph()) ? "\n\t" : "";
-            String text = prefix + sentence.getText();
-
-            if (isFirstSentence) {
-                text = "\t" + text.trim();
-                isFirstSentence = false;
-            }
-
-            stringBuilder.append(text);*/
+        for (Sentence sentence : sentenceList) {
 
             SentenceSpan sentenceSpan = mSpanCreator.wrapSentenceToSpan(sentence);
 
@@ -144,16 +146,21 @@ public class MainActivity2 extends AppCompatActivity {
 
             Spannable spannable = SpannableHelper.wrapSpanToSpannable(sentence, sentenceSpan);
 
-            stringBuilder.append(spannable);
+            if (isFirstSentence) {
+                spannableStringBuilder.append("\t");
+                isFirstSentence = false;
+            }
+            else if (sentence.isNewParagraph()) {
+                spannableStringBuilder.append("\n\t");
+            }
+
+            spannableStringBuilder.append(spannable);
         }
 
-        mViewBinding.bookTextView.setText(stringBuilder);
+        mViewBinding.bookTextView.setText(spannableStringBuilder);
 
         mViewBinding.bookTextView.setMovementMethod(LinkMovementMethod.getInstance());
-    }
 
-    private void setPageTitle(@NonNull Book book) {
-        setTitle(book.getTitle());
     }
 
 }
