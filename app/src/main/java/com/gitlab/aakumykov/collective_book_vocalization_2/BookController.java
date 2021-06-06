@@ -59,7 +59,6 @@ public class BookController implements LifecycleObserver {
         mErrorMessageLiveData = new MutableLiveData<>();
         mProgressMessageLiveData = new MutableLiveData<>();
         mBookLiveData = new MutableLiveData<>();
-
         mSentenceSelectionLiveData = new MutableLiveData<>();
     }
 
