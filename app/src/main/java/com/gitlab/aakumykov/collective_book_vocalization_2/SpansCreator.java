@@ -14,12 +14,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.UnassignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.VocalizedSpan;
 
-public class SpanCreator {
+public class SpansCreator {
 
     @NonNull
     private final Context mContext;
 
-    public SpanCreator(@NonNull Context mContext) {
+    public SpansCreator(@NonNull Context mContext) {
         this.mContext = mContext;
     }
 

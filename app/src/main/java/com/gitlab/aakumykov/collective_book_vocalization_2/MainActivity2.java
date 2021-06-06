@@ -1,10 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.os.Bundle;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.method.LinkMovementMethod;
-import android.util.Log;
 import android.view.Menu;
 import android.view.View;
 
@@ -14,13 +10,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
-import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.SpannableHelper;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
-
-import java.util.List;
 
 public class MainActivity2 extends AppCompatActivity {
 
@@ -28,9 +18,9 @@ public class MainActivity2 extends AppCompatActivity {
     private ActivityMain2Binding mViewBinding;
     private MainViewModel mViewModel;
     private BookController mBookController;
-    private SpanCreator mSpanCreator;
     private iToolbarController mToolbarController;
     private SelectionProcessor mSelectionProcessor;
+    private TextDisplayController mTextDisplayController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +36,7 @@ public class MainActivity2 extends AppCompatActivity {
 
         prepareSelectionProcessor();
 
-        prepareSpansCreator();
+        prepareTextDisplayController();
 
         prepareLiveData();
     }
@@ -82,8 +72,11 @@ public class MainActivity2 extends AppCompatActivity {
         getLifecycle().addObserver(mSelectionProcessor);
     }
 
-    private void prepareSpansCreator() {
-        mSpanCreator = new SpanCreator(this);
+    private void prepareTextDisplayController() {
+        mTextDisplayController = new TextDisplayController(
+                mViewBinding.bookTextView,
+                new SpansCreator(this)
+        );
     }
 
     private void prepareBookController() {
@@ -158,48 +151,9 @@ public class MainActivity2 extends AppCompatActivity {
 
     private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
 
-        setPageTitle(bookWithNestedObjects.getBook());
+        setTitle(bookWithNestedObjects.getBook().getTitle());
 
-        displaySentences(bookWithNestedObjects.getSentenceList());
-    }
-
-    private void setPageTitle(@NonNull Book book) {
-        setTitle(book.getTitle());
-    }
-
-    private void displaySentences(List<Sentence> sentenceList) {
-
-        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
-
-        boolean isFirstSentence = true;
-
-        for (Sentence sentence : sentenceList) {
-
-            SentenceSpan sentenceSpan = mSpanCreator.wrapSentenceToSpan(sentence);
-
-            sentenceSpan.setClickListener(new iSentenceClickListener() {
-                @Override
-                public void onSentenceClicked() {
-                    Log.d(TAG, "onSentenceClicked()");
-                }
-            });
-
-            Spannable spannable = SpannableHelper.wrapSpanToSpannable(sentence, sentenceSpan);
-
-            if (isFirstSentence) {
-                spannableStringBuilder.append("\t");
-                isFirstSentence = false;
-            }
-            else if (sentence.isNewParagraph()) {
-                spannableStringBuilder.append("\n\t");
-            }
-
-            spannableStringBuilder.append(spannable);
-        }
-
-        mViewBinding.bookTextView.setText(spannableStringBuilder);
-
-        mViewBinding.bookTextView.setMovementMethod(LinkMovementMethod.getInstance());
+        mTextDisplayController.displaySentenceList(bookWithNestedObjects.getSentenceList());
     }
 
 }

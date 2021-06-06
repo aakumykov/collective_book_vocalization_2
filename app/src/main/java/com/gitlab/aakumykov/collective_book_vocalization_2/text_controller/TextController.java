@@ -2,12 +2,14 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller;
 
 import android.content.Context;
 import android.text.Spannable;
+import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.SpanCreator;
+import com.gitlab.aakumykov.collective_book_vocalization_2.SpansCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -27,12 +29,12 @@ public class TextController {
     private TextView mTextView;
     private Context mContext;
     private EventBus mEventBus = EventBus.getDefault();
-    private SpanCreator mSpanCreator;
+    private SpansCreator mSpansCreator;
 
     public TextController(View rootView) {
         mRootView = rootView;
         mContext = mRootView.getContext();
-        mSpanCreator = new SpanCreator(mContext);
+        mSpansCreator = new SpansCreator(mContext);
 
         mTextView = (TextView) mRootView;
         mTextView.setMovementMethod(LinkMovementMethod.getInstance());
@@ -74,13 +76,13 @@ public class TextController {
                 spannableStringBuilder.append("  ");
             }
 
-            SentenceSpan sentenceSpan = mSpanCreator.wrapSentenceToSpan(aSentence);
+            SentenceSpan sentenceSpan = mSpansCreator.wrapSentenceToSpan(aSentence);
 
             /*sentenceSpan.setClickListener(() -> {
                 onSentenceClicked(aSentence);
             });*/
 
-            Spannable spannable = SpannableHelper.wrapSpanToSpannable(aSentence, sentenceSpan);
+            Spannable spannable = wrapSpanToSpannable(aSentence, sentenceSpan);
 
             spannableStringBuilder.append(spannable);
 
@@ -90,6 +92,12 @@ public class TextController {
         mTextView.setText(spannableStringBuilder);
 
         mEventBus.post(new TextDisplayedEvent());
+    }
+
+    private Spannable wrapSpanToSpannable(Sentence aSentence, SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(aSentence.getText());
+        spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spannable;
     }
 
     /*private SentenceSpan prepareSpanForSentence(Sentence sentence) {
