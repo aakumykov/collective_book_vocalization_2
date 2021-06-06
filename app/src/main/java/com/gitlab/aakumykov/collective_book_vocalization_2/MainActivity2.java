@@ -16,11 +16,11 @@ public class MainActivity2 extends AppCompatActivity {
 
     private static final String TAG = MainActivity2.class.getSimpleName();
     private ActivityMain2Binding mViewBinding;
-    private MainViewModel mViewModel;
-    private BookController mBookController;
+    private BookViewModel mBookViewModel;
     private iToolbarController mToolbarController;
     private SelectionProcessor mSelectionProcessor;
     private TextDisplayController mTextDisplayController;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,9 +28,7 @@ public class MainActivity2 extends AppCompatActivity {
 
         prepareLayout();
 
-        prepareViewModel();
-
-        prepareBookController();
+        prepareBookViewModel();
 
         prepareToolbarController();
 
@@ -49,6 +47,7 @@ public class MainActivity2 extends AppCompatActivity {
         return true;
     }
 
+
     private void prepareLayout() {
 
         mViewBinding = ActivityMain2Binding.inflate(getLayoutInflater());
@@ -56,11 +55,16 @@ public class MainActivity2 extends AppCompatActivity {
         setContentView(mViewBinding.getRoot());
     }
 
-    private void prepareViewModel() {
+    private void prepareBookViewModel() {
 
-        MainViewModel.Factory factory = new MainViewModel.Factory(getApplication());
+        BookViewModelFactory factory = new BookViewModelFactory(getApplication());
 
-        mViewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
+        mBookViewModel = new ViewModelProvider(this, factory).get(BookViewModel.class);
+
+        // TODO: убрать
+        mBookViewModel.setBookId("book1");
+
+        getLifecycle().addObserver(mBookViewModel);
     }
 
     private void prepareToolbarController() {
@@ -79,21 +83,9 @@ public class MainActivity2 extends AppCompatActivity {
         );
     }
 
-    private void prepareBookController() {
-
-        if (mViewModel.hasPresenter2())
-            mBookController = mViewModel.getPresenter2();
-        else {
-            mBookController = new BookController(getApplicationContext());
-            mViewModel.storePresenter2(mBookController);
-        }
-
-        getLifecycle().addObserver(mBookController);
-    }
-
     private void prepareLiveData() {
 
-        mBookController.getProgressMessageLiveData().observe(this, new Observer<ProgressMsg>() {
+        mBookViewModel.getProgressMessageLiveData().observe(this, new Observer<ProgressMsg>() {
             @Override
             public void onChanged(ProgressMsg progressMessage) {
                 hideErrorMessage();
@@ -101,7 +93,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mBookController.getErrorMessageLiveData().observe(this, new Observer<ErrorMsg>() {
+        mBookViewModel.getErrorMessageLiveData().observe(this, new Observer<ErrorMsg>() {
             @Override
             public void onChanged(ErrorMsg errorMsg) {
                 hideProgressMessage();
@@ -109,7 +101,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mBookController.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
+        mBookViewModel.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
             @Override
             public void onChanged(BookWithNestedObjects bookWithNestedObjects) {
                 hideProgressMessage();
@@ -117,7 +109,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mBookController.getSentenceSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
+        mBookViewModel.getSentenceSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
             @Override
             public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
                 mSelectionProcessor.processSelection(sentenceSelectionEvent);
