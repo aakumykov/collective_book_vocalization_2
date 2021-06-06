@@ -69,6 +69,10 @@ public enum eSentenceMode {
         }
     };
 
+    public static boolean isMixedMode(eSentenceMode testedMode) {
+        return MIXED_MODE.equals(testedMode);
+    }
+
     public abstract int fgColorId();
     public abstract int bgColorId();
 

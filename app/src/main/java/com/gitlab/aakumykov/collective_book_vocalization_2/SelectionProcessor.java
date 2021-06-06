@@ -11,7 +11,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
 
 public class SelectionProcessor implements LifecycleObserver {
 
@@ -23,18 +22,19 @@ public class SelectionProcessor implements LifecycleObserver {
         mEventBus = EventBus.getDefault();
     }
 
+
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
-        mEventBus.register(this);
+//        mEventBus.register(this);
     }
 
     @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
     private void onStop() {
-        mEventBus.unregister(this);
+//        mEventBus.unregister(this);
     }
 
 
-    @Subscribe
+//    @Subscribe
     public void processSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
 
         if (sentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {

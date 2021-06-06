@@ -128,6 +128,7 @@ public class MainActivity2 extends AppCompatActivity {
             @Override
             public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
                 mSelectionProcessor.processSelection(sentenceSelectionEvent);
+                mViewBinding.bookTextView.invalidate();
             }
         });
     }
@@ -199,7 +200,6 @@ public class MainActivity2 extends AppCompatActivity {
         mViewBinding.bookTextView.setText(spannableStringBuilder);
 
         mViewBinding.bookTextView.setMovementMethod(LinkMovementMethod.getInstance());
-
     }
 
 }

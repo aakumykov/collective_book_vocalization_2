@@ -2,7 +2,6 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 import android.util.Log;
-import android.util.Pair;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,7 +23,8 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class BookController implements LifecycleObserver {
 
@@ -107,31 +107,31 @@ public class BookController implements LifecycleObserver {
             return new OneSentenceSelectionEvent(mSelectedSentenceList.get(0).getSentenceMode());
         }
         else {
+            eSentenceMode collectiveSentenceMode = detectCollectiveSentenceMode();
+
             return new MultipleSentenceSelectionEvent(
-                    detectCollectiveSentenceMode(),
-                    detectIsMixedMode()
+                    collectiveSentenceMode,
+                    eSentenceMode.isMixedMode(collectiveSentenceMode)
             );
         }
     }
 
     private eSentenceMode detectCollectiveSentenceMode() {
-        boolean isMixedMode = detectIsMixedMode();
-        if (isMixedMode)
-            return mSelectedSentenceList.stream().distinct();
-    }
 
-    private boolean detectIsMixedMode() {
-        List<eSentenceMode> sentenceModeList = new ArrayList<>();
-        for (Sentence sentence : mSelectedSentenceList)
-            sentenceModeList.add(sentence.getMode());
-        return sentenceModeList.stream().distinct();
-    }
-    
-    private Pair<Boolean,eSentenceMode> getCollectiveSelectionMode() {
-        List<eSentenceMode> sentenceModeList = new ArrayList<>();
-        for (Sentence sentence : mSelectedSentenceList)
-            sentenceModeList.add(sentence.getMode());
+        List<eSentenceMode> sentenceModeList = mSelectedSentenceList
+                .stream()
+                .distinct()
+                .map(new Function<Sentence, eSentenceMode>() {
+                    @Override
+                    public eSentenceMode apply(Sentence sentence) {
+                        return sentence.getSentenceMode();
+                    }
+                })
+                .collect(Collectors.toList());
 
+        return (1 == sentenceModeList.size()) ?
+                sentenceModeList.get(0) :
+                eSentenceMode.MIXED_MODE;
     }
 
 
