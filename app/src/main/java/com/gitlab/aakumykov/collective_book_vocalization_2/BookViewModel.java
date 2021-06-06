@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.Context;
 import android.util.Log;
@@ -32,7 +33,9 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private static final String TAG = BookViewModel.class.getSimpleName();
 
+    @SuppressLint("StaticFieldLeak")
     private final Context mAppContext;
+
     private String mCurrentBookId;
 
     private final EventBus mEventBus = EventBus.getDefault();
