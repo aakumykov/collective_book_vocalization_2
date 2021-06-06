@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.content.Context;
 import android.util.Log;
+import android.util.Pair;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,6 +13,9 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
@@ -20,6 +24,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class BookController implements LifecycleObserver {
 
@@ -38,7 +43,7 @@ public class BookController implements LifecycleObserver {
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData;
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData;
     private final MutableLiveData<BookWithNestedObjects> mBookLiveData;
-    private final MutableLiveData<SentenceSelectionEvent> mSelectionLiveData;
+    private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData;
 
 
     public BookController(@NonNull Context appContext) {
@@ -55,7 +60,7 @@ public class BookController implements LifecycleObserver {
         mProgressMessageLiveData = new MutableLiveData<>();
         mBookLiveData = new MutableLiveData<>();
 
-        mSelectionLiveData = new MutableLiveData<>();
+        mSentenceSelectionLiveData = new MutableLiveData<>();
     }
 
 
@@ -78,6 +83,54 @@ public class BookController implements LifecycleObserver {
 
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
+
+        Sentence sentence = sentenceClickedEvent.getSentence();
+
+        sentence.toggleSelection();
+
+        if (sentence.isSelected())
+            mSelectedSentenceList.add(sentence);
+        else
+            mSelectedSentenceList.remove(sentence);
+
+        mSentenceSelectionLiveData.postValue(detectSelectionEvent());
+    }
+
+    private SentenceSelectionEvent detectSelectionEvent() {
+
+        int selectedItemsCount = mSelectedSentenceList.size();
+
+        if (0 == selectedItemsCount) {
+            return new NoneSentencesSelectionEvent();
+        }
+        else if (1 == selectedItemsCount) {
+            return new OneSentenceSelectionEvent(mSelectedSentenceList.get(0).getSentenceMode());
+        }
+        else {
+            return new MultipleSentenceSelectionEvent(
+                    detectCollectiveSentenceMode(),
+                    detectIsMixedMode()
+            );
+        }
+    }
+
+    private eSentenceMode detectCollectiveSentenceMode() {
+        boolean isMixedMode = detectIsMixedMode();
+        if (isMixedMode)
+            return mSelectedSentenceList.stream().distinct();
+    }
+
+    private boolean detectIsMixedMode() {
+        List<eSentenceMode> sentenceModeList = new ArrayList<>();
+        for (Sentence sentence : mSelectedSentenceList)
+            sentenceModeList.add(sentence.getMode());
+        return sentenceModeList.stream().distinct();
+    }
+    
+    private Pair<Boolean,eSentenceMode> getCollectiveSelectionMode() {
+        List<eSentenceMode> sentenceModeList = new ArrayList<>();
+        for (Sentence sentence : mSelectedSentenceList)
+            sentenceModeList.add(sentence.getMode());
 
     }
 
@@ -153,8 +206,8 @@ public class BookController implements LifecycleObserver {
         return mBookLiveData;
     }
 
-    public LiveData<SentenceSelectionEvent> getSelectionLiveData() {
-        return mSelectionLiveData;
+    public LiveData<SentenceSelectionEvent> getSentenceSelectionLiveData() {
+        return mSentenceSelectionLiveData;
     }
 
 }

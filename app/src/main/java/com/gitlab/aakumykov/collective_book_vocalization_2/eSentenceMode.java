@@ -46,20 +46,31 @@ public enum eSentenceMode {
             return R.color.saved_sentence_bg;
         }
     },
-    DUMMY_MODE {
+    MIXED_MODE {
         @Override
         public int fgColorId() {
-            throw new RuntimeException(DUMMY_MODE_EXCEPTION_MESSAGE);
+            throw new RuntimeException(EXCEPTION_MESSAGE);
         }
 
         @Override
         public int bgColorId() {
-            throw new RuntimeException(DUMMY_MODE_EXCEPTION_MESSAGE);
+            throw new RuntimeException(EXCEPTION_MESSAGE);
+        }
+    },
+    DUMMY_MODE {
+        @Override
+        public int fgColorId() {
+            throw new RuntimeException(EXCEPTION_MESSAGE);
+        }
+
+        @Override
+        public int bgColorId() {
+            throw new RuntimeException(EXCEPTION_MESSAGE);
         }
     };
 
     public abstract int fgColorId();
     public abstract int bgColorId();
 
-    private static final String DUMMY_MODE_EXCEPTION_MESSAGE = "Это значение-заглушка, не предназначено для установки цветов";
+    private static final String EXCEPTION_MESSAGE = "Это значение не предназначено для установки цветов";
 }

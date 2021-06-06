@@ -96,6 +96,10 @@ public class Sentence {
         this.isSelected = isSelected;
     }
 
+    public void toggleSelection() {
+        this.isSelected = !this.isSelected;
+    }
+
     public void assignCharacter(@NonNull Character character) {
         this.character = character;
         sentenceMode = eSentenceMode.ASSIGNED;

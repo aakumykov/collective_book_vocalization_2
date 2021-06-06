@@ -124,7 +124,7 @@ public class MainActivity2 extends AppCompatActivity {
             }
         });
 
-        mBookController.getSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
+        mBookController.getSentenceSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
             @Override
             public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
                 mSelectionProcessor.processSelection(sentenceSelectionEvent);
