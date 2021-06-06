@@ -71,7 +71,9 @@ public abstract class SentenceSpan extends ClickableSpan {
     @Override
     public void onClick(@NonNull View widget) {
         mEventBus.post(new SentenceClickedEvent(mSentence));
-        mSentenceClickListener.onSentenceClicked();
+
+        if (null != mSentenceClickListener)
+            mSentenceClickListener.onSentenceClicked();
     }
 
 
