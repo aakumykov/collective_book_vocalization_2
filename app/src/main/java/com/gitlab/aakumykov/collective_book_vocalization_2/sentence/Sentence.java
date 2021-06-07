@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
@@ -31,10 +32,10 @@ public class Sentence {
     @Ignore
     private boolean isSelected = false;
 
-    @Ignore
+    @Ignore @Nullable
     private Character character;
 
-    @Exclude
+    @Exclude @Nullable
     private String fileName;
 
     private final boolean isNewParagraph;
@@ -113,6 +114,7 @@ public class Sentence {
 
     @NonNull @Override
     public String toString() {
+
         StringBuilder stringBuilder = new StringBuilder();
 
         stringBuilder.append(Sentence.class.getSimpleName());
@@ -120,6 +122,9 @@ public class Sentence {
 
         stringBuilder.append("isSelected: ");
         stringBuilder.append(isSelected);
+
+        stringBuilder.append(", character: ");
+        stringBuilder.append(null != character ? getCharacter().getName() : "");
 
         stringBuilder.append(", text: ");
         stringBuilder.append(text);

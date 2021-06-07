@@ -40,7 +40,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private final EventBus mEventBus = EventBus.getDefault();
     private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
-    private final List<Sentence> mSelectedSentenceList = new ArrayList<>();
+    private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
@@ -87,10 +87,14 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
-        if (sentence.isSelected())
-            clearSentenceSelection(sentence);
-        else
-            addSentenceSelection(sentence);
+        if (sentence.isSelected()) {
+            sentence.setSelected(false);
+            mSelectedSentences.remove(sentence);
+        }
+        else {
+            sentence.setSelected(true);
+            mSelectedSentences.add(sentence);
+        }
 
         mSentenceSelectionLiveData.postValue(
                 detectSelectionEvent()
@@ -102,12 +106,12 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Character character = characterSelectedEvent.getCharacter();
 
-        Sentence sentence = mSelectedSentenceList.get(0);
-        sentence.assignCharacter(character);
+        for (Sentence sentence : mSelectedSentences) {
+            sentence.assignCharacter(character);
+            sentence.setSelected(false);
+        }
 
-        clearSentenceSelection(sentence);
-
-//        mSentenceSelectionLiveData.postValue(new NoneSentencesSelectionEvent());
+        mSelectedSentences.clear();
 
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
@@ -195,28 +199,19 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private SentenceSelectionEvent detectSelectionEvent() {
 
-        int selectedItemsCount = mSelectedSentenceList.size();
+        int selectedItemsCount = mSelectedSentences.size();
 
         if (0 == selectedItemsCount) {
             return new NoneSentencesSelectionEvent();
         }
         else if (1 == selectedItemsCount) {
-            return new OneSentenceSelectionEvent(mSelectedSentenceList.get(0).getSentenceMode());
+            return new OneSentenceSelectionEvent(mSelectedSentences.get(0).getSentenceMode());
         }
         else {
             return new MultipleSentenceSelectionEvent(
-                    SentenceModeDetector.detectCollectiveSentenceMode(mSelectedSentenceList)
+                    SentenceModeDetector.detectCollectiveSentenceMode(mSelectedSentences)
             );
         }
     }
 
-    private void addSentenceSelection(@NonNull Sentence sentence) {
-        sentence.setSelected(true);
-        mSelectedSentenceList.add(sentence);
-    }
-
-    private void clearSentenceSelection(@NonNull Sentence sentence) {
-        sentence.setSelected(false);
-        mSelectedSentenceList.remove(sentence);
-    }
 }

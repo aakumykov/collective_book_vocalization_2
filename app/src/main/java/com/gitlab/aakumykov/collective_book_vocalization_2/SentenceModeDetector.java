@@ -2,13 +2,14 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class SentenceModeDetector {
 
-    public static eSentenceMode detectCollectiveSentenceMode(List<Sentence> selectedSentenceList) {
+    public static eSentenceMode detectCollectiveSentenceMode(Collection<Sentence> selectedSentenceList) {
 
         List<eSentenceMode> modeList = selectedSentenceList
                 .stream()
