@@ -14,6 +14,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.OnLifecycleEvent;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -100,6 +101,26 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         SentenceSelectionEvent sentenceSelectionEvent = detectSelectionEvent();
 
         mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
+    }
+
+    @Subscribe
+    public void onCharacterSelectedEvent(CharacterSelectedEvent characterSelectedEvent) {
+
+        Character character = characterSelectedEvent.getCharacter();
+
+        Sentence sentence = mSelectedSentenceList.get(0);
+        sentence.assignCharacter(character);
+
+        clearSelection(sentence);
+
+//        mSentenceSelectionLiveData.postValue(new NoneSentencesSelectionEvent());
+
+        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
+    }
+
+    private void clearSelection(@NonNull Sentence sentence) {
+        sentence.setSelected(false);
+        mSelectedSentenceList.remove(sentence);
     }
 
 

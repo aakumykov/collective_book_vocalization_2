@@ -35,7 +35,7 @@ public class CharacterAssignDialogue extends DialogFragment {
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
-    private final ArrayList<Character> mCharactersList = new ArrayList<Character>();
+    private final ArrayList<Character> mCharactersList = new ArrayList<>();
     private String mBookId;
 
 
@@ -102,6 +102,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     private void prepareView(@Nullable Bundle savedInstanceState) {
+
         mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
 
         if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST))

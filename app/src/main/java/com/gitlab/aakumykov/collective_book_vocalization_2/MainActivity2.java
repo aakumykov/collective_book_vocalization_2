@@ -139,8 +139,14 @@ public class MainActivity2 extends AppCompatActivity {
         mBookViewModel.getSentenceSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
             @Override
             public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
+
+                // TODO: заменить на ToolbarController
                 mSelectionProcessor.processSelection(sentenceSelectionEvent);
+
                 mViewBinding.bookTextView.invalidate();
+                /*displayBook(
+                        mBookViewModel.getBookLiveData().getValue()
+                );*/
             }
         });
     }
