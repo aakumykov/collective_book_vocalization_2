@@ -3,6 +3,8 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 public enum eSentenceMode {
 
     UNASSIGNED {
+        private boolean mIsSparsed;
+
         @Override
         public int fgColorId() {
             return R.color.unassigned_sentence_fg;
@@ -12,8 +14,20 @@ public enum eSentenceMode {
         public int bgColorId() {
             return R.color.unassigned_sentence_bg;
         }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+            mIsSparsed = b;
+        }
     },
     ASSIGNED {
+        private boolean mIsSparsed;
+        
         @Override
         public int fgColorId() {
             return R.color.assigned_sentence_fg;
@@ -23,8 +37,20 @@ public enum eSentenceMode {
         public int bgColorId() {
             return R.color.assigned_sentence_fg;
         }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+
+        }
     },
     VOCALIZED {
+        private boolean mIsSparsed;
+
         @Override
         public int fgColorId() {
             return R.color.vocalized_sentence_fg;
@@ -34,8 +60,20 @@ public enum eSentenceMode {
         public int bgColorId() {
             return R.color.vocalized_sentence_bg;
         }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+
+        }
     },
     SAVED {
+        private boolean mIsSparsed;
+
         @Override
         public int fgColorId() {
             return R.color.saved_sentence_fg;
@@ -45,8 +83,20 @@ public enum eSentenceMode {
         public int bgColorId() {
             return R.color.saved_sentence_bg;
         }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+
+        }
     },
     MIXED_MODE {
+        private boolean mIsSparsed;
+
         @Override
         public int fgColorId() {
             throw new RuntimeException(EXCEPTION_MESSAGE);
@@ -55,9 +105,21 @@ public enum eSentenceMode {
         @Override
         public int bgColorId() {
             throw new RuntimeException(EXCEPTION_MESSAGE);
+        }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+
         }
     },
     DUMMY_MODE {
+        private boolean mIsSparsed;
+
         @Override
         public int fgColorId() {
             throw new RuntimeException(EXCEPTION_MESSAGE);
@@ -67,14 +129,30 @@ public enum eSentenceMode {
         public int bgColorId() {
             throw new RuntimeException(EXCEPTION_MESSAGE);
         }
+
+        @Override
+        public boolean isSparsed() {
+            return mIsSparsed;
+        }
+
+        @Override
+        public void setIsSparse(boolean b) {
+
+        }
     };
 
+    
     public static boolean isMixedMode(eSentenceMode testedMode) {
         return MIXED_MODE.equals(testedMode);
     }
 
+    
     public abstract int fgColorId();
     public abstract int bgColorId();
+    
+    public abstract boolean isSparsed();
+    public abstract void setIsSparse(boolean b);
 
+    
     private static final String EXCEPTION_MESSAGE = "Это значение не предназначено для установки цветов";
 }
