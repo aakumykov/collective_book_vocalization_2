@@ -7,7 +7,6 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
@@ -24,6 +23,7 @@ public class MainActivity2 extends AppCompatActivity {
     private TextDisplayController mTextDisplayController;
 
 
+    // "Системные" методы
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,6 +75,7 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
 
+    // Методы первоначальной настройки
     private void prepareLayout() {
 
         mViewBinding = ActivityMain2Binding.inflate(getLayoutInflater());
@@ -112,46 +113,39 @@ public class MainActivity2 extends AppCompatActivity {
 
     private void prepareLiveData() {
 
-        mBookViewModel.getProgressMessageLiveData().observe(this, new Observer<ProgressMsg>() {
-            @Override
-            public void onChanged(ProgressMsg progressMessage) {
-                hideErrorMessage();
-                showProgressMessage(progressMessage);
-            }
-        });
+        mBookViewModel.getProgressMessageLiveData().observe(this, this::onProgressMessageLiveData);
 
-        mBookViewModel.getErrorMessageLiveData().observe(this, new Observer<ErrorMsg>() {
-            @Override
-            public void onChanged(ErrorMsg errorMsg) {
-                hideProgressMessage();
-                showErrorMessage(errorMsg);
-            }
-        });
+        mBookViewModel.getErrorMessageLiveData().observe(this, this::onErrorMessageLiveData);
 
-        mBookViewModel.getBookLiveData().observe(this, new Observer<BookWithNestedObjects>() {
-            @Override
-            public void onChanged(BookWithNestedObjects bookWithNestedObjects) {
-                hideProgressMessage();
-                displayBook(bookWithNestedObjects);
-            }
-        });
+        mBookViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
-        mBookViewModel.getSentenceSelectionLiveData().observe(this, new Observer<SentenceSelectionEvent>() {
-            @Override
-            public void onChanged(SentenceSelectionEvent sentenceSelectionEvent) {
-
-                // TODO: заменить на ToolbarController
-                mSelectionProcessor.processSelection(sentenceSelectionEvent);
-
-                mViewBinding.bookTextView.invalidate();
-                /*displayBook(
-                        mBookViewModel.getBookLiveData().getValue()
-                );*/
-            }
-        });
+        mBookViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
     }
 
 
+    // Методы реагирования на LiveData
+    private void onBookLiveData(BookWithNestedObjects bookWithNestedObjects) {
+        hideProgressMessage();
+        displayBook(bookWithNestedObjects);
+    }
+
+    private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
+        mSelectionProcessor.processSelectionChange(sentenceSelectionEvent);
+        mViewBinding.bookTextView.invalidate();
+    }
+
+    private void onProgressMessageLiveData(ProgressMsg progressMessage) {
+        hideErrorMessage();
+        showProgressMessage(progressMessage);
+    }
+
+    private void onErrorMessageLiveData(ErrorMsg errorMsg) {
+        hideProgressMessage();
+        showErrorMessage(errorMsg);
+    }
+
+
+    // "Мелкие" методы изменения интерфейса
     private void showProgressMessage(@NonNull ProgressMsg progressMsg) {
         mViewBinding.progressTextView.setText(progressMsg.getText(this));
         mViewBinding.progressTextView.setVisibility(View.VISIBLE);
@@ -174,6 +168,8 @@ public class MainActivity2 extends AppCompatActivity {
         mViewBinding.errorTextView.setVisibility(View.GONE);
     }
 
+
+    // "Главный" метод отображения книги
     private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
 
         setTitle(bookWithNestedObjects.getBook().getTitle());
@@ -202,6 +198,6 @@ public class MainActivity2 extends AppCompatActivity {
     private void resendSentenceSelectionEvent() {
         SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
         if (null != sentenceSelectionEvent)
-            mSelectionProcessor.processSelection(sentenceSelectionEvent);
+            mSelectionProcessor.processSelectionChange(sentenceSelectionEvent);
     }
 }

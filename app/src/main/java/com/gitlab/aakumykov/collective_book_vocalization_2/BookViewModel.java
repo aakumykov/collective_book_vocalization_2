@@ -89,18 +89,14 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
-        if (sentence.isSelected()) {
-            sentence.setSelected(false);
-            mSelectedSentenceList.remove(sentence);
-        }
-        else {
-            sentence.setSelected(true);
-            mSelectedSentenceList.add(sentence);
-        }
+        if (sentence.isSelected())
+            clearSentenceSelection(sentence);
+        else
+            addSentenceSelection(sentence);
 
-        SentenceSelectionEvent sentenceSelectionEvent = detectSelectionEvent();
-
-        mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
+        mSentenceSelectionLiveData.postValue(
+                detectSelectionEvent()
+        );
     }
 
     @Subscribe
@@ -111,17 +107,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         Sentence sentence = mSelectedSentenceList.get(0);
         sentence.assignCharacter(character);
 
-        clearSelection(sentence);
+        clearSentenceSelection(sentence);
 
 //        mSentenceSelectionLiveData.postValue(new NoneSentencesSelectionEvent());
 
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
 
-    private void clearSelection(@NonNull Sentence sentence) {
-        sentence.setSelected(false);
-        mSelectedSentenceList.remove(sentence);
-    }
 
 
     // Публичные методы
@@ -241,4 +233,14 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 eSentenceMode.MIXED_MODE;
     }
 
+
+    private void addSentenceSelection(@NonNull Sentence sentence) {
+        sentence.setSelected(true);
+        mSelectedSentenceList.add(sentence);
+    }
+
+    private void clearSentenceSelection(@NonNull Sentence sentence) {
+        sentence.setSelected(false);
+        mSelectedSentenceList.remove(sentence);
+    }
 }

@@ -1,44 +1,29 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
-import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
-import org.greenrobot.eventbus.EventBus;
-
 public class SelectionProcessor implements LifecycleObserver {
 
     private final iToolbarController mToolbarController;
-    private final EventBus mEventBus;
+
 
     public SelectionProcessor(iToolbarController toolbarController) {
         mToolbarController = toolbarController;
-        mEventBus = EventBus.getDefault();
     }
 
 
-    @OnLifecycleEvent(Lifecycle.Event.ON_START)
-    private void onStart() {
-//        mEventBus.register(this);
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-    private void onStop() {
-//        mEventBus.unregister(this);
-    }
-
-
-//    @Subscribe
-    public void processSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
+    public void processSelectionChange(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
 
         if (sentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
-            processNoneSentenceSelected(sentenceSelectionEvent);
+            processNoneSentenceSelected();
         }
         else if (sentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
             processOneSentenceSelection(sentenceSelectionEvent);
@@ -52,7 +37,7 @@ public class SelectionProcessor implements LifecycleObserver {
     }
 
 
-    private void processNoneSentenceSelected(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
+    private void processNoneSentenceSelected() {
         mToolbarController.setInactiveMode();
     }
 
@@ -77,7 +62,7 @@ public class SelectionProcessor implements LifecycleObserver {
     }
 
     private void processMultipleSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
-
+        Log.d("","");
     }
 
 }
