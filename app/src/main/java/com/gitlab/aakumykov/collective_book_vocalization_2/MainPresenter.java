@@ -203,14 +203,12 @@ public class MainPresenter {
             if (1 == sentenceModesCount) {
                 eSentenceMode sentenceMode = (eSentenceMode) sentenceModes[0];
                 mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                        sentenceMode,
-                        true
+                        sentenceMode
                 );
             }
             else {
                 mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                        null,
-                        false
+                        eSentenceMode.MIXED_MODE
                 );
             }
         }
@@ -284,14 +282,17 @@ public class MainPresenter {
             assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
         }
         else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+
             MultipleSentenceSelectionEvent multipleSentenceSelectionEvent =
                     (MultipleSentenceSelectionEvent) mSentenceSelectionEvent;
 
-            if (multipleSentenceSelectionEvent.isSimilarMode()) {
-                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
+            eSentenceMode sentenceMode = multipleSentenceSelectionEvent.getSentenceMode();
+
+            if (eSentenceMode.isMixedMode(sentenceMode)) {
+                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
             }
             else {
-                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
+                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
             }
         }
     }

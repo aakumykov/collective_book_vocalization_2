@@ -1,7 +1,5 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleObserver;
 
@@ -42,8 +40,26 @@ public class SelectionProcessor implements LifecycleObserver {
     }
 
     private void processOneSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
+        applyOneSentenceSelectedMode( sentenceSelectionEvent.getSentenceMode() );
+    }
 
-        eSentenceMode sentenceMode = sentenceSelectionEvent.getSentenceMode();
+    private void processMultipleSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
+
+        MultipleSentenceSelectionEvent multipleSentenceSelectionEvent =
+                (MultipleSentenceSelectionEvent) sentenceSelectionEvent;
+
+        eSentenceMode sentenceMode = multipleSentenceSelectionEvent.getSentenceMode();
+        boolean isMixedMode = eSentenceMode.isMixedMode(sentenceMode);
+
+
+        if (isMixedMode)
+            mToolbarController.setUnassignedMode();
+        else
+            applyOneSentenceSelectedMode(sentenceMode);
+    }
+
+
+    private void applyOneSentenceSelectedMode(eSentenceMode sentenceMode) {
 
         switch (sentenceMode) {
             case UNASSIGNED:
@@ -59,10 +75,6 @@ public class SelectionProcessor implements LifecycleObserver {
             default:
                 throw new RuntimeException("Неизвестное значение sentenceMode: "+sentenceMode);
         }
-    }
-
-    private void processMultipleSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
-        Log.d("","");
     }
 
 }

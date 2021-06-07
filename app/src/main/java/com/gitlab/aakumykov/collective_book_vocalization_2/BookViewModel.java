@@ -27,8 +27,6 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver {
 
@@ -206,33 +204,11 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return new OneSentenceSelectionEvent(mSelectedSentenceList.get(0).getSentenceMode());
         }
         else {
-            eSentenceMode collectiveSentenceMode = detectCollectiveSentenceMode();
-
             return new MultipleSentenceSelectionEvent(
-                    collectiveSentenceMode,
-                    eSentenceMode.isMixedMode(collectiveSentenceMode)
+                    SentenceModeDetector.detectCollectiveSentenceMode(mSelectedSentenceList)
             );
         }
     }
-
-    private eSentenceMode detectCollectiveSentenceMode() {
-
-        List<eSentenceMode> sentenceModeList = mSelectedSentenceList
-                .stream()
-                .distinct()
-                .map(new Function<Sentence, eSentenceMode>() {
-                    @Override
-                    public eSentenceMode apply(Sentence sentence) {
-                        return sentence.getSentenceMode();
-                    }
-                })
-                .collect(Collectors.toList());
-
-        return (1 == sentenceModeList.size()) ?
-                sentenceModeList.get(0) :
-                eSentenceMode.MIXED_MODE;
-    }
-
 
     private void addSentenceSelection(@NonNull Sentence sentence) {
         sentence.setSelected(true);

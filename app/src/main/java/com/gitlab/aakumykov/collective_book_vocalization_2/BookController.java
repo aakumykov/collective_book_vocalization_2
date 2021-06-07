@@ -109,11 +109,8 @@ public class BookController implements LifecycleObserver {
             return new OneSentenceSelectionEvent(mSelectedSentenceList.get(0).getSentenceMode());
         }
         else {
-            eSentenceMode collectiveSentenceMode = detectCollectiveSentenceMode();
-
             return new MultipleSentenceSelectionEvent(
-                    collectiveSentenceMode,
-                    eSentenceMode.isMixedMode(collectiveSentenceMode)
+                    detectCollectiveSentenceMode()
             );
         }
     }
