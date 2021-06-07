@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
@@ -42,8 +44,33 @@ public class MainActivity2 extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
+
         getMenuInflater().inflate(R.menu.main_buttons, menu);
         mToolbarController.setMenu(menu);
+
+        resendSentenceSelectionEvent();
+
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        int itemId = item.getItemId();
+
+        if (R.id.actionArtist == itemId) {
+            showCharacterAssignDialogue();
+        }
+        else if (R.id.actionRecord == itemId) {
+
+        }
+        else if (R.id.actionPlay == itemId) {
+
+        }
+        else {
+            return super.onOptionsItemSelected(item);
+        }
+
         return true;
     }
 
@@ -148,4 +175,27 @@ public class MainActivity2 extends AppCompatActivity {
         mTextDisplayController.displaySentenceList(bookWithNestedObjects.getSentenceList());
     }
 
+
+    private void showCharacterAssignDialogue() {
+
+        BookWithNestedObjects bookWithNestedObjects = mBookViewModel.getBookLiveData().getValue();
+
+        if (null == bookWithNestedObjects) {
+            showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
+            return;
+        }
+
+        CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
+                bookWithNestedObjects.getBook().getId(),
+                bookWithNestedObjects.getBook().getCharactersList()
+        );
+
+        characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);
+    }
+
+    private void resendSentenceSelectionEvent() {
+        SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
+        if (null != sentenceSelectionEvent)
+            mSelectionProcessor.processSelection(sentenceSelectionEvent);
+    }
 }

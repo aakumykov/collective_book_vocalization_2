@@ -85,12 +85,15 @@ public class BookController implements LifecycleObserver {
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
-        sentence.toggleSelection();
-
-        if (sentence.isSelected())
-            mSelectedSentenceList.add(sentence);
-        else
+        if (sentence.isSelected()) {
+            sentence.setSelected(false);
             mSelectedSentenceList.remove(sentence);
+        }
+        else {
+            sentence.setSelected(true);
+            mSelectedSentenceList.add(sentence);
+        }
+
 
         mSentenceSelectionLiveData.postValue(detectSelectionEvent());
     }

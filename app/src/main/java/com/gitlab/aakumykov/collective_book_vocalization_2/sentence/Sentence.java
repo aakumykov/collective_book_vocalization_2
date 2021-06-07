@@ -96,9 +96,9 @@ public class Sentence {
         this.isSelected = isSelected;
     }
 
-    public void toggleSelection() {
+    /*public void toggleSelection() {
         this.isSelected = !this.isSelected;
-    }
+    }*/
 
     public void assignCharacter(@NonNull Character character) {
         this.character = character;
@@ -118,7 +118,10 @@ public class Sentence {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
-        stringBuilder.append("text: ");
+        stringBuilder.append("isSelected: ");
+        stringBuilder.append(isSelected);
+
+        stringBuilder.append(", text: ");
         stringBuilder.append(text);
 
         stringBuilder.append(", isNewParagraph: ");
@@ -126,9 +129,6 @@ public class Sentence {
 
         stringBuilder.append(", sentenceMode: ");
         stringBuilder.append(sentenceMode);
-
-        stringBuilder.append(", isSelected: ");
-        stringBuilder.append(isSelected);
 
         /*stringBuilder.append(", : ");
         stringBuilder.append();*/

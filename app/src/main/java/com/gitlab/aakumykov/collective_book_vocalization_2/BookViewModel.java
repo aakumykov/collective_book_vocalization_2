@@ -37,6 +37,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final Context mAppContext;
 
     private String mCurrentBookId;
+    private BookWithNestedObjects mCurrentBookWithNestedObjects;
 
     private final EventBus mEventBus = EventBus.getDefault();
     private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
@@ -46,7 +47,6 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<BookWithNestedObjects> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
-
 
     private interface iBookLoadedCallback {
         void onBookLoaded();
@@ -65,11 +65,17 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        if (mBooksRepository.hasBook(mCurrentBookId))
-            displayBook(mCurrentBookId);
-        else
-            loadBookFromResource(mCurrentBookId, () -> displayBook(mCurrentBookId));
+        if (null != mCurrentBookWithNestedObjects) {
+            displayCurrentBook();
+        }
+        else {
+            if (mBooksRepository.hasBook(mCurrentBookId))
+                readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
+            else
+                loadBookFromResource(mCurrentBookId, this::displayCurrentBook);
+        }
     }
+
 
     @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
     private void onStop() {
@@ -82,14 +88,18 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
-        sentence.toggleSelection();
-
-        if (sentence.isSelected())
-            mSelectedSentenceList.add(sentence);
-        else
+        if (sentence.isSelected()) {
+            sentence.setSelected(false);
             mSelectedSentenceList.remove(sentence);
+        }
+        else {
+            sentence.setSelected(true);
+            mSelectedSentenceList.add(sentence);
+        }
 
-        mSentenceSelectionLiveData.postValue(detectSelectionEvent());
+        SentenceSelectionEvent sentenceSelectionEvent = detectSelectionEvent();
+
+        mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
     }
 
 
@@ -116,6 +126,23 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
 
     // Частные методы
+    private void displayCurrentBook() {
+        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
+    }
+
+    private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
+
+        sendProgressMsg(new ProgressMsg(R.string.loading_book));
+
+        mCurrentBookWithNestedObjects = mBooksRepository.getBookWithNestedObjects(bookId);
+        if (null == mCurrentBookWithNestedObjects) {
+            sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
+            return;
+        }
+
+        bookLoadedCallback.onBookLoaded();
+    }
+
     private void loadBookFromResource(@NonNull String mBookId, iBookLoadedCallback bookLoadedCallback) {
 
         Log.d(TAG, "loadBookFromResource()");
@@ -144,21 +171,6 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         mBooksRepository.addBook(book);
 
         bookLoadedCallback.onBookLoaded();
-    }
-
-    private void displayBook(@NonNull String mBookId) {
-
-        Log.d(TAG, "displayBook()");
-
-        sendProgressMsg(new ProgressMsg(R.string.loading_book));
-
-        BookWithNestedObjects bookWithNestedObjects = mBooksRepository.getBookWithNestedObjects(mBookId);
-        if (null == bookWithNestedObjects) {
-            sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
-            return;
-        }
-
-        mBookLiveData.postValue(bookWithNestedObjects);
     }
 
     private void sendErrorMsg(ErrorMsg errorMsg) {

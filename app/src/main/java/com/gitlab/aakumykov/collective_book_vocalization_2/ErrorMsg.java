@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 public class ErrorMsg extends ComplexMsg {
 
-    public ErrorMsg(@Nullable @org.jetbrains.annotations.Nullable String mErrorMsg) {
+    public ErrorMsg(@Nullable String mErrorMsg) {
         super(mErrorMsg);
     }
 

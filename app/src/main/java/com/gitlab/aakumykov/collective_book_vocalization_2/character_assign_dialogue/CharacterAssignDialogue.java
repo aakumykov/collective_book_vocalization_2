@@ -30,7 +30,7 @@ import java.util.List;
 
 public class CharacterAssignDialogue extends DialogFragment {
 
-    private static final String TAG = CharacterAssignDialogue.class.getSimpleName();
+    public static final String TAG = CharacterAssignDialogue.class.getSimpleName();
     private static final String CHARACTERS_LIST = "CHARACTERS_LIST";
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
