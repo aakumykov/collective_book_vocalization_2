@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.Manifest;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -11,11 +12,19 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
+import org.jetbrains.annotations.NotNull;
+
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity2 extends AppCompatActivity {
 
     private static final String TAG = MainActivity2.class.getSimpleName();
+    public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityMain2Binding mViewBinding;
     private BookViewModel mBookViewModel;
     private ToolbarController mToolbarController;
@@ -59,7 +68,7 @@ public class MainActivity2 extends AppCompatActivity {
             showCharacterAssignDialogue();
         }
         else if (R.id.actionRecord == itemId) {
-
+            displayRecordingDialogue();
         }
         else if (R.id.actionPlay == itemId) {
 
@@ -69,6 +78,18 @@ public class MainActivity2 extends AppCompatActivity {
         }
 
         return true;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull @NotNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void displayRecordingDialogue() {
+        RecordingDialogue recordingDialogue = new RecordingDialogue();
+        recordingDialogue.show(getSupportFragmentManager(), RECORDING_DIALOGUE_TAG);
     }
 
 

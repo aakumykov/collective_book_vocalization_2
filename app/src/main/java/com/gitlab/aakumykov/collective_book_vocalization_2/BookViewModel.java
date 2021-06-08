@@ -82,6 +82,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
+    // Подписка на события выделения предложений
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
 
@@ -116,6 +117,12 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
 
+
+    // Подписка на события аудио рекодера
+    @Subscribe
+    public void onEvent() {
+
+    }
 
 
     // Публичные методы

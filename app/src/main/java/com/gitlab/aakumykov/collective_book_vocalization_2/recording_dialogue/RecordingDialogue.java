@@ -22,11 +22,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlaySta
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordDoneEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStartEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStopEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueAppearedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderAppearingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderCloseButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderDisappearingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderSaveButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderStartButtonEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -55,15 +55,15 @@ public class RecordingDialogue extends DialogFragment {
         mViewBinding = DialogRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
         mViewBinding.recordButton.setOnClickListener(v -> {
-            mEventBus.post(new RecordButtonClickedEvent());
+            mEventBus.post(new RecorderStartButtonEvent());
         });
 
         mViewBinding.closeControl.setOnClickListener(v -> {
-            mEventBus.post(new CloseButtonClickedEvent());
+            mEventBus.post(new RecorderCloseButtonEvent());
         });
 
         mViewBinding.saveControl.setOnClickListener(v -> {
-            mEventBus.post(new SaveButtonClickedEvent());
+            mEventBus.post(new RecorderSaveButtonEvent());
         });
     }
 
@@ -77,7 +77,7 @@ public class RecordingDialogue extends DialogFragment {
     @Override
     public void onStart() {
         super.onStart();
-        mEventBus.post(new DialogueAppearedEvent());
+        mEventBus.post(new RecorderAppearingEvent());
     }
 
     @Override
@@ -86,7 +86,7 @@ public class RecordingDialogue extends DialogFragment {
 
         mViewBinding = null;
 
-        mEventBus.post(new DialogueDismissedEvent());
+        mEventBus.post(new RecorderDisappearingEvent());
         mEventBus.unregister(this);
     }
 
