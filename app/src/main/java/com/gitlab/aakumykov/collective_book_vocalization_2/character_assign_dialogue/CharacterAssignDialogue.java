@@ -30,18 +30,20 @@ import java.util.List;
 
 public class CharacterAssignDialogue extends DialogFragment {
 
-    private static final String TAG = CharacterAssignDialogue.class.getSimpleName();
+    public static final String TAG = CharacterAssignDialogue.class.getSimpleName();
     private static final String CHARACTERS_LIST = "CHARACTERS_LIST";
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
-    private final ArrayList<Character> mCharactersList = new ArrayList<Character>();
+    private final ArrayList<Character> mCharactersList = new ArrayList<>();
+    private String mBookId;
 
 
     public CharacterAssignDialogue() {
     }
 
-    public CharacterAssignDialogue(List<Character> charactersList) {
+    public CharacterAssignDialogue(@NonNull String bookId, List<Character> charactersList) {
+        mBookId = bookId;
         mCharactersList.addAll(charactersList);
     }
 
@@ -100,6 +102,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     private void prepareView(@Nullable Bundle savedInstanceState) {
+
         mViewBinding = DialogCharacterAssignBinding.inflate(requireActivity().getLayoutInflater());
 
         if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST))
@@ -121,7 +124,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
     private void onAddCharacterClicked() {
 //        showNewCharacterForm();
-        NewCharacterDialogue newCharacterDialogue = new NewCharacterDialogue();
+        NewCharacterDialogue newCharacterDialogue = new NewCharacterDialogue(mBookId);
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 

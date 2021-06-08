@@ -1,0 +1,36 @@
+package com.gitlab.aakumykov.collective_book_vocalization_2;
+
+import android.app.Application;
+
+import androidx.room.Room;
+
+public class App extends Application {
+
+    private static App self;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        self = this;
+    }
+
+    public static App getInstance() {
+        return self;
+    }
+
+    public BooksDatabase getBooksDatabase() {
+        return Room
+                .databaseBuilder(
+                        getApplicationContext(),
+                        BooksDatabase.class,
+                        "books_database"
+                )
+                .allowMainThreadQueries()
+                .fallbackToDestructiveMigrationOnDowngrade()
+                .addMigrations(
+
+                )
+                .build();
+    }
+}

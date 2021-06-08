@@ -158,15 +158,16 @@ public class ToolbarController {
     }
 
     private void onMultipleSentencesSelectedEvent(SentenceSelectionEvent sentenceSelectionEvent) {
+
         MultipleSentenceSelectionEvent multipleSentenceSelectedEvent = (MultipleSentenceSelectionEvent) sentenceSelectionEvent;
 
-        boolean isSimilarMode = multipleSentenceSelectedEvent.isSimilarMode();
         eSentenceMode sentenceMode = multipleSentenceSelectedEvent.getSentenceMode();
+        boolean isMixedMode = eSentenceMode.isMixedMode(sentenceMode);
 
-        if (isSimilarMode)
-            setSimilarModeMenu(sentenceMode);
-        else
+        if (isMixedMode)
             setMixedModeMenu(sentenceMode);
+        else
+            setSimilarModeMenu(sentenceMode);
     }
 
     private void setSimilarModeMenu(eSentenceMode sentenceMode) {

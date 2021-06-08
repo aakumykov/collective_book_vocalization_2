@@ -12,8 +12,13 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.events.DummyEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
+import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 public abstract class SentenceSpan extends ClickableSpan {
 
@@ -22,10 +27,13 @@ public abstract class SentenceSpan extends ClickableSpan {
 
     private iSentenceClickListener mSentenceClickListener;
 
+    private final EventBus mEventBus = EventBus.getDefault();
+
 
     public SentenceSpan(@NonNull Context context, @NonNull Sentence sentence) {
         mContext = context;
         mSentence = sentence;
+        mEventBus.register(this);
     }
 
 
@@ -40,6 +48,10 @@ public abstract class SentenceSpan extends ClickableSpan {
     public int getSelectedBgColor() {
         return mContext.getResources().getColor(R.color.default_selected_background_color);
     }
+
+
+    @Subscribe
+    public void dummyMethod(DummyEvent dummyEvent) {}
 
 
     @ColorInt
@@ -58,8 +70,12 @@ public abstract class SentenceSpan extends ClickableSpan {
 
     @Override
     public void onClick(@NonNull View widget) {
-        mSentenceClickListener.onSentenceClicked();
+        mEventBus.post(new SentenceClickedEvent(mSentence));
+
+        if (null != mSentenceClickListener)
+            mSentenceClickListener.onSentenceClicked();
     }
+
 
     @Override
     public void updateDrawState(@NonNull TextPaint textPaint) {
@@ -77,10 +93,6 @@ public abstract class SentenceSpan extends ClickableSpan {
     }
 
 
-    private int getColor(int colorId) {
-        return ResourcesCompat.getColor(mContext.getResources(), colorId, null);
-    }
-
 
     public void setClickListener(iSentenceClickListener clickListener) {
         mSentenceClickListener = clickListener;
@@ -95,9 +107,15 @@ public abstract class SentenceSpan extends ClickableSpan {
         return mSentence;
     }
 
+
     protected float getDimension(int dimensionResourceId) {
         TypedValue outValue = new TypedValue();
         getContext().getResources().getValue(dimensionResourceId, outValue, true);
         return outValue.getFloat();
     }
+
+    private int getColor(int colorId) {
+        return ResourcesCompat.getColor(mContext.getResources(), colorId, null);
+    }
+
 }

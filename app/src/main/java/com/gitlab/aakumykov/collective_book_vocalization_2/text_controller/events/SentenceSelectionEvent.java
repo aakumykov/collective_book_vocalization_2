@@ -1,19 +1,19 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import androidx.annotation.NonNull;
 
-import javax.annotation.Nullable;
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 
 public abstract class SentenceSelectionEvent {
 
-    @Nullable
+    @NonNull
     private final eSentenceMode mSentenceMode;
 
-    public SentenceSelectionEvent(@Nullable eSentenceMode sentenceMode) {
+    public SentenceSelectionEvent(@NonNull eSentenceMode sentenceMode) {
         mSentenceMode = sentenceMode;
     }
 
-    @Nullable
+    @NonNull
     public eSentenceMode getSentenceMode() {
         return mSentenceMode;
     }

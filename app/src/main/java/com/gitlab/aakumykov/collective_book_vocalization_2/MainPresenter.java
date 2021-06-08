@@ -53,6 +53,8 @@ import java.util.function.Function;
 public class MainPresenter {
 
     private static final String TAG = MainPresenter.class.getSimpleName();
+    private final BookDao mBookDao;
+    private final BooksRepository mBooksRepository;
 
     private iMainView mMainView;
     private Context mContext;
@@ -62,7 +64,7 @@ public class MainPresenter {
     private List<Sentence> mSentenceList = new ArrayList<>();
     private final List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
-    private final Book mBook;
+    private Book mBook;
     
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
@@ -73,10 +75,12 @@ public class MainPresenter {
     private Object mPersistentEvent;
 
     private iFilePlayer mFilePlayer;
+    private String mBookId = "book1";
 
 
     public MainPresenter() {
-        mBook = new Book();
+        mBookDao = App.getInstance().getBooksDatabase().getBookDao();
+        mBooksRepository = BooksRepository.getInstance();
     }
 
     public void init(@NonNull iMainView mainView, @NonNull Context context) {
@@ -100,30 +104,52 @@ public class MainPresenter {
     @Subscribe
     public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
 
-        if (mSentenceList.isEmpty())
-            startWork();
-        else
+        if (mBooksRepository.hasBook(mBookId))
             continueWork();
+        else
+            startWork();
 
         resendPersistentEvent();
     }
 
     private void startWork() {
+
         mEventBus.post(new ProgressEvent(R.string.loading_book));
 
-        String bookText = RawBookLoader.readBookFromResource(mContext, R.raw.book1);
+        String bookText = RawTextLoader.readTextFromResource(mContext, R.raw.book1);
         if (null == bookText) {
             String errorMsg = mContext.getString(R.string.error_loading_book);
             mEventBus.post(new ErrorEvent(errorMsg));
             return;
         }
 
-        mSentenceList = TextProcessor.splitTextToSentences(bookText);
+        mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
+
+        mBook = new Book(mBookId, mSentenceList.get(0).getText());
+
+        mBook.setSentenceList(mSentenceList);
+
+        mBooksRepository.addBook(mBook);
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
     private void continueWork() {
+
+        BookWithNestedObjects bookWithNestedObjects =
+                mBooksRepository.getBookWithNestedObjects(mBookId);
+
+        if (null == bookWithNestedObjects) {
+            mEventBus.post(new ErrorEvent("Ошибка загрузки книги"));
+            return;
+        }
+
+        // TODO: убрать getSentenceList() из Book ?
+
+        mBook = bookWithNestedObjects.getBook();
+
+        mSentenceList = bookWithNestedObjects.getSentenceList();
+
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
@@ -177,14 +203,12 @@ public class MainPresenter {
             if (1 == sentenceModesCount) {
                 eSentenceMode sentenceMode = (eSentenceMode) sentenceModes[0];
                 mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                        sentenceMode,
-                        true
+                        sentenceMode
                 );
             }
             else {
                 mSentenceSelectionEvent = new MultipleSentenceSelectionEvent(
-                        null,
-                        false
+                        eSentenceMode.MIXED_MODE
                 );
             }
         }
@@ -258,14 +282,17 @@ public class MainPresenter {
             assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
         }
         else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+
             MultipleSentenceSelectionEvent multipleSentenceSelectionEvent =
                     (MultipleSentenceSelectionEvent) mSentenceSelectionEvent;
 
-            if (multipleSentenceSelectionEvent.isSimilarMode()) {
-                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
+            eSentenceMode sentenceMode = multipleSentenceSelectionEvent.getSentenceMode();
+
+            if (eSentenceMode.isMixedMode(sentenceMode)) {
+                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
             }
             else {
-                assignCharacterToMixedSelectedSentences(characterSelectedEvent.getCharacter());
+                assignCharacterToSelectedSentences(characterSelectedEvent.getCharacter());
             }
         }
     }
@@ -531,12 +558,12 @@ public class MainPresenter {
         String fileName;
 
         if (mSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            fileName = mSelectedSentencesList.get(0).getKey();
+            fileName = mSelectedSentencesList.get(0).getId();
         }
         else if (mSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
             List<String> selectedSentencesKeys = new ArrayList<>();
             for (Sentence sentence : mSelectedSentencesList)
-                selectedSentencesKeys.add(sentence.getKey());
+                selectedSentencesKeys.add(sentence.getId());
             fileName = MyArrayUtils.join("__", selectedSentencesKeys);
         }
         else {
@@ -566,4 +593,7 @@ public class MainPresenter {
         mEventBus.post(new ToastEvent(text));
     }
 
+    public Book getBook() {
+        return mBook;
+    }
 }

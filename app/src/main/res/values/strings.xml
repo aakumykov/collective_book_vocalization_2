@@ -38,4 +38,5 @@
     <string name="FILE_PLAYER_play_error">Ошибка воспроизведения</string>
     <string name="RECORDING_DIALOGUE_cancel_recording">Отменить запись?</string>
     <string name="RECORDING_DIALOGUE_cancel_record_saving">Отказаться от записи?</string>
+    <string name="error_there_is_no_book">Отсутствует книга</string>
 </resources>

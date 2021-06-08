@@ -1,94 +1,158 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.google.firebase.firestore.Exclude;
 
+import org.jetbrains.annotations.NotNull;
+
+@Entity(
+        tableName = "sentences"
+)
 public class Sentence {
 
-    private final String mKey;
-    private final String mText;
-    private final boolean mIsNewParagraph;
-    private String mArtistId;
-    private eSentenceMode mSentenceMode = eSentenceMode.UNASSIGNED;
-    private boolean mIsSelected = false;
-    private Character mCharacter;
-    @Exclude
-    private String mFileName;
-    private boolean mVocalizedInGroup;
+    @NonNull @PrimaryKey
+    private final String id;
+
+    @NonNull
+    private final String bookId;
+
+    @NonNull
+    private final String text;
+
+    @NonNull
+    private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
+
+    @Ignore
+    private boolean isSelected = false;
+
+    @Ignore @Nullable
+    private Character character;
+
+    @Exclude @Nullable
+    private String fileName;
+
+    @Exclude @Ignore
+    private int index = -1;
+
+    private final boolean isNewParagraph;
+
+    private boolean vocalizedInGroup = false;
 
 
-    public Sentence(String key, String text, boolean isNewParagraph) {
-        mKey = key;
-        mText = text;
-        mIsNewParagraph = isNewParagraph;
+    public Sentence(@NotNull String id, @NotNull String bookId, @NotNull String text, boolean isNewParagraph) {
+        this.id = id;
+        this.bookId = bookId;
+        this.text = text;
+        this.isNewParagraph = isNewParagraph;
     }
 
 
     public eSentenceMode getMode() {
-        return mSentenceMode;
+        return sentenceMode;
     }
 
     public String getText() {
-        return mText;
+        return text;
     }
 
-    public String getKey() {
-        return mKey;
+    public String getId() {
+        return id;
+    }
+
+    @NonNull
+    public eSentenceMode getSentenceMode() {
+        return sentenceMode;
+    }
+
+    public void setSentenceMode(@NonNull eSentenceMode sentenceMode) {
+        this.sentenceMode = sentenceMode;
+    }
+
+    public boolean isVocalizedInGroup() {
+        return vocalizedInGroup;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    @NonNull
+    public String getBookId() {
+        return bookId;
     }
 
     public boolean isNewParagraph() {
-        return mIsNewParagraph;
+        return isNewParagraph;
     }
 
     public boolean isSelected() {
-        return mIsSelected;
+        return isSelected;
     }
 
     public void setSelected(boolean isSelected) {
-        mIsSelected = isSelected;
+        this.isSelected = isSelected;
     }
 
+
+    public int getIndex() {
+        return index;
+    }
+
+    public void setIndex(int index) {
+        this.index = index;
+    }
+
+
+    /*public void toggleSelection() {
+        this.isSelected = !this.isSelected;
+    }*/
+
     public void assignCharacter(@NonNull Character character) {
-        mCharacter = character;
-        mSentenceMode = eSentenceMode.ASSIGNED;
+        this.character = character;
+        sentenceMode = eSentenceMode.ASSIGNED;
     }
 
     @NonNull
     public Character getCharacter() {
-        return mCharacter;
+        return character;
     }
 
 
     @NonNull @Override
     public String toString() {
+
         StringBuilder stringBuilder = new StringBuilder();
 
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
-        stringBuilder.append("text: ");
-        stringBuilder.append(mText);
+        stringBuilder.append("isSelected: ");
+        stringBuilder.append(isSelected);
+
+        stringBuilder.append(", character: ");
+        stringBuilder.append(null != character ? getCharacter().getName() : "");
+
+        stringBuilder.append(", text: ");
+        stringBuilder.append(text);
 
         stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(mIsNewParagraph);
-
-        stringBuilder.append(", artistId: ");
-        stringBuilder.append(mArtistId);
+        stringBuilder.append(isNewParagraph);
 
         stringBuilder.append(", sentenceMode: ");
-        stringBuilder.append(mSentenceMode);
-
-        stringBuilder.append(", isSelected: ");
-        stringBuilder.append(mIsSelected);
+        stringBuilder.append(sentenceMode);
 
         /*stringBuilder.append(", : ");
         stringBuilder.append();*/
 
         stringBuilder.append(", key: ");
-        stringBuilder.append(mKey);
+        stringBuilder.append(id);
 
         stringBuilder.append(" }");
 
@@ -96,15 +160,15 @@ public class Sentence {
     }
 
     public void setRecordedFileName(String recordedFileName) {
-        mSentenceMode = eSentenceMode.VOCALIZED;
-        mFileName = recordedFileName;
+        sentenceMode = eSentenceMode.VOCALIZED;
+        fileName = recordedFileName;
     }
 
     public String getFileName() {
-        return mFileName;
+        return fileName;
     }
 
     public void setVocalizedInGroup(boolean b) {
-        mVocalizedInGroup = b;
+        vocalizedInGroup = b;
     }
 }

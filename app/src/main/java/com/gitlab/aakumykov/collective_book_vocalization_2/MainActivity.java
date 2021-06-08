@@ -183,8 +183,10 @@ public class MainActivity extends AppCompatActivity implements iMainView {
     // iMainView
     @Override
     public void showCharacterAssignDialogue(List<Character> charactersList) {
-        CharacterAssignDialogue characterAssignDialogue =
-                new CharacterAssignDialogue(charactersList);
+        CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
+                mPresenter.getBook().getId(),
+                charactersList
+        );
         characterAssignDialogue.show(getSupportFragmentManager(), "cad");
 
     }

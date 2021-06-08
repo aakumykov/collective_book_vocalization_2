@@ -26,4 +26,12 @@
         <item name="android:lineSpacingMultiplier">1.5</item>
     </style>
 
+    <style name="error_message_view">
+        <item name="android:textAlignment">center</item>
+        <item name="android:textColor">@color/error_msg_fg</item>
+        <item name="android:background">@color/error_msg_bg</item>
+        <item name="android:visibility">gone</item>
+
+    </style>
+
 </resources>
