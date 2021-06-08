@@ -40,6 +40,10 @@ public class GroupSelectionModeDetector {
                 detectSparsedSelection(selectedSentenceList, allSentenceList)
         );
 
+        detectedMode.setIsSameCharacter(
+                detectIsSameCharacter(selectedSentenceList)
+        );
+
         return detectedMode;
     }
 
@@ -73,5 +77,16 @@ public class GroupSelectionModeDetector {
                 );
 
         return (! sumOfIndexIntervals.orElse(0).equals(maxSelectedSentenceIndex));
+    }
+
+    private static boolean detectIsSameCharacter(List<Sentence> selectedSentenceList) {
+
+        List<Character> characterList = selectedSentenceList
+                        .stream()
+                        .map(Sentence::getCharacter)
+                        .distinct()
+                        .collect(Collectors.toList());
+
+        return 1 == characterList.size();
     }
 }
