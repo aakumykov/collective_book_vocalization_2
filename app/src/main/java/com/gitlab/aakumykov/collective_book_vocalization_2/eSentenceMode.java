@@ -45,7 +45,7 @@ public enum eSentenceMode {
 
         @Override
         public void setIsSparsed(boolean b) {
-
+            mIsSparsed = b;
         }
     },
     VOCALIZED {
@@ -68,7 +68,7 @@ public enum eSentenceMode {
 
         @Override
         public void setIsSparsed(boolean b) {
-
+            mIsSparsed = b;
         }
     },
     SAVED {
@@ -91,7 +91,7 @@ public enum eSentenceMode {
 
         @Override
         public void setIsSparsed(boolean b) {
-
+            mIsSparsed = b;
         }
     },
     MIXED_MODE {
@@ -114,7 +114,7 @@ public enum eSentenceMode {
 
         @Override
         public void setIsSparsed(boolean b) {
-
+            mIsSparsed = b;
         }
     },
     DUMMY_MODE {
@@ -137,7 +137,7 @@ public enum eSentenceMode {
 
         @Override
         public void setIsSparsed(boolean b) {
-
+            mIsSparsed = b;
         }
     };
 
