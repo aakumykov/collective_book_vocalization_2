@@ -18,8 +18,7 @@ public class MainActivity2 extends AppCompatActivity {
     private static final String TAG = MainActivity2.class.getSimpleName();
     private ActivityMain2Binding mViewBinding;
     private BookViewModel mBookViewModel;
-    private iToolbarController mToolbarController;
-    private SelectionProcessor mSelectionProcessor;
+    private ToolbarController mToolbarController;
     private TextDisplayController mTextDisplayController;
 
 
@@ -33,8 +32,6 @@ public class MainActivity2 extends AppCompatActivity {
         prepareBookViewModel();
 
         prepareToolbarController();
-
-        prepareSelectionProcessor();
 
         prepareTextDisplayController();
 
@@ -96,12 +93,8 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void prepareToolbarController() {
-        mToolbarController = new BasicToolbarController();
-    }
-
-    private void prepareSelectionProcessor() {
-        mSelectionProcessor = new SelectionProcessor(mToolbarController);
-        getLifecycle().addObserver(mSelectionProcessor);
+        mToolbarController = new ToolbarController();
+        getLifecycle().addObserver(mToolbarController);
     }
 
     private void prepareTextDisplayController() {
@@ -130,7 +123,7 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
-        mSelectionProcessor.processSelectionChange(sentenceSelectionEvent);
+        mToolbarController.processSentenceSelection(sentenceSelectionEvent);
         mViewBinding.bookTextView.invalidate();
     }
 
@@ -198,6 +191,6 @@ public class MainActivity2 extends AppCompatActivity {
     private void resendSentenceSelectionEvent() {
         SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
         if (null != sentenceSelectionEvent)
-            mSelectionProcessor.processSelectionChange(sentenceSelectionEvent);
+            mToolbarController.processSentenceSelection(sentenceSelectionEvent);
     }
 }

@@ -87,6 +87,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
+        // Установка/снятие выделения предложений
         if (sentence.isSelected()) {
             sentence.setSelected(false);
             mSelectedSentences.remove(sentence);
@@ -96,9 +97,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             mSelectedSentences.add(sentence);
         }
 
-        mSentenceSelectionLiveData.postValue(
-                detectSelectionEvent()
-        );
+        // Отправка сигнала 
+        mSentenceSelectionLiveData.postValue( detectSelectionEvent() );
     }
 
     @Subscribe
