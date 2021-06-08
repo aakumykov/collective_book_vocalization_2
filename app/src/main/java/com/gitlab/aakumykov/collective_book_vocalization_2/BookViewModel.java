@@ -209,7 +209,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
         else {
             return new MultipleSentenceSelectionEvent(
-                    SentenceModeDetector.detectCollectiveSentenceMode(
+                    GroupSelectionModeDetector.detectGroupMode(
                             mSelectedSentences,
                             mCurrentBookWithNestedObjects.getSentenceList()
                     )

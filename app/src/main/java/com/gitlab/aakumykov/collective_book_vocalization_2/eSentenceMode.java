@@ -21,7 +21,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
             mIsSparsed = b;
         }
     },
@@ -44,7 +44,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
 
         }
     },
@@ -67,7 +67,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
 
         }
     },
@@ -90,7 +90,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
 
         }
     },
@@ -113,7 +113,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
 
         }
     },
@@ -136,7 +136,7 @@ public enum eSentenceMode {
         }
 
         @Override
-        public void setIsSparse(boolean b) {
+        public void setIsSparsed(boolean b) {
 
         }
     };
@@ -151,7 +151,7 @@ public enum eSentenceMode {
     public abstract int bgColorId();
     
     public abstract boolean isSparsed();
-    public abstract void setIsSparse(boolean b);
+    public abstract void setIsSparsed(boolean b);
 
     
     private static final String EXCEPTION_MESSAGE = "Это значение не предназначено для установки цветов";
