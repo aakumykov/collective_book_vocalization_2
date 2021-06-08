@@ -97,8 +97,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             mSelectedSentences.add(sentence);
         }
 
-        // Отправка сигнала 
-        mSentenceSelectionLiveData.postValue( detectSelectionEvent() );
+        // Отправка сигнала
+        sendSentenceSelectionEvent( detectSentenceSelectionEvent() );
     }
 
     @Subscribe
@@ -197,7 +197,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
-    private SentenceSelectionEvent detectSelectionEvent() {
+    private SentenceSelectionEvent detectSentenceSelectionEvent() {
 
         int selectedItemsCount = mSelectedSentences.size();
 
@@ -217,4 +217,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
     }
 
+    private void sendSentenceSelectionEvent(SentenceSelectionEvent sentenceSelectionEvent) {
+        mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
+    }
 }
