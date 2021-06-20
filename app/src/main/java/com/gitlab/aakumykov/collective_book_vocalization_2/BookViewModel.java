@@ -37,10 +37,11 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private String mCurrentBookId;
     private BookWithNestedObjects mCurrentBookWithNestedObjects;
+    private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
+
     private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
-    private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
@@ -144,6 +145,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public LiveData<SentenceSelectionEvent> getSentenceSelectionLiveData() {
         return mSentenceSelectionLiveData;
+    }
+
+    public String getSelectedText() {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (Sentence sentence : mSelectedSentences)
+            stringBuilder.append(sentence.getText());
+        return stringBuilder.toString();
     }
 
 

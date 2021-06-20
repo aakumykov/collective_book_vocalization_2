@@ -10,12 +10,14 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.audio_recorder.AudioRecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.RecordingDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
 
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
@@ -88,8 +90,17 @@ public class MainActivity2 extends AppCompatActivity {
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
     public void displayRecordingDialogue() {
-        RecordingDialogue recordingDialogue = new RecordingDialogue();
-        recordingDialogue.show(getSupportFragmentManager(), RECORDING_DIALOGUE_TAG);
+
+        AudioRecordingDialogue audioRecordingDialogue =
+                new AudioRecordingDialogue(
+                        UUID.randomUUID().toString(),
+                        mBookViewModel.getSelectedText()
+                );
+
+        audioRecordingDialogue.show(
+                getSupportFragmentManager(),
+                RECORDING_DIALOGUE_TAG
+        );
     }
 
 
