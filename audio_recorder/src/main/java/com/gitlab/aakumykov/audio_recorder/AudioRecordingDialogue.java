@@ -1,0 +1,274 @@
+package com.gitlab.aakumykov.audio_recorder;
+
+import android.app.Dialog;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.Observer;
+
+import com.gitlab.aakumykov.audio_recorder.databinding.DialogueRecordingBinding;
+
+import java.util.Optional;
+
+public class AudioRecordingDialogue extends DialogFragment
+        implements ServiceConnection, RecordingCancelDialogue.Callbacks
+{
+    private DialogueRecordingBinding mViewBinding;
+
+    private Intent mServiceIntent;
+    @Nullable private AudioRecorderService mAudioRecorderService;
+
+    private static final String CANCEL_DIALOGUE_TAG = "CANCEL_DIALOGUE";
+    private RecordingCancelDialogue mRecordingCancelDialogue;
+
+    private static final String VOCALIZED_TEXT = "VOCALIZED_TEXT";
+    private String mVocalizedText;
+
+    private static final String FILE_NAME = "FILE_NAME";
+    private String mFileName;
+
+
+    public AudioRecordingDialogue() {
+    }
+
+    public AudioRecordingDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText) {
+        super();
+
+        mFileName = fileNameBase;
+        mVocalizedText = vocalizedText;
+
+        setCancelable(false);
+    }
+
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        prepareViewBinding();
+
+        prepareFileName();
+
+        restoreInstanceState(savedInstanceState);
+
+        connectRecordCancelDialogue();
+
+        prepareServiceIntent();
+
+        displayVocalizedText();
+
+        bindToService(0);
+    }
+
+    @NonNull @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        return new AlertDialog.Builder(getContext())
+                .setView(mViewBinding.getRoot())
+                .create();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putString(VOCALIZED_TEXT, mVocalizedText);
+        outState.putString(FILE_NAME, mFileName);
+    }
+
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder service) {
+
+        mAudioRecorderService = ((AudioRecorderService.Binder) service).getService();
+
+        mAudioRecorderService.getServiceStateLiveData().observe(this, new Observer<eServiceState>() {
+            @Override
+            public void onChanged(eServiceState serviceState) {
+                displayServiceState(serviceState);
+            }
+        });
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        mAudioRecorderService = null;
+    }
+
+
+    @Override
+    public void onRecordCancelYesButtonClicked() {
+
+        stopRecordingService();
+        dismiss();
+    }
+
+    @Override
+    public void onRecordCancelNoButtonClicked() {
+
+    }
+
+
+    private void prepareViewBinding() {
+
+        mViewBinding = DialogueRecordingBinding.inflate(requireActivity().getLayoutInflater());
+
+        mViewBinding.startButton.setOnClickListener(this::onStartButtonClicked);
+        mViewBinding.statusTextView.setOnClickListener(this::onStartButtonClicked);
+        mViewBinding.closeWidget.setOnClickListener(this::onCloseButtonClicked);
+    }
+
+    private void prepareServiceIntent() {
+
+        mServiceIntent = new Intent(requireActivity(), AudioRecorderService.class);
+
+        mServiceIntent.putExtra(
+                AudioRecorderService.FILE_NAME,
+                mFileName
+        );
+    }
+
+    private void prepareFileName() {
+        mFileName = getAppContext().getFilesDir() + "/" + mFileName + ".3gp";
+    }
+
+    private void displayVocalizedText() {
+        mViewBinding.vocalizedTextView.setText(mVocalizedText);
+    }
+
+    private void restoreInstanceState(@Nullable Bundle savedInstanceState) {
+
+        if (null != savedInstanceState && savedInstanceState.containsKey(FILE_NAME))
+            mFileName = savedInstanceState.getString(FILE_NAME);
+
+        if (null != savedInstanceState && savedInstanceState.containsKey(VOCALIZED_TEXT))
+            mVocalizedText = savedInstanceState.getString(VOCALIZED_TEXT);
+    }
+
+    private void onStartButtonClicked(View view) {
+
+        if (null == mAudioRecorderService)
+            startRecordingService(100);
+        else
+            stopRecordingService();
+    }
+
+    private void onCloseButtonClicked(View view) {
+
+        if (null == mAudioRecorderService || !mAudioRecorderService.isRecordingNow()) {
+            dismiss();
+        }
+        else {
+            showCloseConfirmationDialogue();
+        }
+    }
+
+    private void showCloseConfirmationDialogue() {
+
+        mRecordingCancelDialogue.show(
+                requireActivity().getSupportFragmentManager(),
+                CANCEL_DIALOGUE_TAG
+        );
+    }
+
+
+    private void startRecordingService(int bindingRetryDelayMillis) {
+
+        getTheContext().ifPresent(
+                context -> context.startService(mServiceIntent)
+        );
+
+        bindToService(bindingRetryDelayMillis);
+    }
+
+    private void stopRecordingService() {
+
+        getTheContext().ifPresent(
+                context -> context.stopService(mServiceIntent)
+        );
+    }
+
+
+    private void bindToService(int bindingRetryDelayMillis) {
+
+        bindToServiceReal();
+
+        requireActivity().getWindow().getDecorView().postDelayed(
+                () -> {
+                    if (null == mAudioRecorderService) {
+                        bindToServiceReal();
+                    }
+                },
+                bindingRetryDelayMillis
+        );
+    }
+
+    private void bindToServiceReal() {
+
+        getTheContext().ifPresent(context -> {
+            context.bindService(mServiceIntent, AudioRecordingDialogue.this,0);
+        });
+    }
+
+
+    private void displayServiceState(eServiceState serviceState) {
+
+        int stateResourceId = -1;
+
+        switch (serviceState) {
+            case INITIAL:
+                stateResourceId = R.string.RECORDING_SERVICE_initial_state;
+                break;
+            case RUNNING:
+                stateResourceId = R.string.RECORDING_SERVICE_running_state;
+                break;
+            case STOPPED:
+                stateResourceId = R.string.RECORDING_SERVICE_stopped_state;
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестное значение serviceState: "+serviceState);
+        }
+
+        setMainButtonState(eServiceState.RUNNING.equals(serviceState));
+
+        mViewBinding.statusTextView.setText(stateResourceId);
+    }
+
+    private void setMainButtonState(boolean isRunning) {
+
+        int imageResourceId = (isRunning) ?
+                R.drawable.ic_baseline_pause_24 :
+                R.drawable.ic_baseline_mic_24;
+
+        mViewBinding.startButton.setImageResource(imageResourceId);
+    }
+
+    private Optional<Context> getTheContext() {
+        return Optional.ofNullable(getContext());
+    }
+
+    @NonNull
+    private Context getAppContext() {
+        return requireActivity().getApplicationContext();
+    }
+
+    private void connectRecordCancelDialogue() {
+
+        mRecordingCancelDialogue = (RecordingCancelDialogue) requireActivity()
+                .getSupportFragmentManager().findFragmentByTag(CANCEL_DIALOGUE_TAG);
+
+        if (null == mRecordingCancelDialogue)
+            mRecordingCancelDialogue = new RecordingCancelDialogue();
+
+        mRecordingCancelDialogue.setCallbacks(this);
+    }
+
+}

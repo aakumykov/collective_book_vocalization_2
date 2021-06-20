@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_button_yes">Да</string>
+    <string name="dialog_button_no">Нет</string>
+    <string name="RECORDING_SERVICE_initial_state">Нажмите для записи</string>
+    <string name="RECORDING_SERVICE_running_state">Работает</string>
+    <string name="RECORDING_SERVICE_stopped_state">Остановлена</string>
+    <string name="RECORDING_DIALOGUE_close_confirmation_title">Прервать запись?</string>
+</resources>
