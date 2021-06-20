@@ -19,6 +19,9 @@ import com.gitlab.aakumykov.audio_recorder.databinding.DialogueRecordingBinding;
 
 import java.util.Optional;
 
+/**
+ * Диалог озвучки текста, отображающий текст и органы управления записью звука.
+ */
 public class AudioRecordingDialogue extends DialogFragment
         implements ServiceConnection, RecordingCancelDialogue.Callbacks
 {
@@ -36,10 +39,19 @@ public class AudioRecordingDialogue extends DialogFragment
     private static final String FILE_NAME = "FILE_NAME";
     private String mFileName;
 
-
+    /**
+     * Конструктор по умолчанию. Используется системой для воссоздания диалога
+     * после поворота экрана. НЕ ПРЕДНАЗНАЧЕН ДЛЯ "РУЧНОГО" ИСПОЛЬЗОВАНИЯ.
+     */
     public AudioRecordingDialogue() {
     }
 
+    /**
+     *
+     * @param fileNameBase Уникальная строка, на основе которой будет создано имя файла,
+     *                     в который будут записаны аудио-данные.
+     * @param vocalizedText Озвучиваемый текст для отображения в диалоге озвучки.
+     */
     public AudioRecordingDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText) {
         super();
 
