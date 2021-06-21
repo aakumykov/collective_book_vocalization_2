@@ -5,10 +5,18 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/RECORDING_DIALOGUE_title"
+        style="@style/vocalization_dialogue_header"/>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1">
+        android:layout_weight="8">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -17,7 +25,7 @@
 
             <TextView
                 android:id="@+id/vocalizedTextView"
-                style="@style/vocalized_text_in_dialogue"
+                style="@style/vocalization_dialogue_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Широкая электрификация южных губерний даст мощный толчок подъёму сельского хозяйства. Съешь [же] ещё этих мягких французских булок да выпей чаю. В чащах юга жил бы цитрус? Да, но фальшивый экземпляр! Друг мой эльф! Яшке б свёз птиц южных чащ! Любя, съешь щипцы, — вздохнёт мэр, — кайф жгуч. Шеф взъярён тчк щипцы с эхом гудбай Жюль. Эй, жлоб! Где туз? Прячь юных съёмщиц в шкаф. Экс-граф? Плюш изъят. Бьём чуждый цен хвощ! Эх, чужак! Общий съём цен шляп (юфть) — вдрызг! Эх, чужд кайф, сплющь объём вши, грызя цент. Чушь: гид вёз кэб цапф, юный жмот съел хрящ." />
@@ -27,7 +35,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#F1F1F1">
+        android:layout_weight="1"
+        style="@style/vocalization_dialogue_footer">
 
         <ImageView
             android:id="@+id/startButton"
@@ -64,6 +73,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_baseline_close_24" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </LinearLayout>
