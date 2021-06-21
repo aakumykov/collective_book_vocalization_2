@@ -2,7 +2,7 @@
 <resources>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="vocalization_dialogue_bg">#D6D6D6</color>
+    <color name="vocalization_dialogue_bg">#EDEDED</color>
 
     <color name="vocalization_dialogue_text_fg">#454545</color>
     <color name="vocalization_dialogue_text_bg">#FFF9C4</color>
