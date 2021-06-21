@@ -88,8 +88,12 @@ public class MainActivity2 extends AppCompatActivity {
         MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
     public void displayRecordingDialogue() {
+        MainActivity2PermissionsDispatcher.showRecordingDialogueWithPermissionCheck(this);
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void showRecordingDialogue() {
 
         TextVocalizationDialogue textVocalizationDialogue =
                 new TextVocalizationDialogue(

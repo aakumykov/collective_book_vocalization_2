@@ -165,6 +165,7 @@ public class TextVocalizationDialogue extends DialogFragment
             mVocalizedText = savedInstanceState.getString(VOCALIZED_TEXT);
     }
 
+
     private void onStartButtonClicked(View view) {
 
         if (null == mAudioRecorderService)
