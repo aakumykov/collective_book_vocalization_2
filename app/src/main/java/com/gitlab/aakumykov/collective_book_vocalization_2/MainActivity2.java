@@ -67,10 +67,10 @@ public class MainActivity2 extends AppCompatActivity {
         int itemId = item.getItemId();
 
         if (R.id.actionArtist == itemId) {
-            showCharacterAssignDialogue();
+            onArtistButtonClicked();
         }
         else if (R.id.actionRecord == itemId) {
-            displayRecordingDialogue();
+            onRecordButtonClicked();
         }
         else if (R.id.actionPlay == itemId) {
 
@@ -88,24 +88,7 @@ public class MainActivity2 extends AppCompatActivity {
         MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
-    public void displayRecordingDialogue() {
-        MainActivity2PermissionsDispatcher.showRecordingDialogueWithPermissionCheck(this);
-    }
 
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    public void showRecordingDialogue() {
-
-        TextVocalizationDialogue textVocalizationDialogue =
-                new TextVocalizationDialogue(
-                        UUID.randomUUID().toString(),
-                        mBookViewModel.getSelectedText()
-                );
-
-        textVocalizationDialogue.show(
-                getSupportFragmentManager(),
-                RECORDING_DIALOGUE_TAG
-        );
-    }
 
 
     // Методы первоначальной настройки
@@ -206,6 +189,30 @@ public class MainActivity2 extends AppCompatActivity {
         mTextDisplayController.displaySentenceList(bookWithNestedObjects.getSentenceList());
     }
 
+
+    private void onArtistButtonClicked() {
+        showCharacterAssignDialogue();
+    }
+
+    private void onRecordButtonClicked() {
+        MainActivity2PermissionsDispatcher.showRecordingDialogueWithPermissionCheck(this);
+    }
+
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void showRecordingDialogue() {
+
+        TextVocalizationDialogue textVocalizationDialogue =
+                new TextVocalizationDialogue(
+                        UUID.randomUUID().toString(),
+                        mBookViewModel.getSelectedText()
+                );
+
+        textVocalizationDialogue.show(
+                getSupportFragmentManager(),
+                RECORDING_DIALOGUE_TAG
+        );
+    }
 
     private void showCharacterAssignDialogue() {
 
