@@ -65,5 +65,5 @@ dependencies {
     annotationProcessor "androidx.room:room-compiler:2.3.0"
 
     // Моя библиотека audio_recorder
-    implementation project(path: ':audio_recorder')
+    implementation project(path: ':vocalizing_dialog')
 }

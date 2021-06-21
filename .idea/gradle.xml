@@ -12,7 +12,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/audio_recorder" />
+            <option value="$PROJECT_DIR$/vocalizing_dialog" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />
