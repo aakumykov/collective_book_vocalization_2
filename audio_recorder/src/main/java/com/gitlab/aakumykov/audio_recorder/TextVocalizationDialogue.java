@@ -22,7 +22,7 @@ import java.util.Optional;
 /**
  * Диалог озвучки текста, отображающий текст и органы управления записью звука.
  */
-public class AudioRecordingDialogue extends DialogFragment
+public class TextVocalizationDialogue extends DialogFragment
         implements ServiceConnection, RecordingCancelDialogue.Callbacks
 {
     private DialogueRecordingBinding mViewBinding;
@@ -43,7 +43,7 @@ public class AudioRecordingDialogue extends DialogFragment
      * Конструктор по умолчанию. Используется системой для воссоздания диалога
      * после поворота экрана. НЕ ПРЕДНАЗНАЧЕН ДЛЯ "РУЧНОГО" ИСПОЛЬЗОВАНИЯ.
      */
-    public AudioRecordingDialogue() {
+    public TextVocalizationDialogue() {
     }
 
     /**
@@ -52,7 +52,7 @@ public class AudioRecordingDialogue extends DialogFragment
      *                     в который будут записаны аудио-данные.
      * @param vocalizedText Озвучиваемый текст для отображения в диалоге озвучки.
      */
-    public AudioRecordingDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText) {
+    public TextVocalizationDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText) {
         super();
 
         mFileName = fileNameBase;
@@ -226,7 +226,7 @@ public class AudioRecordingDialogue extends DialogFragment
     private void bindToServiceReal() {
 
         getTheContext().ifPresent(context -> {
-            context.bindService(mServiceIntent, AudioRecordingDialogue.this,0);
+            context.bindService(mServiceIntent, TextVocalizationDialogue.this,0);
         });
     }
 
