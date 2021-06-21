@@ -23,7 +23,7 @@ import java.util.Optional;
  * Диалог озвучки текста, отображающий текст и органы управления записью звука.
  */
 public class TextVocalizationDialogue extends DialogFragment
-        implements ServiceConnection, RecordingCancelDialogue.Callbacks
+        implements ServiceConnection, CancelDialogue.Callbacks
 {
     private DialogueRecordingBinding mViewBinding;
 
@@ -31,7 +31,7 @@ public class TextVocalizationDialogue extends DialogFragment
     @Nullable private AudioRecorderService mAudioRecorderService;
 
     private static final String CANCEL_DIALOGUE_TAG = "CANCEL_DIALOGUE";
-    private RecordingCancelDialogue mRecordingCancelDialogue;
+    private CancelDialogue mCancelDialogue;
 
     private static final String VOCALIZED_TEXT = "VOCALIZED_TEXT";
     private String mVocalizedText;
@@ -185,7 +185,7 @@ public class TextVocalizationDialogue extends DialogFragment
 
     private void showCloseConfirmationDialogue() {
 
-        mRecordingCancelDialogue.show(
+        mCancelDialogue.show(
                 requireActivity().getSupportFragmentManager(),
                 CANCEL_DIALOGUE_TAG
         );
@@ -274,13 +274,13 @@ public class TextVocalizationDialogue extends DialogFragment
 
     private void connectRecordCancelDialogue() {
 
-        mRecordingCancelDialogue = (RecordingCancelDialogue) requireActivity()
+        mCancelDialogue = (CancelDialogue) requireActivity()
                 .getSupportFragmentManager().findFragmentByTag(CANCEL_DIALOGUE_TAG);
 
-        if (null == mRecordingCancelDialogue)
-            mRecordingCancelDialogue = new RecordingCancelDialogue();
+        if (null == mCancelDialogue)
+            mCancelDialogue = new CancelDialogue();
 
-        mRecordingCancelDialogue.setCallbacks(this);
+        mCancelDialogue.setCallbacks(this);
     }
 
 }

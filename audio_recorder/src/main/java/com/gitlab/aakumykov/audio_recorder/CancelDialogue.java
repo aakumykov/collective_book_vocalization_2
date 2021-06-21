@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-public class RecordingCancelDialogue extends DialogFragment {
+public class CancelDialogue extends DialogFragment {
 
     public interface Callbacks {
         void onRecordCancelYesButtonClicked();
