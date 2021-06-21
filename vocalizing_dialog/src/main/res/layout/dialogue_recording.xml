@@ -33,10 +33,10 @@
     </ScrollView>
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        style="@style/vocalization_dialogue_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        style="@style/vocalization_dialogue_footer">
+        android:layout_weight="0">
 
         <ImageView
             android:id="@+id/startButton"
@@ -57,11 +57,11 @@
             android:layout_marginEnd="16dp"
             android:gravity="center"
             android:text="@string/RECORDING_SERVICE_initial_state"
-            android:textSize="22sp"
-            app:layout_constraintBottom_toBottomOf="@+id/startButton"
+            android:textSize="20sp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/closeWidget"
             app:layout_constraintStart_toEndOf="@+id/startButton"
-            app:layout_constraintTop_toTopOf="@+id/startButton" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
             android:id="@+id/closeWidget"
