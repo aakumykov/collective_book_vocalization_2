@@ -5,4 +5,6 @@
     <item android:id="@+id/actionArtist" android:enabled="false" android:title="@string/menu_item_artist" android:icon="@drawable/ic_menu_user" app:showAsAction="always" />
     <item android:id="@+id/actionRecord" android:enabled="false" android:title="@string/menu_item_mic" android:icon="@drawable/ic_menu_mic" app:showAsAction="always" />
     <item android:id="@+id/actionPlay" android:enabled="false" android:title="@string/menu_item_play" android:icon="@drawable/ic_menu_play" app:showAsAction="always" />
+    <item android:id="@+id/actionTest" android:enabled="true" android:title="@string/menu_item_test" android:icon="@drawable/ic_menu_probe" app:showAsAction="always" />
+
 </menu>

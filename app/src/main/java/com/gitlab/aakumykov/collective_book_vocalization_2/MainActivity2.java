@@ -14,6 +14,7 @@ import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.uploading_service.UploadingService;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -72,6 +73,13 @@ public class MainActivity2 extends AppCompatActivity
         }
         else if (R.id.actionPlay == itemId) {
 
+        }
+        else if (R.id.actionTest == itemId) {
+            UploadingService.startUploadingFile(
+                    this,
+                    "audio",
+                    getFilesDir() + "/audio.3gp"
+            );
         }
         else {
             return super.onOptionsItemSelected(item);

@@ -39,4 +39,5 @@
     <string name="RECORDING_DIALOGUE_cancel_recording">Отменить запись?</string>
     <string name="RECORDING_DIALOGUE_cancel_record_saving">Отказаться от записи?</string>
     <string name="error_there_is_no_book">Отсутствует книга</string>
+    <string name="menu_item_test">Проба</string>
 </resources>
