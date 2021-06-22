@@ -34,8 +34,8 @@ public class NotificationHelper {
     public static Notification createNotification(
             @NonNull Context context,
             @NonNull String channelId,
-            int titleResourceId,
-            int textResourceId,
+            @NonNull String title,
+            @NonNull String text,
             int smallIconDrawableResourceId
     ) {
         return new NotificationCompat.Builder(
@@ -43,8 +43,8 @@ public class NotificationHelper {
                 channelId
         )
                 .setSmallIcon(smallIconDrawableResourceId)
-                .setContentTitle(context.getString(titleResourceId))
-                .setContentText(context.getString(textResourceId))
+                .setContentTitle(title)
+                .setContentText(text)
                 .build();
     }
 }

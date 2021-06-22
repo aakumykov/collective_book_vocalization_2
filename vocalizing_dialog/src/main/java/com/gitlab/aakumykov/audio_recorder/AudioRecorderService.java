@@ -51,8 +51,8 @@ public class AudioRecorderService extends Service {
                 NotificationHelper.createNotification(
                         getApplicationContext(),
                         CHANNEL_ID,
-                        R.string.NOTIFICATION_title,
-                        R.string.NOTIFICATION_text,
+                        getString(R.string.NOTIFICATION_title),
+                        getString(R.string.NOTIFICATION_text),
                         R.drawable.ic_baseline_mic_24
                 )
         );
