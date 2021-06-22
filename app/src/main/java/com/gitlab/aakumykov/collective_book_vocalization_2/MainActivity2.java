@@ -17,14 +17,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.UUID;
-
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity2 extends AppCompatActivity {
-
+public class MainActivity2 extends AppCompatActivity
+{
     private static final String TAG = MainActivity2.class.getSimpleName();
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityMain2Binding mViewBinding;
@@ -87,7 +85,6 @@ public class MainActivity2 extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
-
 
 
 
@@ -190,28 +187,11 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
 
+    // Нажата кнопка назначения персонажа
     private void onArtistButtonClicked() {
+
+        // TODO: прогонять через контроллер
         showCharacterAssignDialogue();
-    }
-
-    private void onRecordButtonClicked() {
-        MainActivity2PermissionsDispatcher.showRecordingDialogueWithPermissionCheck(this);
-    }
-
-
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    public void showRecordingDialogue() {
-
-        TextVocalizationDialogue textVocalizationDialogue =
-                new TextVocalizationDialogue(
-                        UUID.randomUUID().toString(),
-                        mBookViewModel.getSelectedText()
-                );
-
-        textVocalizationDialogue.show(
-                getSupportFragmentManager(),
-                RECORDING_DIALOGUE_TAG
-        );
     }
 
     private void showCharacterAssignDialogue() {
@@ -231,9 +211,35 @@ public class MainActivity2 extends AppCompatActivity {
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);
     }
 
+
+    // Нажата кнопка записи
+    private void onRecordButtonClicked() {
+
+        // TODO: прогонять через контроллер
+        MainActivity2PermissionsDispatcher.showVocalizationDialogueWithPermissionCheck(this);
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void showVocalizationDialogue() {
+
+        TextVocalizationDialogue textVocalizationDialogue = new TextVocalizationDialogue(
+                mBookViewModel.getRecodringId(),
+                mBookViewModel.getSelectedText()
+        );
+
+        textVocalizationDialogue.show(
+                getSupportFragmentManager(),
+                RECORDING_DIALOGUE_TAG
+        );
+    }
+
+
+    // Разные методы
     private void resendSentenceSelectionEvent() {
         SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
         if (null != sentenceSelectionEvent)
             mToolbarController.processSentenceSelection(sentenceSelectionEvent);
     }
+
+
 }
