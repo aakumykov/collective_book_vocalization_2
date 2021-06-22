@@ -9,4 +9,5 @@
 
     <string name="RECORDING_DIALOGUE_close_confirmation_title">Прервать запись?</string>
     <string name="RECORDING_DIALOGUE_title">Озвучка текста</string>
+    <string name="RECORDING_DIALOGUE_save">Сохранить</string>
 </resources>

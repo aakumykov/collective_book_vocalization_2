@@ -25,6 +25,8 @@ import java.util.Optional;
 public class TextVocalizationDialogue extends DialogFragment
         implements ServiceConnection, CancelDialogue.Callbacks
 {
+    public static final String TAG = TextVocalizationDialogue.class.getSimpleName();
+
     private DialogueRecordingBinding mViewBinding;
 
     private Intent mServiceIntent;
@@ -38,6 +40,8 @@ public class TextVocalizationDialogue extends DialogFragment
 
     private static final String FILE_NAME = "FILE_NAME";
     private String mFileName;
+
+    private iVocalizationDialogCallbacks mDialogCallbacks;
 
     /**
      * Конструктор по умолчанию. Используется системой для воссоздания диалога
@@ -57,6 +61,16 @@ public class TextVocalizationDialogue extends DialogFragment
 
         mFileName = fileNameBase;
         mVocalizedText = vocalizedText;
+
+        setCancelable(false);
+    }
+
+    public TextVocalizationDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText, @NonNull iVocalizationDialogCallbacks dialogCallbacks) {
+        super();
+
+        mFileName = fileNameBase;
+        mVocalizedText = vocalizedText;
+        mDialogCallbacks = dialogCallbacks;
 
         setCancelable(false);
     }
@@ -105,7 +119,7 @@ public class TextVocalizationDialogue extends DialogFragment
         mAudioRecorderService.getServiceStateLiveData().observe(this, new Observer<eServiceState>() {
             @Override
             public void onChanged(eServiceState serviceState) {
-                displayServiceState(serviceState);
+                onServiceStateChanged(serviceState);
             }
         });
     }
@@ -166,6 +180,7 @@ public class TextVocalizationDialogue extends DialogFragment
     }
 
 
+    // Кнопка начала и остановки записи
     private void onStartButtonClicked(View view) {
 
         if (null == mAudioRecorderService)
@@ -174,6 +189,7 @@ public class TextVocalizationDialogue extends DialogFragment
             stopRecordingService();
     }
 
+    // Кнопка закрытия диалога записи
     private void onCloseButtonClicked(View view) {
 
         if (null == mAudioRecorderService || !mAudioRecorderService.isRecordingNow()) {
@@ -232,6 +248,12 @@ public class TextVocalizationDialogue extends DialogFragment
     }
 
 
+    private void onServiceStateChanged(eServiceState serviceState) {
+
+        displayServiceState(serviceState);
+        triggerCallback(serviceState);
+    }
+
     private void displayServiceState(eServiceState serviceState) {
 
         int stateResourceId = -1;
@@ -253,6 +275,26 @@ public class TextVocalizationDialogue extends DialogFragment
         setMainButtonState(eServiceState.RUNNING.equals(serviceState));
 
         mViewBinding.statusTextView.setText(stateResourceId);
+    }
+
+    private void triggerCallback(eServiceState serviceState) {
+
+        switch (serviceState) {
+
+            case INITIAL:
+                // ничего не делаю
+                break;
+
+            case RUNNING:
+                break;
+
+            case STOPPED:
+                mDialogCallbacks.onAudioRecordComplete();
+                break;
+
+            default:
+                throw new IllegalArgumentException("Неизвестное значение serviceState: "+serviceState);
+        }
     }
 
     private void setMainButtonState(boolean isRunning) {
