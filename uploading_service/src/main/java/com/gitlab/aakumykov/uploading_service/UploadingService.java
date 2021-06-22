@@ -18,6 +18,7 @@ import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 
 import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 import java.io.File;
 
@@ -125,4 +126,10 @@ public class UploadingService extends IntentService {
                     }
                 });
     }
+
+
+    @Subscribe
+    public void dummySubscribeMethod(DummyEvent dummyEvent) {}
+
+    public static class DummyEvent {}
 }

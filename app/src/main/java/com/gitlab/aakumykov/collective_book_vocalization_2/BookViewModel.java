@@ -3,6 +3,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2;
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.Context;
+import android.net.Uri;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -23,10 +24,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.uploading_service.UploadingService;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -123,7 +126,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @Subscribe
     public void onAudioRecordComplete(AudioRecordCompleteEvent completeEvent) {
 
-        String fileName = completeEvent.getFileName();
+        String filePath = completeEvent.getFilePath();
+        String fileName = Uri.fromFile(new File(filePath)).getLastPathSegment();
 
         for (Sentence sentence : mSelectedSentences) {
             sentence.setFileName(fileName);
@@ -131,6 +135,12 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
         clearSelection();
+
+        UploadingService.startUploadingFile(
+                mAppContext,
+                fileName,
+                filePath
+        );
     }
 
     @Subscribe
