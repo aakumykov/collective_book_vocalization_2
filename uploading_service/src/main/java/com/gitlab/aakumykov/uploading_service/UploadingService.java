@@ -4,6 +4,8 @@ import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.annotation.Nullable;
+
 public class UploadingService extends IntentService {
 
     private static final String ACTION_UPLOAD_FILE = "com.gitlab.aakumykov.uploading_service.action.UPLOAD_FILE";
@@ -29,13 +31,12 @@ public class UploadingService extends IntentService {
         context.startService(intent);
     }
 
+
     @Override
     protected void onHandleIntent(Intent intent) {
 
         if (intent != null) {
-
             final String action = intent.getAction();
-
             if (ACTION_UPLOAD_FILE.equals(action)) {
                 final String fileName = intent.getStringExtra(EXTRA_FILE_NAME);
                 final String filePath = intent.getStringExtra(EXTRA_FILE_PATH);
@@ -44,7 +45,19 @@ public class UploadingService extends IntentService {
         }
     }
 
+    @Override
+    public void onStart(@Nullable Intent intent, int startId) {
+        super.onStart(intent, startId);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+    }
+
     private void uploadFileReal(String fileName, String filePath) {
+
+
 
     }
 }
