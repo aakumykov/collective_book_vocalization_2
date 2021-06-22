@@ -26,11 +26,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.iFilePlay
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.CloseButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueAppearedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.DialogueDismissedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecordButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.SaveButtonClickedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderAppearingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderCloseButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderDisappearingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderSaveButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderStartButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -315,7 +315,7 @@ public class MainPresenter {
 
     // Нажата кнопка записи/воспроизведения диалога записи
     @Subscribe
-    public void onRecordButtonClicked(RecordButtonClickedEvent event) {
+    public void onRecordButtonClicked(RecorderStartButtonEvent event) {
         switch (mRecorderState) {
             case INITIAL:
                 startRecording();
@@ -427,7 +427,7 @@ public class MainPresenter {
 
     // Нажата кнопка закрытия диалога записи
     @Subscribe
-    public void onRecordCloseButtonClicked(CloseButtonClickedEvent event) {
+    public void onRecordCloseButtonClicked(RecorderCloseButtonEvent event) {
 
         switch (mRecorderState) {
             case INITIAL:
@@ -471,7 +471,7 @@ public class MainPresenter {
 
     // Нажата кнопка сохранения записи
     @Subscribe
-    public void onRecordSaveButtonClicked(SaveButtonClickedEvent event) {
+    public void onRecordSaveButtonClicked(RecorderSaveButtonEvent event) {
 
         mRecorderState = eRecorderState.INITIAL;
 
@@ -507,12 +507,12 @@ public class MainPresenter {
 
     // Появление и исчезновение диалога записи
     @Subscribe
-    public void onRecordingDialogueDismissed(DialogueAppearedEvent event) {
+    public void onRecordingDialogueDismissed(RecorderAppearingEvent event) {
         mRecorderState = eRecorderState.INITIAL;
     }
 
     @Subscribe
-    public void onRecordingDialogueDismissed(DialogueDismissedEvent event) {
+    public void onRecordingDialogueDismissed(RecorderDisappearingEvent event) {
         mRecorderState = eRecorderState.HIDDEN;
     }
 

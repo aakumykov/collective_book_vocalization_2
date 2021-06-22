@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import android.Manifest;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -9,13 +10,21 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
-public class MainActivity2 extends AppCompatActivity {
+import org.jetbrains.annotations.NotNull;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
+public class MainActivity2 extends AppCompatActivity
+{
     private static final String TAG = MainActivity2.class.getSimpleName();
+    public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityMain2Binding mViewBinding;
     private BookViewModel mBookViewModel;
     private ToolbarController mToolbarController;
@@ -56,10 +65,10 @@ public class MainActivity2 extends AppCompatActivity {
         int itemId = item.getItemId();
 
         if (R.id.actionArtist == itemId) {
-            showCharacterAssignDialogue();
+            onArtistButtonClicked();
         }
         else if (R.id.actionRecord == itemId) {
-
+            onRecordButtonClicked();
         }
         else if (R.id.actionPlay == itemId) {
 
@@ -70,6 +79,13 @@ public class MainActivity2 extends AppCompatActivity {
 
         return true;
     }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull @NotNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+    }
+
 
 
     // Методы первоначальной настройки
@@ -171,6 +187,13 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
 
+    // Нажата кнопка назначения персонажа
+    private void onArtistButtonClicked() {
+
+        // TODO: прогонять через контроллер
+        showCharacterAssignDialogue();
+    }
+
     private void showCharacterAssignDialogue() {
 
         BookWithNestedObjects bookWithNestedObjects = mBookViewModel.getBookLiveData().getValue();
@@ -188,9 +211,35 @@ public class MainActivity2 extends AppCompatActivity {
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);
     }
 
+
+    // Нажата кнопка записи
+    private void onRecordButtonClicked() {
+
+        // TODO: прогонять через контроллер
+        MainActivity2PermissionsDispatcher.showVocalizationDialogueWithPermissionCheck(this);
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void showVocalizationDialogue() {
+
+        TextVocalizationDialogue textVocalizationDialogue = new TextVocalizationDialogue(
+                mBookViewModel.getRecodringId(),
+                mBookViewModel.getSelectedText()
+        );
+
+        textVocalizationDialogue.show(
+                getSupportFragmentManager(),
+                RECORDING_DIALOGUE_TAG
+        );
+    }
+
+
+    // Разные методы
     private void resendSentenceSelectionEvent() {
         SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
         if (null != sentenceSelectionEvent)
             mToolbarController.processSentenceSelection(sentenceSelectionEvent);
     }
+
+
 }

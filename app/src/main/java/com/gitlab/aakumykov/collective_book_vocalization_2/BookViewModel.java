@@ -14,6 +14,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.OnLifecycleEvent;
 
+import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
+import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
@@ -27,6 +29,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver {
 
@@ -37,15 +40,17 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private String mCurrentBookId;
     private BookWithNestedObjects mCurrentBookWithNestedObjects;
+    private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
+
     private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
-    private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<BookWithNestedObjects> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
+
 
     private interface iBookLoadedCallback {
         void onBookLoaded();
@@ -82,6 +87,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
+    // Подписка на события выделения предложений
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
 
@@ -106,16 +112,31 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Character character = characterSelectedEvent.getCharacter();
 
-        for (Sentence sentence : mSelectedSentences) {
+        for (Sentence sentence : mSelectedSentences)
             sentence.assignCharacter(character);
-            sentence.setSelected(false);
-        }
 
-        mSelectedSentences.clear();
-
-        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
+        clearSelection();
     }
 
+
+    // Подписка на события аудио рекодера
+    @Subscribe
+    public void onAudioRecordComplete(AudioRecordCompleteEvent completeEvent) {
+
+        String fileName = completeEvent.getFileName();
+
+        for (Sentence sentence : mSelectedSentences) {
+            sentence.setFileName(fileName);
+            sentence.setSentenceMode(eSentenceMode.VOCALIZED);
+        }
+
+        clearSelection();
+    }
+
+    @Subscribe
+    public void onAudioRecordCancelled(AudioRecordCancelledEvent cancelledEvent) {
+        Log.d(TAG, "озвучка отменена");
+    }
 
 
     // Публичные методы
@@ -137,6 +158,18 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public LiveData<SentenceSelectionEvent> getSentenceSelectionLiveData() {
         return mSentenceSelectionLiveData;
+    }
+
+
+    public String getRecodringId() {
+        return UUID.randomUUID().toString();
+    }
+
+    public String getSelectedText() {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (Sentence sentence : mSelectedSentences)
+            stringBuilder.append(sentence.getText());
+        return stringBuilder.toString();
     }
 
 
@@ -219,5 +252,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private void sendSentenceSelectionEvent(SentenceSelectionEvent sentenceSelectionEvent) {
         mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
+    }
+
+    private void clearSelection() {
+
+        for (Sentence sentence : mSelectedSentences)
+            sentence.setSelected(false);
+
+        mSelectedSentences.clear();
+
+        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
 }
