@@ -20,11 +20,12 @@ public class AudioRecorderService extends Service {
 
     public static final String FILE_NAME = "FILE_NAME";
 
+    public static final int CHANNEL_NAME_RESOURCE_ID = R.string.CHANNEL_name; // TODO: русский язык
+    public static final String CHANNEL_ID = "service3_notifications";
+
     public static final int NOTIFICATION_ID = 3;
-    public static final String NOTIFICATION_CHANNEL_NAME = "Service-3 notifications"; // TODO: русский язык
-    public static final String NOTIFICATION_CHANNEL_ID = "service3_notifications";
-    private static final String NOTIFICATION_TITLE = "Служба-3";
-    private static final String NOTIFICATION_TEXT = "работает";
+    private static final int NOTIFICATION_TITLE_RESOURCE_ID = R.string.NOTIFICATION_title;
+    private static final int NOTIFICATION_TEXT_RESOURCE_ID = R.string.NOTIFICATION_text;
 
     private MutableLiveData<eServiceState> mServiceStateLiveData;
 
@@ -44,17 +45,17 @@ public class AudioRecorderService extends Service {
 
         NotificationHelper.createNotificationChannel(
                 getApplicationContext(),
-                NOTIFICATION_CHANNEL_ID,
-                NOTIFICATION_CHANNEL_NAME
+                CHANNEL_ID,
+                getString(CHANNEL_NAME_RESOURCE_ID)
         );
 
         startForeground(
                 NOTIFICATION_ID,
                 NotificationHelper.createOngoingNotification(
                         getApplicationContext(),
-                        NOTIFICATION_CHANNEL_ID,
-                        NOTIFICATION_TITLE,
-                        NOTIFICATION_TEXT,
+                        CHANNEL_ID,
+                        getString(NOTIFICATION_TITLE_RESOURCE_ID),
+                        getString(NOTIFICATION_TEXT_RESOURCE_ID),
                         R.drawable.ic_baseline_mic_24
                 )
         );
