@@ -45,4 +45,8 @@ dependencies {
     // Диспетчер разрешений
     implementation "com.github.permissions-dispatcher:permissionsdispatcher:4.8.0"
     annotationProcessor "com.github.permissions-dispatcher:permissionsdispatcher-processor:4.8.0"
+
+    // EventBus
+    implementation 'org.greenrobot:eventbus:3.2.0'
+
 }

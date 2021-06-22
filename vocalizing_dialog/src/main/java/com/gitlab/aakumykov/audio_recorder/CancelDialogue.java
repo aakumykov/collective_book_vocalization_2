@@ -12,8 +12,7 @@ import androidx.fragment.app.DialogFragment;
 public class CancelDialogue extends DialogFragment {
 
     public interface Callbacks {
-        void onRecordCancelYesButtonClicked();
-        void onRecordCancelNoButtonClicked();
+        void onRecordingCancelConfirmed();
     }
 
     private Callbacks mCallbacks;
@@ -30,10 +29,10 @@ public class CancelDialogue extends DialogFragment {
         return new AlertDialog.Builder(getContext())
                 .setTitle(R.string.RECORDING_DIALOGUE_close_confirmation_title)
                 .setPositiveButton(R.string.dialog_button_yes, (dialog, which) -> {
-                    mCallbacks.onRecordCancelYesButtonClicked();
+                    mCallbacks.onRecordingCancelConfirmed();
                 })
                 .setNegativeButton(R.string.dialog_button_no, (dialog, which) -> {
-                    mCallbacks.onRecordCancelNoButtonClicked();
+
                 })
                 .create();
     }

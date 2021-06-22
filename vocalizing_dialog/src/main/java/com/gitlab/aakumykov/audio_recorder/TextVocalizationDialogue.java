@@ -16,13 +16,18 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 
 import com.gitlab.aakumykov.audio_recorder.databinding.DialogueRecordingBinding;
+import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
+import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.util.Optional;
 
 /**
  * Диалог озвучки текста, отображающий текст и органы управления записью звука.
  */
-public class TextVocalizationDialogue extends DialogFragment
+public class TextVocalizationDialogue
+        extends DialogFragment
         implements ServiceConnection, CancelDialogue.Callbacks
 {
     public static final String TAG = TextVocalizationDialogue.class.getSimpleName();
@@ -41,13 +46,18 @@ public class TextVocalizationDialogue extends DialogFragment
     private static final String FILE_NAME = "FILE_NAME";
     private String mFileName;
 
-    private iVocalizationDialogCallbacks mDialogCallbacks;
+    public static final String IS_COMPLETE = "IS_COMPLETE";
+    private boolean mIsComplete = false;
+
+    private EventBus mEventBus;
+
 
     /**
      * Конструктор по умолчанию. Используется системой для воссоздания диалога
      * после поворота экрана. НЕ ПРЕДНАЗНАЧЕН ДЛЯ "РУЧНОГО" ИСПОЛЬЗОВАНИЯ.
      */
     public TextVocalizationDialogue() {
+        commonPreparations();
     }
 
     /**
@@ -59,19 +69,15 @@ public class TextVocalizationDialogue extends DialogFragment
     public TextVocalizationDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText) {
         super();
 
+        commonPreparations();
+
         mFileName = fileNameBase;
         mVocalizedText = vocalizedText;
-
-        setCancelable(false);
     }
 
-    public TextVocalizationDialogue(@NonNull String fileNameBase, @NonNull String vocalizedText, @NonNull iVocalizationDialogCallbacks dialogCallbacks) {
-        super();
+    private void commonPreparations() {
 
-        mFileName = fileNameBase;
-        mVocalizedText = vocalizedText;
-        mDialogCallbacks = dialogCallbacks;
-
+        mEventBus = EventBus.getDefault();
         setCancelable(false);
     }
 
@@ -86,13 +92,22 @@ public class TextVocalizationDialogue extends DialogFragment
 
         restoreInstanceState(savedInstanceState);
 
-        connectRecordCancelDialogue();
+        restoreInterfaceState();
 
-        prepareServiceIntent();
+        connectCancelDialogue();
 
         displayVocalizedText();
 
+        prepareServiceIntent();
+
         bindToService(0);
+    }
+
+    @Override
+    public void onDestroy() {
+
+        mEventBus.unregister(this);
+        super.onDestroy();
     }
 
     @NonNull @Override
@@ -108,6 +123,7 @@ public class TextVocalizationDialogue extends DialogFragment
 
         outState.putString(VOCALIZED_TEXT, mVocalizedText);
         outState.putString(FILE_NAME, mFileName);
+        outState.putBoolean(IS_COMPLETE, mIsComplete);
     }
 
 
@@ -131,15 +147,13 @@ public class TextVocalizationDialogue extends DialogFragment
 
 
     @Override
-    public void onRecordCancelYesButtonClicked() {
+    public void onRecordingCancelConfirmed() {
 
         stopRecordingService();
+
+        mEventBus.post(new AudioRecordCancelledEvent());
+
         dismiss();
-    }
-
-    @Override
-    public void onRecordCancelNoButtonClicked() {
-
     }
 
 
@@ -148,6 +162,7 @@ public class TextVocalizationDialogue extends DialogFragment
         mViewBinding = DialogueRecordingBinding.inflate(requireActivity().getLayoutInflater());
 
         mViewBinding.startButton.setOnClickListener(this::onStartButtonClicked);
+        mViewBinding.saveButton.setOnClickListener(this::onSaveButtonClicked);
         mViewBinding.statusTextView.setOnClickListener(this::onStartButtonClicked);
         mViewBinding.closeWidget.setOnClickListener(this::onCloseButtonClicked);
     }
@@ -172,11 +187,24 @@ public class TextVocalizationDialogue extends DialogFragment
 
     private void restoreInstanceState(@Nullable Bundle savedInstanceState) {
 
-        if (null != savedInstanceState && savedInstanceState.containsKey(FILE_NAME))
-            mFileName = savedInstanceState.getString(FILE_NAME);
+        if (null != savedInstanceState) {
 
-        if (null != savedInstanceState && savedInstanceState.containsKey(VOCALIZED_TEXT))
-            mVocalizedText = savedInstanceState.getString(VOCALIZED_TEXT);
+            if (savedInstanceState.containsKey(FILE_NAME))
+                mFileName = savedInstanceState.getString(FILE_NAME);
+
+            if (savedInstanceState.containsKey(VOCALIZED_TEXT))
+                mVocalizedText = savedInstanceState.getString(VOCALIZED_TEXT);
+
+            if (savedInstanceState.containsKey(IS_COMPLETE))
+                mIsComplete = savedInstanceState.getBoolean(IS_COMPLETE);
+
+        }
+    }
+
+    private void restoreInterfaceState() {
+        mViewBinding.saveButton.setVisibility(
+                (mIsComplete) ? View.VISIBLE : View.GONE
+        );
     }
 
 
@@ -187,6 +215,14 @@ public class TextVocalizationDialogue extends DialogFragment
             startRecordingService(100);
         else
             stopRecordingService();
+    }
+
+    // Кнопка сохранения записи
+    private void onSaveButtonClicked(View view) {
+
+        mEventBus.post(new AudioRecordCompleteEvent(mFileName));
+
+        dismiss();
     }
 
     // Кнопка закрытия диалога записи
@@ -252,7 +288,6 @@ public class TextVocalizationDialogue extends DialogFragment
 
         changeMainButtonState(serviceState);
         showHideSaveButton(serviceState);
-        triggerCallback(serviceState);
     }
 
     private void changeMainButtonState(eServiceState serviceState) {
@@ -287,11 +322,13 @@ public class TextVocalizationDialogue extends DialogFragment
         switch (serviceState) {
             case STOPPED:
                 mViewBinding.saveButton.setVisibility(View.VISIBLE);
+                mIsComplete = true;
                 break;
 
             case INITIAL:
             case RUNNING:
                 mViewBinding.saveButton.setVisibility(View.GONE);
+                mIsComplete = false;
                 break;
         }
     }
@@ -308,7 +345,6 @@ public class TextVocalizationDialogue extends DialogFragment
                 break;
 
             case STOPPED:
-                mDialogCallbacks.onAudioRecordComplete();
                 break;
 
             default:
@@ -325,7 +361,7 @@ public class TextVocalizationDialogue extends DialogFragment
         return requireActivity().getApplicationContext();
     }
 
-    private void connectRecordCancelDialogue() {
+    private void connectCancelDialogue() {
 
         mCancelDialogue = (CancelDialogue) requireActivity()
                 .getSupportFragmentManager().findFragmentByTag(CANCEL_DIALOGUE_TAG);
@@ -335,5 +371,4 @@ public class TextVocalizationDialogue extends DialogFragment
 
         mCancelDialogue.setCallbacks(this);
     }
-
 }
