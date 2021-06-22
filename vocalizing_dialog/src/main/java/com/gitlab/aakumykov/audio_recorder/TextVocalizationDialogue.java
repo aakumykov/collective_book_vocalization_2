@@ -250,11 +250,12 @@ public class TextVocalizationDialogue extends DialogFragment
 
     private void onServiceStateChanged(eServiceState serviceState) {
 
-        displayServiceState(serviceState);
+        changeMainButtonState(serviceState);
+        showHideSaveButton(serviceState);
         triggerCallback(serviceState);
     }
 
-    private void displayServiceState(eServiceState serviceState) {
+    private void changeMainButtonState(eServiceState serviceState) {
 
         int stateResourceId = -1;
 
@@ -272,9 +273,27 @@ public class TextVocalizationDialogue extends DialogFragment
                 throw new IllegalArgumentException("Неизвестное значение serviceState: "+serviceState);
         }
 
-        setMainButtonState(eServiceState.RUNNING.equals(serviceState));
+        int imageResourceId = (eServiceState.RUNNING.equals(serviceState)) ?
+                R.drawable.ic_baseline_pause_24 :
+                R.drawable.ic_baseline_mic_24;
+
+        mViewBinding.startButton.setImageResource(imageResourceId);
 
         mViewBinding.statusTextView.setText(stateResourceId);
+    }
+
+    private void showHideSaveButton(eServiceState serviceState) {
+
+        switch (serviceState) {
+            case STOPPED:
+                mViewBinding.saveButton.setVisibility(View.VISIBLE);
+                break;
+
+            case INITIAL:
+            case RUNNING:
+                mViewBinding.saveButton.setVisibility(View.GONE);
+                break;
+        }
     }
 
     private void triggerCallback(eServiceState serviceState) {
@@ -295,15 +314,6 @@ public class TextVocalizationDialogue extends DialogFragment
             default:
                 throw new IllegalArgumentException("Неизвестное значение serviceState: "+serviceState);
         }
-    }
-
-    private void setMainButtonState(boolean isRunning) {
-
-        int imageResourceId = (isRunning) ?
-                R.drawable.ic_baseline_pause_24 :
-                R.drawable.ic_baseline_mic_24;
-
-        mViewBinding.startButton.setImageResource(imageResourceId);
     }
 
     private Optional<Context> getTheContext() {
