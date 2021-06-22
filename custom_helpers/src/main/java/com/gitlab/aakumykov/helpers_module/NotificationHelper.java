@@ -16,7 +16,7 @@ public class NotificationHelper {
     public static void createNotificationChannel(
             @NonNull Context context,
             @NonNull String channelId,
-            int channelName
+            int channelNameResourceId
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
@@ -25,7 +25,7 @@ public class NotificationHelper {
 
             notificationManager.createNotificationChannel(new NotificationChannel(
                     channelId,
-                    context.getString(channelName),
+                    context.getString(channelNameResourceId),
                     NotificationManager.IMPORTANCE_DEFAULT
             ));
         }
@@ -34,8 +34,8 @@ public class NotificationHelper {
     public static Notification createNotification(
             @NonNull Context context,
             @NonNull String channelId,
-            int titleStringResourceId,
-            int textStringResourceId,
+            int titleResourceId,
+            int textResourceId,
             int smallIconDrawableResourceId
     ) {
         return new NotificationCompat.Builder(
@@ -43,8 +43,8 @@ public class NotificationHelper {
                 channelId
         )
                 .setSmallIcon(smallIconDrawableResourceId)
-                .setContentTitle(context.getString(titleStringResourceId))
-                .setContentText(context.getString(textStringResourceId))
+                .setContentTitle(context.getString(titleResourceId))
+                .setContentText(context.getString(textResourceId))
                 .build();
     }
 }
