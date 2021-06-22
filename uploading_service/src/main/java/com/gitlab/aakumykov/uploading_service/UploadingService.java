@@ -1,0 +1,50 @@
+package com.gitlab.aakumykov.uploading_service;
+
+import android.app.IntentService;
+import android.content.Context;
+import android.content.Intent;
+
+public class UploadingService extends IntentService {
+
+    private static final String ACTION_UPLOAD_FILE = "com.gitlab.aakumykov.uploading_service.action.UPLOAD_FILE";
+
+    private static final String EXTRA_FILE_NAME = "com.gitlab.aakumykov.uploading_service.extra.FILE_NAME";
+    private static final String EXTRA_FILE_PATH = "com.gitlab.aakumykov.uploading_service.extra.FILE_PATH";
+
+
+    public UploadingService() {
+        super(UploadingService.class.getSimpleName());
+    }
+
+
+    public static void startUploadingFile(Context context, String fileName, String filePath) {
+
+        Intent intent = new Intent(context, UploadingService.class);
+
+        intent.setAction(ACTION_UPLOAD_FILE);
+
+        intent.putExtra(EXTRA_FILE_NAME, fileName);
+        intent.putExtra(EXTRA_FILE_PATH, filePath);
+
+        context.startService(intent);
+    }
+
+    @Override
+    protected void onHandleIntent(Intent intent) {
+
+        if (intent != null) {
+
+            final String action = intent.getAction();
+
+            if (ACTION_UPLOAD_FILE.equals(action)) {
+                final String fileName = intent.getStringExtra(EXTRA_FILE_NAME);
+                final String filePath = intent.getStringExtra(EXTRA_FILE_PATH);
+                uploadFileReal(fileName, filePath);
+            }
+        }
+    }
+
+    private void uploadFileReal(String fileName, String filePath) {
+
+    }
+}
