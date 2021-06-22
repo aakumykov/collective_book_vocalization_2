@@ -16,7 +16,7 @@ public class NotificationHelper {
     public static void createNotificationChannel(
             @NonNull Context context,
             @NonNull String channelId,
-            @NonNull String channelName
+            int channelName
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
@@ -25,7 +25,7 @@ public class NotificationHelper {
 
             notificationManager.createNotificationChannel(new NotificationChannel(
                     channelId,
-                    channelName,
+                    context.getString(channelName),
                     NotificationManager.IMPORTANCE_DEFAULT
             ));
         }
@@ -34,8 +34,8 @@ public class NotificationHelper {
     public static Notification createOngoingNotification(
             @NonNull Context context,
             @NonNull String channelId,
-            @NonNull String title,
-            @NonNull String text,
+            int titleStringResourceId,
+            int textStringResourceId,
             int smallIconDrawableResourceId
     ) {
         return new NotificationCompat.Builder(
@@ -43,10 +43,8 @@ public class NotificationHelper {
                 channelId
         )
                 .setSmallIcon(smallIconDrawableResourceId)
-                .setContentTitle(title)
-                .setContentText(text)
-//                .setSubText("работает")
-//                .setProgress(0, 100, true)
+                .setContentTitle(context.getString(titleStringResourceId))
+                .setContentText(context.getString(textStringResourceId))
                 .build();
     }
 }
