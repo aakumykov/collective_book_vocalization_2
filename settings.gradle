@@ -2,4 +2,4 @@ include ':app'
 rootProject.name = "CollectiveBookVocalization2"
 include ':vocalizing_dialog'
 include ':uploading_service'
-include ':helpers_module'
+include ':custom_helpers'

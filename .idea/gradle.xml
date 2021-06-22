@@ -12,7 +12,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/helpers_module" />
+            <option value="$PROJECT_DIR$/custom_helpers" />
             <option value="$PROJECT_DIR$/uploading_service" />
             <option value="$PROJECT_DIR$/vocalizing_dialog" />
           </set>

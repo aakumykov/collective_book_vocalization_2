@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.audio_recorder;
+package com.gitlab.aakumykov.helpers_module;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -35,13 +35,14 @@ public class NotificationHelper {
             @NonNull Context context,
             @NonNull String channelId,
             @NonNull String title,
-            @NonNull String text
+            @NonNull String text,
+            int smallIconDrawableResourceId
     ) {
         return new NotificationCompat.Builder(
                 context,
                 channelId
         )
-                .setSmallIcon(R.drawable.ic_baseline_mic_24)
+                .setSmallIcon(smallIconDrawableResourceId)
                 .setContentTitle(title)
                 .setContentText(text)
 //                .setSubText("работает")

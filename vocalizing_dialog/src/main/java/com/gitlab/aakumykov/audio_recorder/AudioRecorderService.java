@@ -10,6 +10,8 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.gitlab.aakumykov.helpers_module.NotificationHelper;
+
 import java.io.IOException;
 
 public class AudioRecorderService extends Service {
@@ -52,7 +54,8 @@ public class AudioRecorderService extends Service {
                         getApplicationContext(),
                         NOTIFICATION_CHANNEL_ID,
                         NOTIFICATION_TITLE,
-                        NOTIFICATION_TEXT
+                        NOTIFICATION_TEXT,
+                        R.drawable.ic_baseline_mic_24
                 )
         );
     }
