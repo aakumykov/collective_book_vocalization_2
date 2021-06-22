@@ -31,7 +31,7 @@ public class NotificationHelper {
         }
     }
 
-    public static Notification createOngoingNotification(
+    public static Notification createNotification(
             @NonNull Context context,
             @NonNull String channelId,
             int titleStringResourceId,

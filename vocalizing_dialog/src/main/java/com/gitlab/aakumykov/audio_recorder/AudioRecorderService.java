@@ -48,7 +48,7 @@ public class AudioRecorderService extends Service {
 
         startForeground(
                 NOTIFICATION_ID,
-                NotificationHelper.createOngoingNotification(
+                NotificationHelper.createNotification(
                         getApplicationContext(),
                         CHANNEL_ID,
                         R.string.NOTIFICATION_title,
