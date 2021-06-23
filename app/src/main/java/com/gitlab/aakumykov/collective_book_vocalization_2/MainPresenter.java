@@ -31,6 +31,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.ev
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderDisappearingEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderSaveButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderStartButtonEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BookDao;
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;

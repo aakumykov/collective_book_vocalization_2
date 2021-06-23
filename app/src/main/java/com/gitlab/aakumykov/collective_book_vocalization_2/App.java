@@ -4,6 +4,8 @@ import android.app.Application;
 
 import androidx.room.Room;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksDatabase;
+
 public class App extends Application {
 
     private static App self;
