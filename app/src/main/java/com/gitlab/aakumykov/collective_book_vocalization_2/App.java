@@ -31,7 +31,8 @@ public class App extends Application {
                 .allowMainThreadQueries()
                 .fallbackToDestructiveMigrationOnDowngrade()
                 .addMigrations(
-                        BooksDatabase.MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE
+                        BooksDatabase.MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE,
+                        BooksDatabase.MIGRATION_2_3_ADD_GROUP_ID_TO_SENTENCE
                 )
                 .build();
     }

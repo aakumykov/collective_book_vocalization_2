@@ -25,7 +25,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
-import com.gitlab.aakumykov.uploading_service.UploadingService;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -130,18 +129,29 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         String filePath = completeEvent.getFilePath();
         String fileName = Uri.fromFile(new File(filePath)).getLastPathSegment();
 
+        String recordId = (mSelectedSentences.size() == 1) ?
+                mSelectedSentences.get(0).getId() :
+                UUID.randomUUID().toString();
+
+        String groupId = (mSelectedSentences.size() > 1) ? UUID.randomUUID().toString() : null;
+
         for (Sentence sentence : mSelectedSentences) {
             sentence.setFileName(fileName);
             sentence.setSentenceMode(eSentenceMode.VOCALIZED);
+            sentence.setRecordId(recordId);
+            sentence.setGroupId(groupId);
         }
 
         clearSelection();
 
-        UploadingService.startUploadingFile(
+
+
+
+        /*UploadingService.startUploadingFile(
                 mAppContext,
                 UUID.randomUUID().toString(),
                 filePath
-        );
+        );*/
     }
 
     @Subscribe

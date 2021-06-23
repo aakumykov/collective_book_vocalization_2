@@ -26,6 +26,9 @@ public class Sentence {
     @Nullable
     private String recordId;
 
+    @Nullable
+    private String groupId;
+
     @NonNull
     private final String text;
 
@@ -183,5 +186,14 @@ public class Sentence {
     @Nullable
     public String getRecordId() {
         return recordId;
+    }
+
+    public void setGroupId(@Nullable String groupId) {
+        this.groupId = groupId;
+    }
+
+    @Nullable
+    public String getGroupId() {
+        return groupId;
     }
 }
