@@ -22,7 +22,7 @@ public class AudioRecorderService extends Service {
 
     public static final String CHANNEL_ID = "service3_notifications";
 
-    public static final int NOTIFICATION_ID = 3;
+    private static final int FOREGROUND_NOTIFICATION_ID = 1;//View.generateViewId();
 
     private MutableLiveData<eServiceState> mServiceStateLiveData;
 
@@ -47,7 +47,7 @@ public class AudioRecorderService extends Service {
         );
 
         startForeground(
-                NOTIFICATION_ID,
+                FOREGROUND_NOTIFICATION_ID,
                 NotificationHelper.createNotification(
                         getApplicationContext(),
                         CHANNEL_ID,
@@ -73,6 +73,8 @@ public class AudioRecorderService extends Service {
         super.onDestroy();
 
         stopRecording();
+
+        stopForeground(true);
     }
 
     @Override

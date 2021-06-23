@@ -138,7 +138,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         UploadingService.startUploadingFile(
                 mAppContext,
-                fileName,
+                UUID.randomUUID().toString(),
                 filePath
         );
     }
