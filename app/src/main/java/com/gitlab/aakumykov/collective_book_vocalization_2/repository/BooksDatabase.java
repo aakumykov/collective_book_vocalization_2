@@ -1,13 +1,16 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
-        version = 1,
+        version = 2,
         entities = {
                 Book.class,
                 Sentence.class
@@ -17,5 +20,10 @@ public abstract class BooksDatabase extends RoomDatabase {
 
     public abstract BookDao getBookDao();
 
-
+    public static Migration MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE = new Migration(1,2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE sentences ADD COLUMN recordId TEXT");
+        }
+    };
 }

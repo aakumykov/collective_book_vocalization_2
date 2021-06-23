@@ -23,6 +23,9 @@ public class Sentence {
     @NonNull
     private final String bookId;
 
+    @Nullable
+    private String recordId;
+
     @NonNull
     private final String text;
 
@@ -160,8 +163,9 @@ public class Sentence {
     }
 
     public void setRecordedFileName(String recordedFileName) {
-        sentenceMode = eSentenceMode.VOCALIZED;
-        fileName = recordedFileName;
+
+        /*sentenceMode = eSentenceMode.VOCALIZED;
+        fileName = recordedFileName;*/
     }
 
     public String getFileName() {
@@ -170,5 +174,14 @@ public class Sentence {
 
     public void setVocalizedInGroup(boolean b) {
         vocalizedInGroup = b;
+    }
+
+    public void setRecordId(@NonNull String recordId) {
+        this.recordId = recordId;
+    }
+
+    @Nullable
+    public String getRecordId() {
+        return recordId;
     }
 }
