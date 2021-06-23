@@ -77,10 +77,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             displayCurrentBook();
         }
         else {
-            if (mBooksRepository.hasBook(mCurrentBookId))
-                readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
-            else
-                loadBookFromResource(mCurrentBookId, this::displayCurrentBook);
+            if (!mBooksRepository.hasBook(mCurrentBookId))
+                loadBookFromResource(mCurrentBookId);
+
+            readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
         }
     }
 
@@ -202,7 +202,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         bookLoadedCallback.onBookLoaded();
     }
 
-    private void loadBookFromResource(@NonNull String mBookId, iBookLoadedCallback bookLoadedCallback) {
+    private void loadBookFromResource(@NonNull String mBookId) {
 
         Log.d(TAG, "loadBookFromResource()");
 
@@ -228,8 +228,6 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         book.setSentenceList(sentenceList);
 
         mBooksRepository.addBook(book);
-
-        bookLoadedCallback.onBookLoaded();
     }
 
     private void sendErrorMsg(ErrorMsg errorMsg) {
