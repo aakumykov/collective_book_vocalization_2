@@ -86,25 +86,38 @@ public class TextProcessor {
 
             int textPieceStart = 0;
 
+            int counter = 0;
+
             for (Delimiter delimiter : delimiterList) {
                 String textPiece = textLine.substring(textPieceStart, delimiter.getStart());
                 textPiece += delimiter.getRestoringString();
-                sentenceList.add(new Sentence(
+
+                Sentence sentence = new Sentence(
                         UUID.randomUUID().toString(),
                         bookId,
                         textPiece,
                         (0 == textPieceStart)
-                ));
+                );
+
+                sentence.setOrderNum(counter++);
+
+                sentenceList.add(sentence);
                 textPieceStart = delimiter.getEnd();
             }
 
+
             String endTextPiece = textLine.substring(textPieceStart);
-            sentenceList.add(new Sentence(
+
+            Sentence sentence = new Sentence(
                     UUID.randomUUID().toString(),
                     bookId,
                     endTextPiece,
                     (0 == textPieceStart)
-            ));
+            );
+
+            sentence.setOrderNum(counter);
+
+            sentenceList.add(sentence);
         }
 
         return sentenceList;

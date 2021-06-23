@@ -47,12 +47,20 @@ public class Sentence {
     @Exclude @Ignore
     private int index = -1;
 
+    @Ignore @Exclude
+    private int orderNum;
+
     private final boolean isNewParagraph;
 
     private boolean vocalizedInGroup = false;
 
 
-    public Sentence(@NotNull String id, @NotNull String bookId, @NotNull String text, boolean isNewParagraph) {
+    public Sentence(
+            @NotNull String id,
+            @NotNull String bookId,
+            @NotNull String text,
+            boolean isNewParagraph
+    ) {
         this.id = id;
         this.bookId = bookId;
         this.text = text;
@@ -195,5 +203,13 @@ public class Sentence {
     @Nullable
     public String getGroupId() {
         return groupId;
+    }
+
+    public int getOrderNum() {
+        return orderNum;
+    }
+
+    public void setOrderNum(int orderNum) {
+        this.orderNum = orderNum;
     }
 }
