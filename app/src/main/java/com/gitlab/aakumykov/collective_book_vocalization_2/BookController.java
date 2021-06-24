@@ -44,7 +44,7 @@ public class BookController implements LifecycleObserver {
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData;
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData;
-    private final MutableLiveData<BookRelation> mBookLiveData;
+    private final MutableLiveData<Book> mBookLiveData;
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData;
 
 
@@ -176,13 +176,13 @@ public class BookController implements LifecycleObserver {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        BookRelation bookRelation = mBooksRepository.getBookWithNestedObjects(mBookId);
-        if (null == bookRelation) {
+        Book book = mBooksRepository.getBook(mBookId);
+        if (null == book) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
 
-        mBookLiveData.postValue(bookRelation);
+        mBookLiveData.postValue(book);
     }
 
 
@@ -203,7 +203,7 @@ public class BookController implements LifecycleObserver {
         return mErrorMessageLiveData;
     }
 
-    public LiveData<BookRelation> getBookLiveData() {
+    public LiveData<Book> getBookLiveData() {
         return mBookLiveData;
     }
 

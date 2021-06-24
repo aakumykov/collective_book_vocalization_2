@@ -136,9 +136,9 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // Методы реагирования на LiveData
-    private void onBookLiveData(BookRelation bookRelation) {
+    private void onBookLiveData(Book book) {
         hideProgressMessage();
-        displayBook(bookRelation);
+        displayBook(book);
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
@@ -182,11 +182,11 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // "Главный" метод отображения книги
-    private void displayBook(@NonNull BookRelation bookRelation) {
+    private void displayBook(@NonNull Book book) {
 
-        setTitle(bookRelation.getBook().getTitle());
+        setTitle(book.getTitle());
 
-        mTextDisplayController.displaySentenceList(bookRelation.getSentenceList());
+        mTextDisplayController.displaySentenceList(book.getSentenceList());
     }
 
 
@@ -199,16 +199,16 @@ public class MainActivity2 extends AppCompatActivity
 
     private void showCharacterAssignDialogue() {
 
-        BookRelation bookRelation = mBookViewModel.getBookLiveData().getValue();
+        Book book = mBookViewModel.getBookLiveData().getValue();
 
-        if (null == bookRelation) {
+        if (null == book) {
             showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
             return;
         }
 
         CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
-                bookRelation.getBook().getId(),
-                bookRelation.getBook().getCharactersList()
+                book.getId(),
+                book.getCharactersList()
         );
 
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);

@@ -48,7 +48,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final Context mAppContext;
 
     private String mCurrentBookId;
-    private BookRelation mCurrentBookRelation;
+    private Book mCurrentBook;
     private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
@@ -57,7 +57,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
-    private final MutableLiveData<BookRelation> mBookLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Book> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
 
 
@@ -144,7 +144,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
             mBooksRepository.addHero(hero);
 
-            mCurrentBookRelation.getBook().addHero(hero);
+            mCurrentBook.addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
         }
@@ -223,7 +223,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         return mErrorMessageLiveData;
     }
 
-    public LiveData<BookRelation> getBookLiveData() {
+    public LiveData<Book> getBookLiveData() {
         return mBookLiveData;
     }
 
@@ -246,15 +246,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     // Частные методы
     private void displayCurrentBook() {
-        mBookLiveData.postValue(mCurrentBookRelation);
+        mBookLiveData.postValue(mCurrentBook);
     }
 
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        mCurrentBookRelation = mBooksRepository.getBookWithNestedObjects(bookId);
-        if (null == mCurrentBookRelation) {
+        mCurrentBook = mBooksRepository.getBook(bookId);
+        if (null == mCurrentBook) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
@@ -316,7 +316,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return new MultipleSentenceSelectionEvent(
                     GroupSelectionModeDetector.detectGroupMode(
                             mSelectedSentences,
-                            mCurrentBookRelation.getSentenceList()
+                            mCurrentBook.getSentenceList()
                     )
             );
         }
@@ -333,7 +333,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mSelectedSentences.clear();
 
-        mBookLiveData.postValue(mCurrentBookRelation);
+        mBookLiveData.postValue(mCurrentBook);
     }
 
 

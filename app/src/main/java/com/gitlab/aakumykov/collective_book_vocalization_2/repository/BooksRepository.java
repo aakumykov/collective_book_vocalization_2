@@ -9,8 +9,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
-import org.jetbrains.annotations.NotNull;
-
 public class BooksRepository implements iBooksRepository {
 
     private static BooksRepository sOurInstance;
@@ -42,8 +40,23 @@ public class BooksRepository implements iBooksRepository {
 
     @Override
     public boolean hasBook(@NonNull String bookId) {
-        @Nullable Book book = getBook(bookId);
-        return (null != book);
+        return (null != mBookDao.getBookRelation(bookId));
+    }
+
+    @Nullable
+    public Book getBook(@NonNull String bookId) {
+
+        @Nullable BookRelation bookRelation = mBookDao.getBookRelation(bookId);
+        if (null == bookRelation)
+            return null;
+
+        Book book = bookRelation.getBook();
+
+        book.setSentenceList(bookRelation.getSentenceList());
+
+//        book.setHeroList(bookRelation.getHeroList());
+
+        return book;
     }
 
 
@@ -69,14 +82,4 @@ public class BooksRepository implements iBooksRepository {
     }
 
 
-    @Nullable @Override
-    public BookRelation getBookWithNestedObjects(@NonNull @NotNull String bookId) {
-        return mBookDao.getBookWithNestedObjects(bookId);
-    }
-
-
-    @Nullable
-    private Book getBook(@NonNull String bookId) {
-        return mBookDao.getBookById(bookId);
-    }
 }

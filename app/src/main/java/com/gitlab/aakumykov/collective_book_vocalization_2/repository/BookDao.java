@@ -42,7 +42,7 @@ public abstract class BookDao {
     public abstract Book getBookById(String bookId);
 
     @Query("SELECT * FROM books WHERE id = :bookId")
-    public abstract BookRelation getBookWithNestedObjects(String bookId);
+    public abstract BookRelation getBookRelation(String bookId);
 
     @Update
     public abstract void updateSentence(Sentence sentence);
