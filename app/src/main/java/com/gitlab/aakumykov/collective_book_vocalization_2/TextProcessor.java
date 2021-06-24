@@ -18,43 +18,49 @@ public class TextProcessor {
 
     public static List<Sentence> splitTextToSentences(String rawText, @NonNull String bookId) {
 
-        List<DialogPattern> dialogPatternList = new ArrayList<>();
-        dialogPatternList.add(new DialogPattern(",", "@DIALOG_COMMA@"));
-        dialogPatternList.add(new DialogPattern(".", "@DIALOG_DOT@"));
-        dialogPatternList.add(new DialogPattern("?", "@DIALOG_QUESTION@"));
-        dialogPatternList.add(new DialogPattern("!", "@DIALOG_ACCENT@"));
+        List<DialogPattern> allDialogPatterns = new ArrayList<>();
+        allDialogPatterns.add(new DialogPattern(",", "@DIALOG_COMMA@"));
+        allDialogPatterns.add(new DialogPattern(".", "@DIALOG_DOT@"));
+        allDialogPatterns.add(new DialogPattern("?", "@DIALOG_QUESTION@"));
+        allDialogPatterns.add(new DialogPattern("!", "@DIALOG_ACCENT@"));
 
-        List<SentencePattern> sentencePatternList = new ArrayList<>();
-        sentencePatternList.add(new SentencePattern(".", "@SENTENCE_DOT@"));
-        sentencePatternList.add(new SentencePattern("!", "@SENTENCE_ACCENT@"));
-        sentencePatternList.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
-        sentencePatternList.add(new SentencePattern(":", "@SENTENCE_COLON@"));
+        List<SentencePattern> allSentencePatterns = new ArrayList<>();
+        allSentencePatterns.add(new SentencePattern(".", "@SENTENCE_DOT@"));
+        allSentencePatterns.add(new SentencePattern("!", "@SENTENCE_ACCENT@"));
+        allSentencePatterns.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
+        allSentencePatterns.add(new SentencePattern(":", "@SENTENCE_COLON@"));
 
-        String[] lines = rawText.split(RawTextLoader.PARAGRAPH_DELIMITER);
+        String[] bookAsRawLines = rawText.split(RawTextLoader.PARAGRAPH_DELIMITER);
+
         List<Sentence> sentenceList = new ArrayList<>();
 
-        for (String textLine : lines) {
+        int orderCounter = 0;
 
-            // Заменяю
-            for (DialogPattern dialogPattern : dialogPatternList)
-                textLine = textLine.replaceAll(dialogPattern.getPattern(), dialogPattern.getReplacementString());
+        /* Разбиваю строки (фактически, параграфы) на предложения, а предложения с диалогами на
+           "диалоговые" части. */
+        for (String rawTextLine : bookAsRawLines) {
 
-            for (SentencePattern sentencePattern : sentencePatternList)
-                textLine = textLine.replaceAll(sentencePattern.getPattern(), sentencePattern.getReplacementString());
+            // Заменяю разделители на временные заглушки
+            for (DialogPattern dialogPattern : allDialogPatterns)
+                rawTextLine = rawTextLine.replaceAll(dialogPattern.getPattern(), dialogPattern.getReplacementString());
 
-            // Нахожу позиции
-            List<Delimiter> delimiterList = new ArrayList<>();
+            for (SentencePattern sentencePattern : allSentencePatterns)
+                rawTextLine = rawTextLine.replaceAll(sentencePattern.getPattern(), sentencePattern.getReplacementString());
 
-//        findDelimiterPositions()
-            for (DialogPattern dialogPattern : dialogPatternList) {
+            // Сохраняю позиции заглушек ...
+            List<Delimiter> allDelimiters = new ArrayList<>();
+
+            // ... разделителей диалогов
+            for (DialogPattern dialogPattern : allDialogPatterns) {
+
                 String replacementSearchPattern = "(" + dialogPattern.getReplacementString() + ")";
 
-                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(textLine);
+                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(rawTextLine);
 
                 while (matcher.find()) {
                     int start = matcher.start();
                     int end = matcher.end();
-                    delimiterList.add(new Delimiter(
+                    allDelimiters.add(new Delimiter(
                             start,
                             end,
                             dialogPattern.getReplacementString(),
@@ -63,15 +69,16 @@ public class TextProcessor {
                 }
             }
 
-            for (SentencePattern pattern : sentencePatternList) {
+            // ... разделителей предложений
+            for (SentencePattern pattern : allSentencePatterns) {
                 String replacementSearchPattern = "(" + pattern.getReplacementString() + ")";
 
-                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(textLine);
+                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(rawTextLine);
 
                 while (matcher.find()) {
                     int start = matcher.start();
                     int end = matcher.end();
-                    delimiterList.add(new Delimiter(
+                    allDelimiters.add(new Delimiter(
                             start,
                             end,
                             pattern.getReplacementString(),
@@ -80,42 +87,45 @@ public class TextProcessor {
                 }
             }
 
+            // Выделяю кусочки текста (предложения и части диалогов), ориентируясь на разделители.
+            Collections.sort(allDelimiters);
 
-            // Выделяю кусочки текста с соответствующими окончаниями
-            Collections.sort(delimiterList);
+            int startOfTextPiece = 0;
 
-            int textPieceStart = 0;
+            for (Delimiter delimiter : allDelimiters) {
 
-            int counter = 0;
+                String textPiece = rawTextLine.substring(startOfTextPiece, delimiter.getStart());
 
-            for (Delimiter delimiter : delimiterList) {
-                String textPiece = textLine.substring(textPieceStart, delimiter.getStart());
-                textPiece += delimiter.getRestoringString();
+                textPiece += delimiter.getOriginalEnding();
+
+                boolean isNewParagraph = (0 == startOfTextPiece);
 
                 Sentence sentence = new Sentence(
                         UUID.randomUUID().toString(),
                         bookId,
                         textPiece,
-                        (0 == textPieceStart)
+                        isNewParagraph
                 );
 
-                sentence.setOrderNum(counter++);
+                sentence.setOrderNum(orderCounter++);
 
                 sentenceList.add(sentence);
-                textPieceStart = delimiter.getEnd();
+
+                startOfTextPiece = delimiter.getEnd();
             }
 
 
-            String endTextPiece = textLine.substring(textPieceStart);
+            // Последний кусочек каждой строки обрабатывается отдельно
+            String endTextPiece = rawTextLine.substring(startOfTextPiece);
 
             Sentence sentence = new Sentence(
                     UUID.randomUUID().toString(),
                     bookId,
                     endTextPiece,
-                    (0 == textPieceStart)
+                    (0 == startOfTextPiece)
             );
 
-            sentence.setOrderNum(counter);
+            sentence.setOrderNum(orderCounter++);
 
             sentenceList.add(sentence);
         }
@@ -209,7 +219,7 @@ public class TextProcessor {
             return mDelimiterString;
         }
 
-        public String getRestoringString() {
+        public String getOriginalEnding() {
             return mRestoringString;
         }
 

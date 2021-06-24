@@ -146,7 +146,10 @@ public class Sentence {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
-        stringBuilder.append("isSelected: ");
+        stringBuilder.append("order: ");
+        stringBuilder.append(orderNum);
+
+        stringBuilder.append(", isSelected: ");
         stringBuilder.append(isSelected);
 
         stringBuilder.append(", character: ");
@@ -186,6 +189,7 @@ public class Sentence {
         vocalizedInGroup = b;
     }
 
+
     public void setRecordId(@NonNull String recordId) {
         this.recordId = recordId;
     }
@@ -194,6 +198,7 @@ public class Sentence {
     public String getRecordId() {
         return recordId;
     }
+
 
     public void setGroupId(@Nullable String groupId) {
         this.groupId = groupId;
@@ -204,11 +209,12 @@ public class Sentence {
         return groupId;
     }
 
-    public int getOrderNum() {
-        return orderNum;
-    }
 
     public void setOrderNum(int orderNum) {
         this.orderNum = orderNum;
+    }
+
+    public int getOrderNum() {
+        return orderNum;
     }
 }

@@ -31,6 +31,8 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -104,6 +106,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         else {
             sentence.setSelected(true);
             mSelectedSentences.add(sentence);
+
+            Collections.sort(mSelectedSentences, new Comparator<Sentence>() {
+                @Override
+                public int compare(Sentence sentence1, Sentence sentence2) {
+                    return sentence1.getOrderNum() - sentence2.getOrderNum();
+                }
+            });
         }
 
         // Отправка сигнала
