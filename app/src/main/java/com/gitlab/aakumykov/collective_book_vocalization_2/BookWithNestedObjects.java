@@ -15,6 +15,9 @@ public class BookWithNestedObjects {
     @Relation(entity = Sentence.class, entityColumn = "bookId", parentColumn = "id")
     private List<Sentence> mSentenceList;
 
+    @Relation(entity = Hero.class, entityColumn = "bookId", parentColumn = "id")
+    private List<Hero> mHeroList;
+
 
     public void setBook(Book book) {
         this.book = book;
@@ -31,5 +34,14 @@ public class BookWithNestedObjects {
 
     public List<Sentence> getSentenceList() {
         return mSentenceList;
+    }
+
+
+    public List<Hero> getHeroList() {
+        return mHeroList;
+    }
+
+    public void setHeroList(List<Hero> heroList) {
+        mHeroList = heroList;
     }
 }
