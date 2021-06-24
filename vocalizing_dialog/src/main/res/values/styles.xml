@@ -14,10 +14,7 @@
 
     <style name="vocalization_dialogue_header">
         <item name="android:textSize">18sp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">12dp</item>
+        <item name="android:padding">8dp</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@color/vocalization_dialogue_bg</item>
     </style>
