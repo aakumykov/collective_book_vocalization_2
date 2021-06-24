@@ -46,9 +46,6 @@ public class Sentence {
     @Exclude @Nullable
     private String fileName;
 
-    @Exclude @Ignore
-    private int index = -1;
-
     private final boolean isNewParagraph;
 
     private boolean vocalizedInGroup = false;
@@ -111,15 +108,6 @@ public class Sentence {
 
     public void setSelected(boolean isSelected) {
         this.isSelected = isSelected;
-    }
-
-
-    public int getIndex() {
-        return index;
-    }
-
-    public void setIndex(int index) {
-        this.index = index;
     }
 
 
