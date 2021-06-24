@@ -75,7 +75,7 @@ public class Book {
     }
 
 
-    public void addCharacter(Hero hero) throws CharacterNameException {
+    public void addHero(Hero hero) throws CharacterNameException {
 
         if (TextUtils.isEmpty(hero.getName()))
             throw new CharacterNameIsEmptyException();

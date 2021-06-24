@@ -2,15 +2,15 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 
-public class AddNewCharacterRequestEvent {
+public class NewBookHeroAddingEvent {
 
     private Hero mName;
 
-    public AddNewCharacterRequestEvent(Hero name) {
+    public NewBookHeroAddingEvent(Hero name) {
         mName = name;
     }
 
-    public Hero getName() {
+    public Hero getHero() {
         return mName;
     }
 }

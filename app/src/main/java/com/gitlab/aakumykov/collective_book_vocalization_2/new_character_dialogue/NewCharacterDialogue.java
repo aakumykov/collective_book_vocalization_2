@@ -19,9 +19,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -106,7 +106,7 @@ public class NewCharacterDialogue extends DialogFragment {
                 mColorInt
         );
 
-        mEventBus.post(new AddNewCharacterRequestEvent(hero));
+        mEventBus.post(new NewBookHeroAddingEvent(hero));
     }
 
     private void onColorIconClicked(View view) {
@@ -159,12 +159,12 @@ public class NewCharacterDialogue extends DialogFragment {
     }
 
     @Subscribe
-    public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
+    public void onNewCharacterAccepted(NewBookHeroSuccessEvent event) {
         dismiss();
     }
 
     @Subscribe
-    public void onNewCharacterError(AddNewCharacterErrorEvent event) {
+    public void onNewCharacterError(NewBookHeroErrorEvent event) {
         showError(event.getErrorMsg());
     }
 }

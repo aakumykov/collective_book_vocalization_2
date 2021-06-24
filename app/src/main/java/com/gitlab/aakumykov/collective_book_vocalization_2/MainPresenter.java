@@ -23,9 +23,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.Recor
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.recorder.RecordStopEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.FilePlayer;
 import com.gitlab.aakumykov.collective_book_vocalization_2.file_player.iFilePlayer;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderAppearingEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderCloseButtonEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.recording_dialogue.events.RecorderDisappearingEvent;
@@ -249,23 +249,23 @@ public class MainPresenter {
 
     // Запрос на добавление пользователя
     @Subscribe
-    public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
+    public void onAddNewCharacterRequest(NewBookHeroAddingEvent event) {
 
         try {
-            Hero heroName = event.getName();
-            mBook.addCharacter(heroName);
-            mEventBus.post(new AddNewCharacterSuccessEvent(heroName));
+            Hero hero = event.getHero();
+            mBook.addHero(hero);
+            mEventBus.post(new NewBookHeroSuccessEvent(hero));
         }
         catch (Book.CharacterNameIsEmptyException e) {
             String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
-            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+            mEventBus.post(new NewBookHeroErrorEvent(errorMsg));
         }
         catch (Book.CharacterAlreadyExistsException e) {
             String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
-            mEventBus.post(new AddNewCharacterErrorEvent(errorMsg));
+            mEventBus.post(new NewBookHeroErrorEvent(errorMsg));
         }
         catch (Book.CharacterNameException e) {
-            mEventBus.post(new AddNewCharacterErrorEvent(ExceptionUtils.getMessage(e)));
+            mEventBus.post(new NewBookHeroErrorEvent(ExceptionUtils.getMessage(e)));
             e.printStackTrace();
         }
     }

@@ -2,11 +2,11 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialog
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 
-public class AddNewCharacterSuccessEvent {
+public class NewBookHeroSuccessEvent {
 
     private Hero mHero;
 
-    public AddNewCharacterSuccessEvent(Hero hero) {
+    public NewBookHeroSuccessEvent(Hero hero) {
         mHero = hero;
     }
 

@@ -14,9 +14,9 @@ public interface iBooksRepository {
     void removeBook(@NonNull Book book);
     boolean hasBook(@NonNull String bookId);
 
-    void addCharacter(@NonNull Hero hero);
-    void updateCharacter(@NonNull Hero hero);
-    void removeCharacter(@NonNull Hero hero);
+    void addHero(@NonNull Hero hero);
+    void updateHero(@NonNull Hero hero);
+    void removeHero(@NonNull Hero hero);
 
     @Nullable
     BookWithNestedObjects getBookWithNestedObjects(@NonNull String bookId);

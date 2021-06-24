@@ -18,6 +18,9 @@ import androidx.lifecycle.OnLifecycleEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
@@ -132,6 +135,40 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
+    // Подписка на события добавления персонажей
+    @Subscribe
+    public void onAddNewCharacterRequest(NewBookHeroAddingEvent event) {
+
+        try {
+            Hero hero = event.getHero();
+
+            mBooksRepository.addHero(hero);
+
+            mCurrentBookWithNestedObjects.getBook().addHero(hero);
+
+            mEventBus.post(new NewBookHeroSuccessEvent(hero));
+        }
+        catch (Book.CharacterNameIsEmptyException e) {
+            mEventBus.post(new NewBookHeroErrorEvent(
+                    getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error)
+            ));
+            e.printStackTrace();
+        }
+        catch (Book.CharacterAlreadyExistsException e) {
+            mEventBus.post(new NewBookHeroErrorEvent(
+                    getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error)
+            ));
+            e.printStackTrace();
+        }
+        catch (Book.CharacterNameException e) {
+            mEventBus.post(new NewBookHeroErrorEvent(
+                    ExceptionUtils.getMessage(e)
+            ));
+            e.printStackTrace();
+        }
+    }
+
+
     // Подписка на события аудио рекодера
     @Subscribe
     public void onAudioRecordComplete(AudioRecordCompleteEvent completeEvent) {
@@ -208,10 +245,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
 
     // Частные методы
-
     private void displayCurrentBook() {
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
+
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
@@ -297,5 +334,11 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         mSelectedSentences.clear();
 
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
+    }
+
+
+    // Вспомогательные методы
+    private String getString(int stringResourceId) {
+        return mAppContext.getResources().getString(stringResourceId);
     }
 }

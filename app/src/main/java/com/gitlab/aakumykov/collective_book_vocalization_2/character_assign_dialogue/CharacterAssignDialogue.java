@@ -19,7 +19,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.NewCharacterDialogue;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -94,7 +94,7 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     @Subscribe
-    public void onNewCharacterAdded(AddNewCharacterSuccessEvent event) {
+    public void onNewCharacterAdded(NewBookHeroSuccessEvent event) {
         Hero hero = event.getCharacter();
         mCharactersList.add(hero);
         displayCharacter(hero);

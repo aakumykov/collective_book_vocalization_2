@@ -48,17 +48,17 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Override
-    public void addCharacter(@NonNull Hero hero) {
+    public void addHero(@NonNull Hero hero) {
         mBookDao.insertCharacter(hero);
     }
 
     @Override
-    public void removeCharacter(@NonNull Hero hero) {
+    public void removeHero(@NonNull Hero hero) {
         mBookDao.deleteCharacter(hero);
     }
 
     @Override
-    public void updateCharacter(@NonNull Hero hero) {
+    public void updateHero(@NonNull Hero hero) {
         mBookDao.updateCharacter(hero);
     }
 
