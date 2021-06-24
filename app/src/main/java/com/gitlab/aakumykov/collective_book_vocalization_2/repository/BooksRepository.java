@@ -36,6 +36,11 @@ public class BooksRepository implements iBooksRepository {
     }
 
     @Override
+    public void removeBook(@NonNull Book book) {
+        mBookDao.deleteBook(book);
+    }
+
+    @Override
     public boolean hasBook(@NonNull String bookId) {
         @Nullable Book book = getBook(bookId);
         return (null != book);

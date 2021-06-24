@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 
 import androidx.annotation.NonNull;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
@@ -22,6 +23,10 @@ public abstract class BookDao {
         insertSentences(book.getSentenceList());
     }
 
+    @Transaction
+    @Delete
+    public abstract void deleteBook(Book book);
+
     public boolean hasBook(@NonNull String bookId) {
         Book book = getBookById(bookId);
         return (null != book);
@@ -41,4 +46,5 @@ public abstract class BookDao {
 
     @Update
     public abstract void updateSentence(Sentence sentence);
+
 }
