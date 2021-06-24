@@ -23,8 +23,7 @@ public abstract class BookDao {
         insertSentences(book.getSentenceList());
     }
 
-    @Transaction
-    @Delete
+    @Transaction @Delete
     public abstract void deleteBook(Book book);
 
     public boolean hasBook(@NonNull String bookId) {
@@ -47,4 +46,14 @@ public abstract class BookDao {
     @Update
     public abstract void updateSentence(Sentence sentence);
 
+
+    @Insert
+    public abstract void insertCharacter(Character character);
+
+    @Update
+    public abstract void updateCharacter(Character character);
+
+    @Delete
+    public abstract void deleteCharacter(Character character);
 }
+
