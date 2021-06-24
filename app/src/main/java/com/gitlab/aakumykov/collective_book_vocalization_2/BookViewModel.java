@@ -142,7 +142,9 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 mSelectedSentences.get(0).getId() :
                 UUID.randomUUID().toString();
 
-        String groupId = (mSelectedSentences.size() > 1) ? UUID.randomUUID().toString() : null;
+        String groupId = (mSelectedSentences.size() > 1) ?
+                UUID.randomUUID().toString() :
+                null;
 
         for (Sentence sentence : mSelectedSentences) {
             sentence.setFileName(fileName);
@@ -151,10 +153,11 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             sentence.setGroupId(groupId);
         }
 
+        // Сохраняю озвученные предложения в БД
+        for (Sentence sentence : mSelectedSentences)
+            mBooksRepository.updateSentence(sentence);
+
         clearSelection();
-
-
-
 
         /*UploadingService.startUploadingFile(
                 mAppContext,
@@ -170,10 +173,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
 
     // Публичные методы
+
     public void setBookId(@NonNull String bookId) {
         mCurrentBookId = bookId;
     }
-
     public LiveData<ProgressMsg> getProgressMessageLiveData() {
         return mProgressMessageLiveData;
     }
@@ -204,10 +207,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
 
     // Частные методы
+
     private void displayCurrentBook() {
         mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
-
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));

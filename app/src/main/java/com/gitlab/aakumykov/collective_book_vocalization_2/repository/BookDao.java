@@ -5,6 +5,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
+import androidx.room.Update;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
@@ -37,4 +38,7 @@ public abstract class BookDao {
 
     @Query("SELECT * FROM books WHERE id = :bookId")
     public abstract BookWithNestedObjects getBookWithNestedObjects(String bookId);
+
+    @Update
+    public abstract void updateSentence(Sentence sentence);
 }

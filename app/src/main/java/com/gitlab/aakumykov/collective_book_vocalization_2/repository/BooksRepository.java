@@ -7,13 +7,14 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
 import com.gitlab.aakumykov.collective_book_vocalization_2.iBooksRepository;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import org.jetbrains.annotations.NotNull;
 
 public class BooksRepository implements iBooksRepository {
 
     private static BooksRepository sOurInstance;
-    private BookDao mBookDao;
+    private final BookDao mBookDao;
 
 
     public static BooksRepository getInstance() {
@@ -38,6 +39,11 @@ public class BooksRepository implements iBooksRepository {
     public boolean hasBook(@NonNull String bookId) {
         @Nullable Book book = getBook(bookId);
         return (null != book);
+    }
+
+    @Override
+    public void updateSentence(@NonNull Sentence sentence) {
+        mBookDao.updateSentence(sentence);
     }
 
 
