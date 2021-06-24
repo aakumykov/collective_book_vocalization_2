@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -70,7 +70,7 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Nullable @Override
-    public BookWithNestedObjects getBookWithNestedObjects(@NonNull @NotNull String bookId) {
+    public BookRelation getBookWithNestedObjects(@NonNull @NotNull String bookId) {
         return mBookDao.getBookWithNestedObjects(bookId);
     }
 

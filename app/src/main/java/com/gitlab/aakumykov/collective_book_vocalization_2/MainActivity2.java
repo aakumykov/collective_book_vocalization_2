@@ -136,9 +136,9 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // Методы реагирования на LiveData
-    private void onBookLiveData(BookWithNestedObjects bookWithNestedObjects) {
+    private void onBookLiveData(BookRelation bookRelation) {
         hideProgressMessage();
-        displayBook(bookWithNestedObjects);
+        displayBook(bookRelation);
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
@@ -182,11 +182,11 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // "Главный" метод отображения книги
-    private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
+    private void displayBook(@NonNull BookRelation bookRelation) {
 
-        setTitle(bookWithNestedObjects.getBook().getTitle());
+        setTitle(bookRelation.getBook().getTitle());
 
-        mTextDisplayController.displaySentenceList(bookWithNestedObjects.getSentenceList());
+        mTextDisplayController.displaySentenceList(bookRelation.getSentenceList());
     }
 
 
@@ -199,16 +199,16 @@ public class MainActivity2 extends AppCompatActivity
 
     private void showCharacterAssignDialogue() {
 
-        BookWithNestedObjects bookWithNestedObjects = mBookViewModel.getBookLiveData().getValue();
+        BookRelation bookRelation = mBookViewModel.getBookLiveData().getValue();
 
-        if (null == bookWithNestedObjects) {
+        if (null == bookRelation) {
             showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
             return;
         }
 
         CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
-                bookWithNestedObjects.getBook().getId(),
-                bookWithNestedObjects.getBook().getCharactersList()
+                bookRelation.getBook().getId(),
+                bookRelation.getBook().getCharactersList()
         );
 
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);

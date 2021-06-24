@@ -7,10 +7,10 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;
 
-public class BookWithNestedObjects {
+public class BookRelation {
 
     @Embedded
-    private Book book;
+    private Book mBook;
 
     @Relation(entity = Sentence.class, entityColumn = "bookId", parentColumn = "id")
     private List<Sentence> mSentenceList;
@@ -20,11 +20,11 @@ public class BookWithNestedObjects {
 
 
     public void setBook(Book book) {
-        this.book = book;
+        this.mBook = book;
     }
 
     public Book getBook() {
-        return book;
+        return mBook;
     }
 
 

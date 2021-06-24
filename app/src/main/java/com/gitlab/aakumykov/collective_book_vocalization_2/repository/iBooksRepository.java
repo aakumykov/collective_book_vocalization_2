@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -19,7 +19,7 @@ public interface iBooksRepository {
     void removeHero(@NonNull Hero hero);
 
     @Nullable
-    BookWithNestedObjects getBookWithNestedObjects(@NonNull String bookId);
+    BookRelation getBookWithNestedObjects(@NonNull String bookId);
 
     void updateSentence(@NonNull Sentence sentence);
 

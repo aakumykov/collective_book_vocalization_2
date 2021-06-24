@@ -138,19 +138,19 @@ public class MainPresenter {
 
     private void continueWork() {
 
-        BookWithNestedObjects bookWithNestedObjects =
+        BookRelation bookRelation =
                 mBooksRepository.getBookWithNestedObjects(mBookId);
 
-        if (null == bookWithNestedObjects) {
+        if (null == bookRelation) {
             mEventBus.post(new ErrorEvent("Ошибка загрузки книги"));
             return;
         }
 
         // TODO: убрать getSentenceList() из Book ?
 
-        mBook = bookWithNestedObjects.getBook();
+        mBook = bookRelation.getBook();
 
-        mSentenceList = bookWithNestedObjects.getSentenceList();
+        mSentenceList = bookRelation.getSentenceList();
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }

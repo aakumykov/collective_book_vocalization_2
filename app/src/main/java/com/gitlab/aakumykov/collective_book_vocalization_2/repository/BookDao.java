@@ -9,7 +9,7 @@ import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -42,7 +42,7 @@ public abstract class BookDao {
     public abstract Book getBookById(String bookId);
 
     @Query("SELECT * FROM books WHERE id = :bookId")
-    public abstract BookWithNestedObjects getBookWithNestedObjects(String bookId);
+    public abstract BookRelation getBookWithNestedObjects(String bookId);
 
     @Update
     public abstract void updateSentence(Sentence sentence);
