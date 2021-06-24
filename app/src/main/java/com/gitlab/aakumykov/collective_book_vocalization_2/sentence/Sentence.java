@@ -6,7 +6,7 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.google.firebase.firestore.Exclude;
 
@@ -41,7 +41,7 @@ public class Sentence {
     private boolean isSelected = false;
 
     @Ignore @Nullable
-    private Character character;
+    private Hero mHero;
 
     @Exclude @Nullable
     private String fileName;
@@ -115,14 +115,14 @@ public class Sentence {
         this.isSelected = !this.isSelected;
     }*/
 
-    public void assignCharacter(@NonNull Character character) {
-        this.character = character;
+    public void assignCharacter(@NonNull Hero hero) {
+        this.mHero = hero;
         sentenceMode = eSentenceMode.ASSIGNED;
     }
 
     @NonNull
-    public Character getCharacter() {
-        return character;
+    public Hero getCharacter() {
+        return mHero;
     }
 
 
@@ -140,8 +140,8 @@ public class Sentence {
         stringBuilder.append(", isSelected: ");
         stringBuilder.append(isSelected);
 
-        stringBuilder.append(", character: ");
-        stringBuilder.append(null != character ? getCharacter().getName() : "");
+        stringBuilder.append(", mHero: ");
+        stringBuilder.append(null != mHero ? getCharacter().getName() : "");
 
         stringBuilder.append(", text: ");
         stringBuilder.append(text);

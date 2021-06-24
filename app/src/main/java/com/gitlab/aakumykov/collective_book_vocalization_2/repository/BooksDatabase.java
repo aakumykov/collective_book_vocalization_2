@@ -7,13 +7,15 @@ import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
         version = 4,
         entities = {
                 Book.class,
-                Sentence.class
+                Sentence.class,
+                Hero.class
         }
 )
 public abstract class BooksDatabase extends RoomDatabase {

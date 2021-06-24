@@ -252,9 +252,9 @@ public class MainPresenter {
     public void onAddNewCharacterRequest(AddNewCharacterRequestEvent event) {
 
         try {
-            Character characterName = event.getName();
-            mBook.addCharacter(characterName);
-            mEventBus.post(new AddNewCharacterSuccessEvent(characterName));
+            Hero heroName = event.getName();
+            mBook.addCharacter(heroName);
+            mEventBus.post(new AddNewCharacterSuccessEvent(heroName));
         }
         catch (Book.CharacterNameIsEmptyException e) {
             String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
@@ -299,10 +299,10 @@ public class MainPresenter {
         }
     }
 
-    private void assignCharacterToSelectedSentences(@NonNull Character character) {
+    private void assignCharacterToSelectedSentences(@NonNull Hero hero) {
 
         for (Sentence sentence : mSelectedSentencesList) {
-            sentence.assignCharacter(character);
+            sentence.assignCharacter(hero);
             sentence.setSelected(false);
         }
 
@@ -310,7 +310,7 @@ public class MainPresenter {
         sendTextChangedEvent();
     }
 
-    private void assignCharacterToMixedSelectedSentences(@NonNull Character character) {
+    private void assignCharacterToMixedSelectedSentences(@NonNull Hero hero) {
 
     }
 

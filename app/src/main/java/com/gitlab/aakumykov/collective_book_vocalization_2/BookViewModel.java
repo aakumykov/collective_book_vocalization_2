@@ -123,10 +123,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @Subscribe
     public void onCharacterSelectedEvent(CharacterSelectedEvent characterSelectedEvent) {
 
-        Character character = characterSelectedEvent.getCharacter();
+        Hero hero = characterSelectedEvent.getCharacter();
 
         for (Sentence sentence : mSelectedSentences)
-            sentence.assignCharacter(character);
+            sentence.assignCharacter(hero);
 
         clearSelection();
     }
@@ -250,7 +250,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         Book book = new Book(mBookId, sentenceList.get(0).getText());
         book.setSentenceList(sentenceList);
 
-        // TODO: на время реализации хранения Character
+        // TODO: на время реализации хранения Hero
         mBooksRepository.removeBook(book);
 
         mBooksRepository.addBook(book);

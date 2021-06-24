@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import org.jetbrains.annotations.NotNull;
@@ -47,18 +48,18 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Override
-    public void addCharacter(@NonNull Character character) {
-        mBookDao.insertCharacter(character);
+    public void addCharacter(@NonNull Hero hero) {
+        mBookDao.insertCharacter(hero);
     }
 
     @Override
-    public void removeCharacter(@NonNull Character character) {
-        mBookDao.deleteCharacter(character);
+    public void removeCharacter(@NonNull Hero hero) {
+        mBookDao.deleteCharacter(hero);
     }
 
     @Override
-    public void updateCharacter(@NonNull Character character) {
-        mBookDao.updateCharacter(character);
+    public void updateCharacter(@NonNull Hero hero) {
+        mBookDao.updateCharacter(hero);
     }
 
 

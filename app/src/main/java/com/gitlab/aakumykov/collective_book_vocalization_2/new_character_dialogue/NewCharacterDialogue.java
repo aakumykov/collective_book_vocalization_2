@@ -15,7 +15,7 @@ import com.flask.colorpicker.ColorPickerView;
 import com.flask.colorpicker.OnColorSelectedListener;
 import com.flask.colorpicker.builder.ColorPickerClickListener;
 import com.flask.colorpicker.builder.ColorPickerDialogBuilder;
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
@@ -99,14 +99,14 @@ public class NewCharacterDialogue extends DialogFragment {
             return;
         }
 
-        Character character = new Character(
+        Hero hero = new Hero(
                 UUID.randomUUID().toString(),
                 mBookId,
                 name,
                 mColorInt
         );
 
-        mEventBus.post(new AddNewCharacterRequestEvent(character));
+        mEventBus.post(new AddNewCharacterRequestEvent(hero));
     }
 
     private void onColorIconClicked(View view) {

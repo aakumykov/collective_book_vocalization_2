@@ -10,6 +10,7 @@ import androidx.room.Update;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;
@@ -48,12 +49,12 @@ public abstract class BookDao {
 
 
     @Insert
-    public abstract void insertCharacter(Character character);
+    public abstract void insertCharacter(Hero hero);
 
     @Update
-    public abstract void updateCharacter(Character character);
+    public abstract void updateCharacter(Hero hero);
 
     @Delete
-    public abstract void deleteCharacter(Character character);
+    public abstract void deleteCharacter(Hero hero);
 }
 

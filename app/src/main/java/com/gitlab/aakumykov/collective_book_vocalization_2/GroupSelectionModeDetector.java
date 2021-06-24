@@ -81,12 +81,12 @@ public class GroupSelectionModeDetector {
 
     private static boolean detectIsSameCharacter(List<Sentence> selectedSentenceList) {
 
-        List<Character> characterList = selectedSentenceList
+        List<Hero> heroList = selectedSentenceList
                         .stream()
                         .map(Sentence::getCharacter)
                         .distinct()
                         .collect(Collectors.toList());
 
-        return 1 == characterList.size();
+        return 1 == heroList.size();
     }
 }

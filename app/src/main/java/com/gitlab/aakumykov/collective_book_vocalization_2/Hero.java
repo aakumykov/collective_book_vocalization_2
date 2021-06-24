@@ -9,7 +9,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity( tableName = "characters" )
-public class Character implements Parcelable {
+public class Hero implements Parcelable {
 
     @NonNull
     @PrimaryKey
@@ -24,14 +24,14 @@ public class Character implements Parcelable {
     private int colorInt;
 
 
-    public Character(@NonNull String id, @NonNull String bookId, @NonNull String name, @ColorInt int colorInt) {
+    public Hero(@NonNull String id, @NonNull String bookId, @NonNull String name, @ColorInt int colorInt) {
         this.id = id;
         this.bookId = bookId;
         this.name = name;
         this.colorInt = colorInt;
     }
 
-    protected Character(Parcel in) {
+    protected Hero(Parcel in) {
         id = in.readString();
         bookId = in.readString();
         name = in.readString();
@@ -56,20 +56,20 @@ public class Character implements Parcelable {
 
     @NonNull @Override
     public String toString() {
-        return Character.class.getSimpleName() + " { " + getName() + " }";
+        return Hero.class.getSimpleName() + " { " + getName() + " }";
     }
 
 
     // Parcelable
-    public static final Creator<Character> CREATOR = new Creator<Character>() {
+    public static final Creator<Hero> CREATOR = new Creator<Hero>() {
         @Override
-        public Character createFromParcel(Parcel in) {
-            return new Character(in);
+        public Hero createFromParcel(Parcel in) {
+            return new Hero(in);
         }
 
         @Override
-        public Character[] newArray(int size) {
-            return new Character[size];
+        public Hero[] newArray(int size) {
+            return new Hero[size];
         }
     };
 
@@ -86,4 +86,18 @@ public class Character implements Parcelable {
         dest.writeInt(colorInt);
     }
 
+
+    @NonNull
+    public String getId() {
+        return id;
+    }
+
+    @NonNull
+    public String getBookId() {
+        return bookId;
+    }
+
+    public int getColorInt() {
+        return colorInt;
+    }
 }
