@@ -20,6 +20,8 @@ public class Sentence {
     @NonNull @PrimaryKey
     private final String id;
 
+    private int orderNum;
+
     @NonNull
     private final String bookId;
 
@@ -46,9 +48,6 @@ public class Sentence {
 
     @Exclude @Ignore
     private int index = -1;
-
-    @Ignore @Exclude
-    private int orderNum;
 
     private final boolean isNewParagraph;
 
