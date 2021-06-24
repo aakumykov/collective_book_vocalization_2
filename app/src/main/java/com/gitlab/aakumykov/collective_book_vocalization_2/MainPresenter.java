@@ -66,7 +66,7 @@ public class MainPresenter {
     private List<Sentence> mSentenceList = new ArrayList<>();
     private final List<Sentence> mSelectedSentencesList = new ArrayList<>();
 
-    private BareBook mBareBook;
+    private Book mBook;
     
     private SentenceSelectionEvent mSentenceSelectionEvent;
 
@@ -125,32 +125,32 @@ public class MainPresenter {
             return;
         }
 
-        mSentenceList = TextProcessor.splitTextToSentences(bookText, mBareBook.getId());
+        mSentenceList = TextProcessor.splitTextToSentences(bookText, mBook.getId());
 
-        mBareBook = new BareBook(mBookId, mSentenceList.get(0).getText());
+        mBook = new Book(mBookId, mSentenceList.get(0).getText());
 
-        mBareBook.setSentenceList(mSentenceList);
+        mBook.setSentenceList(mSentenceList);
 
-        mBooksRepository.addBook(mBareBook);
+        mBooksRepository.addBook(mBook);
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
 
     private void continueWork() {
 
-        Book book =
+        BookWithNestedObjects bookWithNestedObjects =
                 mBooksRepository.getBookWithNestedObjects(mBookId);
 
-        if (null == book) {
+        if (null == bookWithNestedObjects) {
             mEventBus.post(new ErrorEvent("Ошибка загрузки книги"));
             return;
         }
 
-        // TODO: убрать getSentenceList() из BareBook ?
+        // TODO: убрать getSentenceList() из Book ?
 
-        mBareBook = book.getBareBook();
+        mBook = bookWithNestedObjects.getBook();
 
-        mSentenceList = book.getSentenceList();
+        mSentenceList = bookWithNestedObjects.getSentenceList();
 
         mEventBus.post(new TextLoadedEvent(mSentenceList));
     }
@@ -228,7 +228,7 @@ public class MainPresenter {
     // Нажатие кнопок панели инструментов
     @Subscribe
     public void onCharacterToolbarButtonClicked(CharacterToolbarButtonClickedEvent characterToolbarButtonClickedEvent) {
-        mMainView.showCharacterAssignDialogue(mBareBook.getCharactersList());
+        mMainView.showCharacterAssignDialogue(mBook.getCharactersList());
     }
 
     @Subscribe
@@ -253,18 +253,18 @@ public class MainPresenter {
 
         try {
             Hero hero = event.getHero();
-            mBareBook.addHero(hero);
+            mBook.addHero(hero);
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
         }
-        catch (BareBook.CharacterNameIsEmptyException e) {
+        catch (Book.CharacterNameIsEmptyException e) {
             String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error);
             mEventBus.post(new NewBookHeroErrorEvent(errorMsg));
         }
-        catch (BareBook.CharacterAlreadyExistsException e) {
+        catch (Book.CharacterAlreadyExistsException e) {
             String errorMsg = mContext.getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error);
             mEventBus.post(new NewBookHeroErrorEvent(errorMsg));
         }
-        catch (BareBook.CharacterNameException e) {
+        catch (Book.CharacterNameException e) {
             mEventBus.post(new NewBookHeroErrorEvent(ExceptionUtils.getMessage(e)));
             e.printStackTrace();
         }
@@ -595,7 +595,7 @@ public class MainPresenter {
         mEventBus.post(new ToastEvent(text));
     }
 
-    public BareBook getBook() {
-        return mBareBook;
+    public Book getBook() {
+        return mBook;
     }
 }

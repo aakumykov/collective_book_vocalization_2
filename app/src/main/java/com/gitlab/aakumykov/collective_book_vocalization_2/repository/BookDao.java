@@ -8,8 +8,8 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.BareBook;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -19,30 +19,30 @@ import java.util.List;
 public abstract class BookDao {
 
     @Transaction @Insert
-    public void insertBook(BareBook bareBook) {
-        insertBookReal(bareBook);
-        insertSentences(bareBook.getSentenceList());
+    public void insertBook(Book book) {
+        insertBookReal(book);
+        insertSentences(book.getSentenceList());
     }
 
     @Transaction @Delete
-    public abstract void deleteBook(BareBook bareBook);
+    public abstract void deleteBook(Book book);
 
     public boolean hasBook(@NonNull String bookId) {
-        BareBook bareBook = getBookById(bookId);
-        return (null != bareBook);
+        Book book = getBookById(bookId);
+        return (null != book);
     }
 
     @Insert
-    public abstract void insertBookReal(BareBook bareBook);
+    public abstract void insertBookReal(Book book);
 
     @Insert
     public abstract void insertSentences(List<Sentence> sentenceList);
 
     @Query("SELECT * FROM books WHERE id = :bookId")
-    public abstract BareBook getBookById(String bookId);
+    public abstract Book getBookById(String bookId);
 
     @Query("SELECT * FROM books WHERE id = :bookId")
-    public abstract Book getBookWithNestedObjects(String bookId);
+    public abstract BookWithNestedObjects getBookWithNestedObjects(String bookId);
 
     @Update
     public abstract void updateSentence(Sentence sentence);

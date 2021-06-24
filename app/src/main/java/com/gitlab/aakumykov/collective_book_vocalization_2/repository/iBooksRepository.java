@@ -3,15 +3,15 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.BareBook;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public interface iBooksRepository {
 
-    void addBook(@NonNull BareBook bareBook);
-    void removeBook(@NonNull BareBook bareBook);
+    void addBook(@NonNull Book book);
+    void removeBook(@NonNull Book book);
     boolean hasBook(@NonNull String bookId);
 
     void addHero(@NonNull Hero hero);
@@ -19,7 +19,7 @@ public interface iBooksRepository {
     void removeHero(@NonNull Hero hero);
 
     @Nullable
-    Book getBookWithNestedObjects(@NonNull String bookId);
+    BookWithNestedObjects getBookWithNestedObjects(@NonNull String bookId);
 
     void updateSentence(@NonNull Sentence sentence);
 

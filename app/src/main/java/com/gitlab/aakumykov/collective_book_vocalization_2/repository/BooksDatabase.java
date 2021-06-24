@@ -6,14 +6,14 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.BareBook;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
         version = 4,
         entities = {
-                BareBook.class,
+                Book.class,
                 Sentence.class,
                 Hero.class
         }

@@ -48,7 +48,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final Context mAppContext;
 
     private String mCurrentBookId;
-    private Book mCurrentBook;
+    private BookWithNestedObjects mCurrentBookWithNestedObjects;
     private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
@@ -57,7 +57,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Book> mBookLiveData = new MutableLiveData<>();
+    private final MutableLiveData<BookWithNestedObjects> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
 
 
@@ -78,7 +78,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        /*if (null != mCurrentBook) {
+        /*if (null != mCurrentBookWithNestedObjects) {
             displayCurrentBook();
         }
         else {
@@ -144,23 +144,23 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
             mBooksRepository.addHero(hero);
 
-            mCurrentBook.getBareBook().addHero(hero);
+            mCurrentBookWithNestedObjects.getBook().addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
         }
-        catch (BareBook.CharacterNameIsEmptyException e) {
+        catch (Book.CharacterNameIsEmptyException e) {
             mEventBus.post(new NewBookHeroErrorEvent(
                     getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error)
             ));
             e.printStackTrace();
         }
-        catch (BareBook.CharacterAlreadyExistsException e) {
+        catch (Book.CharacterAlreadyExistsException e) {
             mEventBus.post(new NewBookHeroErrorEvent(
                     getString(R.string.NEW_CHARACTER_DIALOGUE_character_already_exists_error)
             ));
             e.printStackTrace();
         }
-        catch (BareBook.CharacterNameException e) {
+        catch (Book.CharacterNameException e) {
             mEventBus.post(new NewBookHeroErrorEvent(
                     ExceptionUtils.getMessage(e)
             ));
@@ -223,7 +223,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         return mErrorMessageLiveData;
     }
 
-    public LiveData<Book> getBookLiveData() {
+    public LiveData<BookWithNestedObjects> getBookLiveData() {
         return mBookLiveData;
     }
 
@@ -246,15 +246,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     // Частные методы
     private void displayCurrentBook() {
-        mBookLiveData.postValue(mCurrentBook);
+        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
 
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        mCurrentBook = mBooksRepository.getBookWithNestedObjects(bookId);
-        if (null == mCurrentBook) {
+        mCurrentBookWithNestedObjects = mBooksRepository.getBookWithNestedObjects(bookId);
+        if (null == mCurrentBookWithNestedObjects) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
@@ -284,13 +284,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
 
-        BareBook bareBook = new BareBook(mBookId, sentenceList.get(0).getText());
-        bareBook.setSentenceList(sentenceList);
+        Book book = new Book(mBookId, sentenceList.get(0).getText());
+        book.setSentenceList(sentenceList);
 
         // TODO: на время реализации хранения Hero
-        mBooksRepository.removeBook(bareBook);
+        mBooksRepository.removeBook(book);
 
-        mBooksRepository.addBook(bareBook);
+        mBooksRepository.addBook(book);
     }
 
     private void sendErrorMsg(ErrorMsg errorMsg) {
@@ -316,7 +316,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return new MultipleSentenceSelectionEvent(
                     GroupSelectionModeDetector.detectGroupMode(
                             mSelectedSentences,
-                            mCurrentBook.getSentenceList()
+                            mCurrentBookWithNestedObjects.getSentenceList()
                     )
             );
         }
@@ -333,7 +333,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mSelectedSentences.clear();
 
-        mBookLiveData.postValue(mCurrentBook);
+        mBookLiveData.postValue(mCurrentBookWithNestedObjects);
     }
 
 
