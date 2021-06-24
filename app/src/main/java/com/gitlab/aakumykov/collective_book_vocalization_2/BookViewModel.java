@@ -19,6 +19,7 @@ import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelled
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
@@ -74,15 +75,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        if (null != mCurrentBookWithNestedObjects) {
+        /*if (null != mCurrentBookWithNestedObjects) {
             displayCurrentBook();
         }
         else {
-            if (!mBooksRepository.hasBook(mCurrentBookId))
+            if (!mBooksRepository.hasBook(mCurrentBookId))*/
                 loadBookFromResource(mCurrentBookId);
 
             readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
-        }
+//        }
     }
 
 
@@ -248,6 +249,9 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Book book = new Book(mBookId, sentenceList.get(0).getText());
         book.setSentenceList(sentenceList);
+
+        // TODO: на время реализации хранения Character
+        mBooksRepository.removeBook(book);
 
         mBooksRepository.addBook(book);
     }

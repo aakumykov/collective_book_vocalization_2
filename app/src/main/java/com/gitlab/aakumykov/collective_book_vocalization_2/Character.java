@@ -5,10 +5,14 @@ import android.os.Parcelable;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
+@Entity( tableName = "characters" )
 public class Character implements Parcelable {
 
     @NonNull
+    @PrimaryKey
     private final String id;
 
     @NonNull
