@@ -1,99 +1,35 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
-import android.text.TextUtils;
-
-import androidx.annotation.NonNull;
-import androidx.room.Entity;
-import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
+import androidx.room.Embedded;
+import androidx.room.Relation;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
-import java.util.ArrayList;
 import java.util.List;
 
-@Entity(tableName = "books")
 public class Book {
 
-    @NonNull @PrimaryKey
-    private final String id;
+    @Embedded
+    private BareBook mBareBook;
 
-    @NonNull
-    private String title;
+    @Relation(entity = Sentence.class, entityColumn = "bookId", parentColumn = "id")
+    private List<Sentence> mSentenceList;
 
-    @Ignore
-    private final List<Sentence> mSentenceList;
-
-    @Ignore
-    private final List<Hero> mCharactersList;
+    @Relation(entity = Hero.class, entityColumn = "bookId", parentColumn = "id")
+    private List<Hero> mHeroList;
 
 
-    public Book(@NonNull String id, @NonNull String title) {
+    public void setBareBook(BareBook bareBook) {
+        this.mBareBook = bareBook;
+    }
 
-        this.id = id;
-
-        this.title = title;
-
-        mSentenceList = new ArrayList<>();
-
-        mCharactersList = new ArrayList<>();
-
-        // Требуется именно такой способ создания списка-заглушки,
-        // так как просто Arrays.asList() выдаёт неизменяемый список.
-        /*mCharactersList = new ArrayList(Arrays.asList(
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Автор", ColorUtils.HSLToColor(new float[]{0,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Мишка", ColorUtils.HSLToColor(new float[]{25,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Я", ColorUtils.HSLToColor(new float[]{55,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Жёлтый", ColorUtils.HSLToColor(new float[]{115,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Жёлтенький", ColorUtils.HSLToColor(new float[]{180,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Витя", ColorUtils.HSLToColor(new float[]{220,0.5f,0.5f})),
-
-                new Hero(UUID.randomUUID().toString(), this.id, "Коля", ColorUtils.HSLToColor(new float[]{265,0.5f,0.5f}))
-        ));*/
+    public BareBook getBareBook() {
+        return mBareBook;
     }
 
 
-    @NonNull
-    public String getId() {
-        return id;
-    }
-
-
-    @NonNull
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(@NonNull String title) {
-        this.title = title;
-    }
-
-
-    public void addHero(Hero hero) throws CharacterNameException {
-
-        if (TextUtils.isEmpty(hero.getName()))
-            throw new CharacterNameIsEmptyException();
-
-        if (mCharactersList.contains(hero))
-            throw new CharacterAlreadyExistsException();
-
-        mCharactersList.add(hero);
-    }
-
-    public List<Hero> getCharactersList() {
-        return mCharactersList;
-    }
-
-
-    public void setSentenceList(List<Sentence> sentenceList) {
-        mSentenceList.clear();
-        mSentenceList.addAll(sentenceList);
+    public void setSentenceList(List<Sentence> mSentenceList) {
+        this.mSentenceList = mSentenceList;
     }
 
     public List<Sentence> getSentenceList() {
@@ -101,8 +37,11 @@ public class Book {
     }
 
 
-    // Классы исключений
-    public static class CharacterAlreadyExistsException extends CharacterNameException { }
-    public static class CharacterNameIsEmptyException extends CharacterNameException { }
-    public static class CharacterNameException extends Exception { }
+    public List<Hero> getHeroList() {
+        return mHeroList;
+    }
+
+    public void setHeroList(List<Hero> heroList) {
+        mHeroList = heroList;
+    }
 }

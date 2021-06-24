@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
+import com.gitlab.aakumykov.collective_book_vocalization_2.BareBook;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookWithNestedObjects;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -31,19 +31,19 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Override
-    public void addBook(@NonNull Book book) {
-        mBookDao.insertBook(book);
+    public void addBook(@NonNull BareBook bareBook) {
+        mBookDao.insertBook(bareBook);
     }
 
     @Override
-    public void removeBook(@NonNull Book book) {
-        mBookDao.deleteBook(book);
+    public void removeBook(@NonNull BareBook bareBook) {
+        mBookDao.deleteBook(bareBook);
     }
 
     @Override
     public boolean hasBook(@NonNull String bookId) {
-        @Nullable Book book = getBook(bookId);
-        return (null != book);
+        @Nullable BareBook bareBook = getBook(bookId);
+        return (null != bareBook);
     }
 
 
@@ -70,13 +70,13 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Nullable @Override
-    public BookWithNestedObjects getBookWithNestedObjects(@NonNull @NotNull String bookId) {
+    public Book getBookWithNestedObjects(@NonNull @NotNull String bookId) {
         return mBookDao.getBookWithNestedObjects(bookId);
     }
 
 
     @Nullable
-    private Book getBook(@NonNull String bookId) {
+    private BareBook getBook(@NonNull String bookId) {
         return mBookDao.getBookById(bookId);
     }
 }
