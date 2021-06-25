@@ -12,7 +12,7 @@ import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
 
-@Entity( tableName = "sentences" )
+@Entity(tableName = "sentences")
 public class Sentence {
 
     @NonNull @PrimaryKey
@@ -40,9 +40,6 @@ public class Sentence {
 
     @Ignore
     private boolean isSelected = false;
-
-    @Ignore @Nullable
-    private Hero mHero;
 
     @Exclude @Nullable
     private String fileName;
@@ -111,64 +108,9 @@ public class Sentence {
         this.isSelected = isSelected;
     }
 
-
-    /*public void toggleSelection() {
-        this.isSelected = !this.isSelected;
-    }*/
-
     public void assignHero(@NonNull Hero hero) {
-        this.mHero = hero;
         this.heroId = hero.getId();
         sentenceMode = eSentenceMode.ASSIGNED;
-    }
-
-    @NonNull
-    public Hero getCharacter() {
-        return mHero;
-    }
-
-
-    @NonNull @Override
-    public String toString() {
-
-        StringBuilder stringBuilder = new StringBuilder();
-
-        stringBuilder.append(Sentence.class.getSimpleName());
-        stringBuilder.append(" { ");
-
-        stringBuilder.append("order: ");
-        stringBuilder.append(orderNum);
-
-        stringBuilder.append(", isSelected: ");
-        stringBuilder.append(isSelected);
-
-        stringBuilder.append(", mHero: ");
-        stringBuilder.append(null != mHero ? getCharacter().getName() : "");
-
-        stringBuilder.append(", text: ");
-        stringBuilder.append(text);
-
-        stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(isNewParagraph);
-
-        stringBuilder.append(", sentenceMode: ");
-        stringBuilder.append(sentenceMode);
-
-        /*stringBuilder.append(", : ");
-        stringBuilder.append();*/
-
-        stringBuilder.append(", key: ");
-        stringBuilder.append(id);
-
-        stringBuilder.append(" }");
-
-        return stringBuilder.toString();
-    }
-
-    public void setRecordedFileName(String recordedFileName) {
-
-        /*sentenceMode = eSentenceMode.VOCALIZED;
-        fileName = recordedFileName;*/
     }
 
     public String getFileName() {
