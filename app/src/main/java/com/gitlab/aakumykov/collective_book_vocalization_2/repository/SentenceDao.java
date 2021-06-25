@@ -6,7 +6,7 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 import java.util.List;
 
@@ -14,14 +14,14 @@ import java.util.List;
 public interface SentenceDao {
 
     @Insert
-    void insertSentence(Sentence sentence);
+    void insertSentence(SentencePOJO sentencePOJO);
 
     @Update
-    void updateSentence(Sentence sentence);
+    void updateSentence(SentencePOJO sentencePOJO);
 
     @Query("SELECT * FROM sentences WHERE bookId = :bookId")
-    List<Sentence> getSentencesOfBook(String bookId);
+    List<SentencePOJO> getSentencesOfBook(String bookId);
 
     @Transaction @Insert
-    void insertSentenceList(List<Sentence> sentenceList);
+    void insertSentenceList(List<SentencePOJO> sentencePOJOList);
 }

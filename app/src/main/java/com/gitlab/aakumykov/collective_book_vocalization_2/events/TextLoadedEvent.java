@@ -1,18 +1,18 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.events;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 import java.util.List;
 
 public class TextLoadedEvent {
 
-    private final List<Sentence> mSentenceList;
+    private final List<SentencePOJO> mSentencePOJOList;
 
-    public TextLoadedEvent(List<Sentence> sentenceList) {
-        mSentenceList = sentenceList;
+    public TextLoadedEvent(List<SentencePOJO> sentencePOJOList) {
+        mSentencePOJOList = sentencePOJOList;
     }
 
-    public List<Sentence> getSentenceList() {
-        return mSentenceList;
+    public List<SentencePOJO> getSentenceList() {
+        return mSentencePOJOList;
     }
 }

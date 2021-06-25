@@ -5,12 +5,12 @@ import android.content.Context;
 import androidx.annotation.ColorInt;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 public class AssignedSpan extends SentenceSpan {
 
-    public AssignedSpan(Context context, Sentence sentence) {
-        super(context, sentence);
+    public AssignedSpan(Context context, SentencePOJO sentencePOJO) {
+        super(context, sentencePOJO);
     }
 
     @Override

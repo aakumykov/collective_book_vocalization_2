@@ -11,7 +11,7 @@ import java.util.List;
 public class Book extends BookPOJO {
 
     @Relation(entity = Sentence.class, entityColumn = "bookId", parentColumn = "id")
-    private List<Sentence> mSentenceList;
+    public List<Sentence> mSentenceList;
 
     @Relation(entity = Hero.class, entityColumn = "bookId", parentColumn = "id")
     private List<Hero> mHeroList;
@@ -37,5 +37,10 @@ public class Book extends BookPOJO {
 
     public void setHeroList(List<Hero> heroList) {
         mHeroList = heroList;
+    }
+
+
+    public void addHero(@NonNull Hero hero) {
+        mHeroList.add(hero);
     }
 }

@@ -3,12 +3,12 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.spans;
 import android.content.Context;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 public class VocalizedSpan extends SentenceSpan {
 
-    public VocalizedSpan(Context context, Sentence sentence) {
-        super(context, sentence);
+    public VocalizedSpan(Context context, SentencePOJO sentencePOJO) {
+        super(context, sentencePOJO);
     }
 
     @Override

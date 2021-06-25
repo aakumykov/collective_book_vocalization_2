@@ -18,7 +18,6 @@ import androidx.lifecycle.OnLifecycleEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ErrorMsg;
-import com.gitlab.aakumykov.collective_book_vocalization_2.ExceptionUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.GroupSelectionModeDetector;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ProgressMsg;
@@ -30,11 +29,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
@@ -122,10 +121,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             sentence.setSelected(true);
             mSelectedSentences.add(sentence);
 
-            Collections.sort(mSelectedSentences, new Comparator<Sentence>() {
+            Collections.sort(mSelectedSentences, new Comparator<SentencePOJO>() {
                 @Override
-                public int compare(Sentence sentence1, Sentence sentence2) {
-                    return sentence1.getOrderNum() - sentence2.getOrderNum();
+                public int compare(SentencePOJO sentencePOJO1, SentencePOJO sentencePOJO2) {
+                    return sentencePOJO1.getOrderNum() - sentencePOJO2.getOrderNum();
                 }
             });
         }
@@ -140,12 +139,12 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Hero hero = characterSelectedEvent.getCharacter();
 
-        for (Sentence sentence : mSelectedSentences) {
+        for (SentencePOJO sentencePOJO : mSelectedSentences) {
 
-            sentence.assignHero(hero);
-            hero.setSentenceId(sentence.getId());
+            sentencePOJO.assignHero(hero);
+            hero.setSentenceId(sentencePOJO.getId());
 
-            mBooksRepository.updateSentence(sentence);
+            mBooksRepository.updateSentence(sentencePOJO);
             mBooksRepository.updateHero(hero);
         }
 
@@ -157,7 +156,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @Subscribe
     public void onAddNewCharacterRequest(NewBookHeroAddingEvent event) {
 
-        try {
+//        try {
             Hero hero = event.getHero();
 
             mBooksRepository.addHero(hero);
@@ -165,7 +164,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             mCurrentBook.addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
-        }
+        /*}
         catch (BookPOJO.CharacterNameIsEmptyException e) {
             mEventBus.post(new NewBookHeroErrorEvent(
                     getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error)
@@ -183,7 +182,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                     ExceptionUtils.getMessage(e)
             ));
             e.printStackTrace();
-        }
+        }*/
     }
 
 
@@ -202,16 +201,16 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 UUID.randomUUID().toString() :
                 null;
 
-        for (Sentence sentence : mSelectedSentences) {
-            sentence.setFileName(fileName);
-            sentence.setSentenceMode(eSentenceMode.VOCALIZED);
-            sentence.setRecordId(recordId);
-            sentence.setGroupId(groupId);
+        for (SentencePOJO sentencePOJO : mSelectedSentences) {
+            sentencePOJO.setFileName(fileName);
+            sentencePOJO.setSentenceMode(eSentenceMode.VOCALIZED);
+            sentencePOJO.setRecordId(recordId);
+            sentencePOJO.setGroupId(groupId);
         }
 
         // Сохраняю озвученные предложения в БД
-        for (Sentence sentence : mSelectedSentences)
-            mBooksRepository.updateSentence(sentence);
+        for (SentencePOJO sentencePOJO : mSelectedSentences)
+            mBooksRepository.updateSentence(sentencePOJO);
 
         clearSelection();
 
@@ -256,8 +255,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public String getSelectedText() {
         StringBuilder stringBuilder = new StringBuilder();
-        for (Sentence sentence : mSelectedSentences)
-            stringBuilder.append(sentence.getText());
+        for (SentencePOJO sentencePOJO : mSelectedSentences)
+            stringBuilder.append(sentencePOJO.getText());
         return stringBuilder.toString();
     }
 
@@ -346,8 +345,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private void clearSelection() {
 
-        for (Sentence sentence : mSelectedSentences)
-            sentence.setSelected(false);
+        for (SentencePOJO sentencePOJO : mSelectedSentences)
+            sentencePOJO.setSelected(false);
 
         mSelectedSentences.clear();
 

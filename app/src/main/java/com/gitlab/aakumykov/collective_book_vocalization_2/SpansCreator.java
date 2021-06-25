@@ -7,7 +7,7 @@ import android.text.Spanned;
 
 import androidx.annotation.NonNull;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.AssignedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SavedSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
@@ -23,38 +23,38 @@ public class SpansCreator {
         this.mContext = mContext;
     }
 
-    public SentenceSpan wrapSentenceToSpan(@NonNull Sentence sentence) {
+    public SentenceSpan wrapSentenceToSpan(@NonNull SentencePOJO sentencePOJO) {
 
-        switch (sentence.getMode()) {
+        switch (sentencePOJO.getMode()) {
             case ASSIGNED:
-                return createAssignedSpan(sentence);
+                return createAssignedSpan(sentencePOJO);
             case VOCALIZED:
-                return createVocalizedSpan(sentence);
+                return createVocalizedSpan(sentencePOJO);
             case SAVED:
-                return createSavedSpan(sentence);
+                return createSavedSpan(sentencePOJO);
             default:
-                return createUnassignedSpan(sentence);
+                return createUnassignedSpan(sentencePOJO);
         }
     }
 
-    private SentenceSpan createUnassignedSpan(Sentence sentence) {
-        return new UnassignedSpan(mContext, sentence);
+    private SentenceSpan createUnassignedSpan(SentencePOJO sentencePOJO) {
+        return new UnassignedSpan(mContext, sentencePOJO);
     }
 
-    private SentenceSpan createAssignedSpan(Sentence sentence) {
-        return new AssignedSpan(mContext, sentence);
+    private SentenceSpan createAssignedSpan(SentencePOJO sentencePOJO) {
+        return new AssignedSpan(mContext, sentencePOJO);
     }
 
-    private SentenceSpan createVocalizedSpan(Sentence sentence) {
-        return new VocalizedSpan(mContext, sentence);
+    private SentenceSpan createVocalizedSpan(SentencePOJO sentencePOJO) {
+        return new VocalizedSpan(mContext, sentencePOJO);
     }
 
-    private SentenceSpan createSavedSpan(Sentence sentence) {
-        return new SavedSpan(mContext, sentence);
+    private SentenceSpan createSavedSpan(SentencePOJO sentencePOJO) {
+        return new SavedSpan(mContext, sentencePOJO);
     }
 
-    private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
-        Spannable spannable = new SpannableString(sentence.getText());
+    private Spannable wrapSpanToSpannable(SentencePOJO sentencePOJO, SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(sentencePOJO.getText());
         spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
     }

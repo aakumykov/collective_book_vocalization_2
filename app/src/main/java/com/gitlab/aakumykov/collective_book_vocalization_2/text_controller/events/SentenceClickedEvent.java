@@ -6,7 +6,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class SentenceClickedEvent {
 
-    private Sentence mSentence;
+    private final Sentence mSentence;
 
     public SentenceClickedEvent(@NonNull Sentence sentence) {
         mSentence = sentence;

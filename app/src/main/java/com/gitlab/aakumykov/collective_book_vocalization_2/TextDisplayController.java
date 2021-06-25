@@ -9,7 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 
 import java.util.List;
@@ -26,22 +26,22 @@ public class TextDisplayController {
     }
 
 
-    public void displaySentenceList(List<Sentence> sentenceList) {
+    public void displaySentenceList(List<SentencePOJO> sentencePOJOList) {
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         boolean isFirstSentence = true;
 
-        for (Sentence sentence : sentenceList) {
+        for (SentencePOJO sentencePOJO : sentencePOJOList) {
 
-            SentenceSpan sentenceSpan = mSpansCreator.wrapSentenceToSpan(sentence);
+            SentenceSpan sentenceSpan = mSpansCreator.wrapSentenceToSpan(sentencePOJO);
 
-            Spannable spannable = wrapSpanToSpannable(sentence, sentenceSpan);
+            Spannable spannable = wrapSpanToSpannable(sentencePOJO, sentenceSpan);
 
             if (isFirstSentence) {
                 spannableStringBuilder.append("\t");
                 isFirstSentence = false;
             }
-            else if (sentence.isNewParagraph()) {
+            else if (sentencePOJO.isNewParagraph()) {
                 spannableStringBuilder.append("\n\t");
             }
 
@@ -55,8 +55,8 @@ public class TextDisplayController {
     }
 
 
-    private Spannable wrapSpanToSpannable(@NonNull Sentence sentence, @NonNull SentenceSpan sentenceSpan) {
-        Spannable spannable = new SpannableString(sentence.getText());
+    private Spannable wrapSpanToSpannable(@NonNull SentencePOJO sentencePOJO, @NonNull SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(sentencePOJO.getText());
         spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
     }

@@ -12,7 +12,7 @@ import android.widget.TextView;
 import com.gitlab.aakumykov.collective_book_vocalization_2.SpansCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
@@ -66,23 +66,23 @@ public class TextController {
     }
 
 
-    private void displaySentenceList(List<Sentence> sentenceList) {
+    private void displaySentenceList(List<SentencePOJO> sentencePOJOList) {
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
-        for (Sentence aSentence : sentenceList) {
+        for (SentencePOJO aSentencePOJO : sentencePOJOList) {
 
-            if (aSentence.isNewParagraph()) {
+            if (aSentencePOJO.isNewParagraph()) {
                 spannableStringBuilder.append("\n");
                 spannableStringBuilder.append("  ");
             }
 
-            SentenceSpan sentenceSpan = mSpansCreator.wrapSentenceToSpan(aSentence);
+            SentenceSpan sentenceSpan = mSpansCreator.wrapSentenceToSpan(aSentencePOJO);
 
             /*sentenceSpan.setClickListener(() -> {
-                onSentenceClicked(aSentence);
+                onSentenceClicked(aSentencePOJO);
             });*/
 
-            Spannable spannable = wrapSpanToSpannable(aSentence, sentenceSpan);
+            Spannable spannable = wrapSpanToSpannable(aSentencePOJO, sentenceSpan);
 
             spannableStringBuilder.append(spannable);
 
@@ -94,13 +94,13 @@ public class TextController {
         mEventBus.post(new TextDisplayedEvent());
     }
 
-    private Spannable wrapSpanToSpannable(Sentence aSentence, SentenceSpan sentenceSpan) {
-        Spannable spannable = new SpannableString(aSentence.getText());
+    private Spannable wrapSpanToSpannable(SentencePOJO aSentencePOJO, SentenceSpan sentenceSpan) {
+        Spannable spannable = new SpannableString(aSentencePOJO.getText());
         spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
     }
 
-    /*private SentenceSpan prepareSpanForSentence(Sentence sentence) {
+    /*private SentenceSpan prepareSpanForSentence(SentencePOJO sentence) {
         switch (sentence.getMode()) {
             case ASSIGNED:
                 return createAssignedSpan(sentence);
@@ -113,32 +113,32 @@ public class TextController {
         }
     }
 
-    private SentenceSpan createUnassignedSpan(Sentence sentence) {
+    private SentenceSpan createUnassignedSpan(SentencePOJO sentence) {
         return new UnassignedSpan(mContext, sentence);
     }
 
-    private SentenceSpan createAssignedSpan(Sentence sentence) {
+    private SentenceSpan createAssignedSpan(SentencePOJO sentence) {
         return new AssignedSpan(mContext, sentence);
     }
 
-    private SentenceSpan createVocalizedSpan(Sentence sentence) {
+    private SentenceSpan createVocalizedSpan(SentencePOJO sentence) {
         return new VocalizedSpan(mContext, sentence);
     }
 
-    private SentenceSpan createSavedSpan(Sentence sentence) {
+    private SentenceSpan createSavedSpan(SentencePOJO sentence) {
         return new SavedSpan(mContext, sentence);
     }
 */
 
-    /*private Spannable wrapSpanToSpannable(Sentence sentence, SentenceSpan sentenceSpan) {
+    /*private Spannable wrapSpanToSpannable(SentencePOJO sentence, SentenceSpan sentenceSpan) {
         Spannable spannable = new SpannableString(sentence.getText());
         spannable.setSpan(sentenceSpan, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
     }*/
 
 
-    private void onSentenceClicked(Sentence sentence) {
-        mEventBus.post(new SentenceClickedEvent(sentence));
+    private void onSentenceClicked(SentencePOJO sentencePOJO) {
+        mEventBus.post(new SentenceClickedEvent(sentencePOJO));
     }
 }
 

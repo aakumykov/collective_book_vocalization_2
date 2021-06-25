@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 public interface iBooksRepository {
 
@@ -18,5 +18,5 @@ public interface iBooksRepository {
     void updateHero(@NonNull Hero hero);
     void removeHero(@NonNull Hero hero);
 
-    void updateSentence(@NonNull Sentence sentence);
+    void updateSentence(@NonNull SentencePOJO sentencePOJO);
 }

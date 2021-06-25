@@ -13,7 +13,7 @@ import androidx.core.graphics.ColorUtils;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.events.DummyEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.iSentenceClickListener;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 
@@ -23,16 +23,16 @@ import org.greenrobot.eventbus.Subscribe;
 public abstract class SentenceSpan extends ClickableSpan {
 
     private final Context mContext;
-    private final Sentence mSentence;
+    private final SentencePOJO mSentencePOJO;
 
     private iSentenceClickListener mSentenceClickListener;
 
     private final EventBus mEventBus = EventBus.getDefault();
 
 
-    public SentenceSpan(@NonNull Context context, @NonNull Sentence sentence) {
+    public SentenceSpan(@NonNull Context context, @NonNull SentencePOJO sentencePOJO) {
         mContext = context;
-        mSentence = sentence;
+        mSentencePOJO = sentencePOJO;
         mEventBus.register(this);
     }
 
@@ -70,7 +70,7 @@ public abstract class SentenceSpan extends ClickableSpan {
 
     @Override
     public void onClick(@NonNull View widget) {
-        mEventBus.post(new SentenceClickedEvent(mSentence));
+        mEventBus.post(new SentenceClickedEvent(mSentencePOJO));
 
         if (null != mSentenceClickListener)
             mSentenceClickListener.onSentenceClicked();
@@ -82,7 +82,7 @@ public abstract class SentenceSpan extends ClickableSpan {
         super.updateDrawState(textPaint);
         textPaint.setUnderlineText(false);
 
-        if (mSentence.isSelected()) {
+        if (mSentencePOJO.isSelected()) {
             textPaint.setColor(getSelectedFgColor());
             textPaint.bgColor = getSelectedBgColor();
         }
@@ -103,8 +103,8 @@ public abstract class SentenceSpan extends ClickableSpan {
     }
 
     @NonNull
-    public Sentence getSentence() {
-        return mSentence;
+    public SentencePOJO getSentence() {
+        return mSentencePOJO;
     }
 
 
