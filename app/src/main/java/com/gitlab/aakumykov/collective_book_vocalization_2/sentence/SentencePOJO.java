@@ -7,7 +7,6 @@ import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
@@ -34,9 +33,6 @@ public class SentencePOJO {
 
     @NonNull
     private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
-
-    @Nullable
-    private String heroId;
 
     @Ignore
     private boolean isSelected = false;
@@ -103,11 +99,6 @@ public class SentencePOJO {
         this.isSelected = isSelected;
     }
 
-    public void assignHero(@NonNull Hero hero) {
-        this.heroId = hero.getId();
-        sentenceMode = eSentenceMode.ASSIGNED;
-    }
-
     public String getFileName() {
         return fileName;
     }
@@ -140,15 +131,5 @@ public class SentencePOJO {
 
     public int getOrderNum() {
         return orderNum;
-    }
-
-
-    @Nullable
-    public String getHeroId() {
-        return heroId;
-    }
-
-    public void setHeroId(@Nullable String heroId) {
-        this.heroId = heroId;
     }
 }

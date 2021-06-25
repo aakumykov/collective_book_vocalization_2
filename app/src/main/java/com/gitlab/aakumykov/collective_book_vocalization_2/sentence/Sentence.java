@@ -38,23 +38,26 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
-        stringBuilder.append("order: ");
-        stringBuilder.append(getOrderNum());
+        stringBuilder.append(", hero: ");
+        stringBuilder.append(getHero());
 
-        stringBuilder.append(", isSelected: ");
-        stringBuilder.append(isSelected());
+//        stringBuilder.append("order: ");
+//        stringBuilder.append(getOrderNum());
+
+//        stringBuilder.append(", isSelected: ");
+//        stringBuilder.append(isSelected());
 
         stringBuilder.append(", text: ");
         stringBuilder.append(getText());
 
-        stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(isNewParagraph());
+//        stringBuilder.append(", isNewParagraph: ");
+//        stringBuilder.append(isNewParagraph());
 
         stringBuilder.append(", sentenceMode: ");
         stringBuilder.append(getSentenceMode());
 
-        stringBuilder.append(", id: ");
-        stringBuilder.append(getId());
+//        stringBuilder.append(", id: ");
+//        stringBuilder.append(getId());
 
         stringBuilder.append(" }");
 
