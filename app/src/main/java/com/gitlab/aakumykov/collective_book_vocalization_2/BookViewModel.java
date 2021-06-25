@@ -17,6 +17,7 @@ import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
@@ -132,8 +133,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         for (Sentence sentence : mSelectedSentences) {
 
             sentence.assignHero(hero);
+            hero.setSentenceId(sentence.getId());
 
             mBooksRepository.updateSentence(sentence);
+            mBooksRepository.updateHero(hero);
         }
 
         clearSelection();

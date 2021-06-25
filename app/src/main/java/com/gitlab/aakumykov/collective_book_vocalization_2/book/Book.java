@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.book;
 
 import android.text.TextUtils;
 
@@ -7,6 +7,7 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.ArrayList;

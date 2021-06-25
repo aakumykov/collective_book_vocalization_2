@@ -8,9 +8,9 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookRelation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;

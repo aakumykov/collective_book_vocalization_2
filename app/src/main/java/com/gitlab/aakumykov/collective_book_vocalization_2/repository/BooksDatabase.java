@@ -6,12 +6,12 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
-        version = 5,
+        version = 6,
         entities = {
                 Book.class,
                 Sentence.class,
@@ -47,6 +47,13 @@ public abstract class BooksDatabase extends RoomDatabase {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE sentences ADD COLUMN heroId TEXT");
+        }
+    };
+
+    public static Migration MIGRATION_5_6_ADD_SENTENCE_ID_TO_HERO = new Migration(5,6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE heroes ADD COLUMN sentenceId TEXT default ''");
         }
     };
 }
