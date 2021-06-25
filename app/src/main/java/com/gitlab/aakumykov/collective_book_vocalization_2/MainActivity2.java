@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
@@ -137,9 +137,9 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // Методы реагирования на LiveData
-    private void onBookLiveData(Book book) {
+    private void onBookLiveData(BookPOJO bookPOJO) {
         hideProgressMessage();
-        displayBook(book);
+        displayBook(bookPOJO);
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
@@ -183,11 +183,11 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // "Главный" метод отображения книги
-    private void displayBook(@NonNull Book book) {
+    private void displayBook(@NonNull BookPOJO bookPOJO) {
 
-        setTitle(book.getTitle());
+        setTitle(bookPOJO.getTitle());
 
-        mTextDisplayController.displaySentenceList(book.getSentenceList());
+        mTextDisplayController.displaySentenceList(bookPOJO.getSentenceList());
     }
 
 
@@ -200,16 +200,16 @@ public class MainActivity2 extends AppCompatActivity
 
     private void showCharacterAssignDialogue() {
 
-        Book book = mBookViewModel.getBookLiveData().getValue();
+        BookPOJO bookPOJO = mBookViewModel.getBookLiveData().getValue();
 
-        if (null == book) {
+        if (null == bookPOJO) {
             showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
             return;
         }
 
         CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
-                book.getId(),
-                book.getHeroList()
+                bookPOJO.getId(),
+                bookPOJO.getHeroList()
         );
 
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);

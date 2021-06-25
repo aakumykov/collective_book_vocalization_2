@@ -7,13 +7,13 @@ import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
         version = 6,
         entities = {
-                Book.class,
+                BookPOJO.class,
                 Sentence.class,
                 Hero.class
         }
