@@ -351,6 +351,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         mSelectedSentences.clear();
 
         mBookLiveData.postValue(mCurrentBook);
+
+        sendSentenceSelectionEvent(new NoneSentencesSelectionEvent());
     }
 
 

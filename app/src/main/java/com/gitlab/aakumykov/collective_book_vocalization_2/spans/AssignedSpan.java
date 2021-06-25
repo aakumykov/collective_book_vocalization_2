@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.ColorInt;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class AssignedSpan extends SentenceSpan {
@@ -15,11 +16,12 @@ public class AssignedSpan extends SentenceSpan {
 
     @Override
     protected int getBasicColor() {
-        return getSentence().getHero().getBasicColor();
+        Sentence sentence = getSentence();
+        Hero hero = sentence.getHero();
+        return hero.getBasicColor();
     }
 
-    @Override
-    @ColorInt
+    @Override @ColorInt
     public int getFgColor() {
         return adjustBasicColor(
                 getDimension(R.dimen.assigned_span_fg_color_saturation),
@@ -27,8 +29,7 @@ public class AssignedSpan extends SentenceSpan {
         );
     }
 
-    @Override
-    @ColorInt
+    @Override @ColorInt
     public int getBgColor() {
         return adjustBasicColor(
                 getDimension(R.dimen.assigned_span_bg_color_saturation),

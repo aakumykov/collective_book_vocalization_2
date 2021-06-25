@@ -38,6 +38,9 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
+//        stringBuilder.append("sentenceMode: ");
+        stringBuilder.append(getSentenceMode());
+
         stringBuilder.append(", hero: ");
         stringBuilder.append(getHero());
 
@@ -52,9 +55,6 @@ public class Sentence extends SentencePOJO {
 
 //        stringBuilder.append(", isNewParagraph: ");
 //        stringBuilder.append(isNewParagraph());
-
-        stringBuilder.append(", sentenceMode: ");
-        stringBuilder.append(getSentenceMode());
 
 //        stringBuilder.append(", id: ");
 //        stringBuilder.append(getId());
