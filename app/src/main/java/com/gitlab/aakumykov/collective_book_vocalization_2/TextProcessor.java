@@ -136,6 +136,7 @@ public class TextProcessor {
 
 
     private abstract static class TextPiecePattern {
+
         private String mMainCharacter;
         private String mReplacementString;
 
@@ -158,6 +159,7 @@ public class TextProcessor {
     }
 
     private static class DialogPattern extends TextPiecePattern {
+
         public DialogPattern(String mainCharacter, String replacement) {
             super(mainCharacter, replacement);
         }
