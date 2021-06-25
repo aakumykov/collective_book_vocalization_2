@@ -12,9 +12,7 @@ import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
 
-@Entity(
-        tableName = "sentences"
-)
+@Entity( tableName = "sentences" )
 public class Sentence {
 
     @NonNull @PrimaryKey
