@@ -25,7 +25,7 @@ public class Book {
     private final List<Sentence> mSentenceList;
 
     @Ignore
-    private final List<Hero> mCharactersList;
+    private final List<Hero> mHeroList;
 
 
     public Book(@NonNull String id, @NonNull String title) {
@@ -36,7 +36,7 @@ public class Book {
 
         mSentenceList = new ArrayList<>();
 
-        mCharactersList = new ArrayList<>();
+        mHeroList = new ArrayList<>();
 
         // Требуется именно такой способ создания списка-заглушки,
         // так как просто Arrays.asList() выдаёт неизменяемый список.
@@ -75,19 +75,25 @@ public class Book {
     }
 
 
+    public void setHeroList(List<Hero> heroList) {
+        mHeroList.clear();
+        mHeroList.addAll(heroList);
+    }
+
+    public List<Hero> getHeroList() {
+        return mHeroList;
+    }
+
+
     public void addHero(Hero hero) throws CharacterNameException {
 
         if (TextUtils.isEmpty(hero.getName()))
             throw new CharacterNameIsEmptyException();
 
-        if (mCharactersList.contains(hero))
+        if (mHeroList.contains(hero))
             throw new CharacterAlreadyExistsException();
 
-        mCharactersList.add(hero);
-    }
-
-    public List<Hero> getCharactersList() {
-        return mCharactersList;
+        mHeroList.add(hero);
     }
 
 
@@ -99,6 +105,7 @@ public class Book {
     public List<Sentence> getSentenceList() {
         return mSentenceList;
     }
+
 
 
     // Классы исключений

@@ -54,7 +54,7 @@ public class BooksRepository implements iBooksRepository {
 
         book.setSentenceList(bookRelation.getSentenceList());
 
-//        book.setHeroList(bookRelation.getHeroList());
+        book.setHeroList(bookRelation.getHeroList());
 
         return book;
     }
