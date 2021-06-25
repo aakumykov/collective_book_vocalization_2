@@ -29,9 +29,6 @@ public class BookPOJO {
     private List<Hero> mHeroList;
 
 
-    public BookPOJO() {
-    }
-
     public BookPOJO(@NonNull String id, @NonNull String title) {
 
         this.id = id;
