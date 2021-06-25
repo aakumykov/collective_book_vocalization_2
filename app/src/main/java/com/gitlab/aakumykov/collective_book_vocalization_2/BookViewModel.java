@@ -78,15 +78,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        /*if (null != mCurrentBookRelation) {
+        if (null != mCurrentBook) {
             displayCurrentBook();
+            return;
         }
-        else {
-            if (!mBooksRepository.hasBook(mCurrentBookId))*/
-                loadBookFromResource(mCurrentBookId);
 
-            readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
-//        }
+        if (!mBooksRepository.hasBook(mCurrentBookId))
+            loadBookFromResource(mCurrentBookId);
+
+        readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
     }
 
 
@@ -123,13 +123,18 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         sendSentenceSelectionEvent( detectSentenceSelectionEvent() );
     }
 
+    // Выбор назначаемого персонажа
     @Subscribe
     public void onCharacterSelectedEvent(CharacterSelectedEvent characterSelectedEvent) {
 
         Hero hero = characterSelectedEvent.getCharacter();
 
-        for (Sentence sentence : mSelectedSentences)
-            sentence.assignCharacter(hero);
+        for (Sentence sentence : mSelectedSentences) {
+
+            sentence.assignHero(hero);
+
+            mBooksRepository.updateSentence(sentence);
+        }
 
         clearSelection();
     }

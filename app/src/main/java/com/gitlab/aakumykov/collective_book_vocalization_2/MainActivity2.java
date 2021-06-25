@@ -208,7 +208,7 @@ public class MainActivity2 extends AppCompatActivity
 
         CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
                 book.getId(),
-                book.getCharactersList()
+                book.getHeroList()
         );
 
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);

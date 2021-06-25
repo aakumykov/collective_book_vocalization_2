@@ -118,8 +118,9 @@ public class Sentence {
         this.isSelected = !this.isSelected;
     }*/
 
-    public void assignCharacter(@NonNull Hero hero) {
+    public void assignHero(@NonNull Hero hero) {
         this.mHero = hero;
+        this.heroId = hero.getId();
         sentenceMode = eSentenceMode.ASSIGNED;
     }
 
