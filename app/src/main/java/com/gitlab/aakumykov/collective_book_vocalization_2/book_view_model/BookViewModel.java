@@ -18,7 +18,6 @@ import androidx.lifecycle.OnLifecycleEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ErrorMsg;
-import com.gitlab.aakumykov.collective_book_vocalization_2.ExceptionUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.GroupSelectionModeDetector;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ProgressMsg;
@@ -26,11 +25,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.RawTextLoader;
 import com.gitlab.aakumykov.collective_book_vocalization_2.TextProcessor;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
@@ -68,7 +65,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
-    private final MutableLiveData<BookPOJO> mBookLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Book> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
 
 
@@ -157,7 +154,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @Subscribe
     public void onAddNewCharacterRequest(NewBookHeroAddingEvent event) {
 
-        try {
+//        try {
             Hero hero = event.getHero();
 
             mBooksRepository.addHero(hero);
@@ -165,8 +162,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             mCurrentBook.addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
-        }
-        catch (BookPOJO.CharacterNameIsEmptyException e) {
+//        }
+        /*catch (BookPOJO.CharacterNameIsEmptyException e) {
             mEventBus.post(new NewBookHeroErrorEvent(
                     getString(R.string.NEW_CHARACTER_DIALOGUE_name_cannot_be_empty_error)
             ));
@@ -183,7 +180,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                     ExceptionUtils.getMessage(e)
             ));
             e.printStackTrace();
-        }
+        }*/
     }
 
 
@@ -241,7 +238,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         return mErrorMessageLiveData;
     }
 
-    public LiveData<BookPOJO> getBookLiveData() {
+    public LiveData<Book> getBookLiveData() {
         return mBookLiveData;
     }
 

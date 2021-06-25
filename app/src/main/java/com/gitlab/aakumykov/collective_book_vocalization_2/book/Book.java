@@ -38,4 +38,9 @@ public class Book extends BookPOJO {
     public void setHeroList(List<Hero> heroList) {
         mHeroList = heroList;
     }
+
+
+    public void addHero(@NonNull Hero hero) {
+        mHeroList.add(hero);
+    }
 }
