@@ -6,7 +6,6 @@ import androidx.annotation.Nullable;
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class BooksRepository implements iBooksRepository {
@@ -29,13 +28,13 @@ public class BooksRepository implements iBooksRepository {
 
 
     @Override
-    public void addBook(@NonNull BookPOJO bookPOJO) {
-        mBookDao.insertBook(bookPOJO);
+    public void addBook(@NonNull Book book) {
+        mBookDao.insertBook(book);
     }
 
     @Override
-    public void removeBook(@NonNull BookPOJO bookPOJO) {
-        mBookDao.deleteBook(bookPOJO);
+    public void removeBook(@NonNull Book book) {
+        mBookDao.deleteBook(book);
     }
 
     @Override

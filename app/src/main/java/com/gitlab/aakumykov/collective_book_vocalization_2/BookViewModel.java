@@ -17,6 +17,7 @@ import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
@@ -49,7 +50,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final Context mAppContext;
 
     private String mCurrentBookId;
-    private BookPOJO mCurrentBookPOJO;
+    private Book mCurrentBook;
     private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
@@ -79,7 +80,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        if (null != mCurrentBookPOJO) {
+        if (null != mCurrentBook) {
             displayCurrentBook();
             return;
         }
@@ -152,7 +153,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
             mBooksRepository.addHero(hero);
 
-            mCurrentBookPOJO.addHero(hero);
+            mCurrentBook.addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
         }
@@ -254,15 +255,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     // Частные методы
     private void displayCurrentBook() {
-        mBookLiveData.postValue(mCurrentBookPOJO);
+        mBookLiveData.postValue(mCurrentBook);
     }
 
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        mCurrentBookPOJO = mBooksRepository.getBook(bookId);
-        if (null == mCurrentBookPOJO) {
+        mCurrentBook = mBooksRepository.getBook(bookId);
+        if (null == mCurrentBook) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
@@ -292,13 +293,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
 
-        BookPOJO bookPOJO = new BookPOJO(mBookId, sentenceList.get(0).getText());
-        bookPOJO.setSentenceList(sentenceList);
+        Book book = new Book(mBookId, sentenceList.get(0).getText());
+        book.setSentenceList(sentenceList);
 
         // TODO: на время реализации хранения Hero
-        mBooksRepository.removeBook(bookPOJO);
+        mBooksRepository.removeBook(book);
 
-        mBooksRepository.addBook(bookPOJO);
+        mBooksRepository.addBook(book);
     }
 
     private void sendErrorMsg(ErrorMsg errorMsg) {
@@ -324,7 +325,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return new MultipleSentenceSelectionEvent(
                     GroupSelectionModeDetector.detectGroupMode(
                             mSelectedSentences,
-                            mCurrentBookPOJO.getSentenceList()
+                            mCurrentBook.getSentenceList()
                     )
             );
         }
@@ -341,7 +342,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mSelectedSentences.clear();
 
-        mBookLiveData.postValue(mCurrentBookPOJO);
+        mBookLiveData.postValue(mCurrentBook);
     }
 
 
