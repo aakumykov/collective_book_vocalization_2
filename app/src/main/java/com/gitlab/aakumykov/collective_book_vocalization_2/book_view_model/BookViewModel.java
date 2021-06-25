@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model;
 
 import android.annotation.SuppressLint;
 import android.app.Application;
@@ -17,9 +17,18 @@ import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.ErrorMsg;
+import com.gitlab.aakumykov.collective_book_vocalization_2.ExceptionUtils;
+import com.gitlab.aakumykov.collective_book_vocalization_2.GroupSelectionModeDetector;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.ProgressMsg;
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.RawTextLoader;
+import com.gitlab.aakumykov.collective_book_vocalization_2.TextProcessor;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
