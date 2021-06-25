@@ -21,6 +21,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 public abstract class BooksDatabase extends RoomDatabase {
 
     public abstract BookDao getBookDao();
+    public abstract SentenceDao getSentenceDao();
+    public abstract HeroDao getHeroDao();
+
 
     public static Migration MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE = new Migration(1,2) {
         @Override
@@ -56,4 +59,6 @@ public abstract class BooksDatabase extends RoomDatabase {
             database.execSQL("ALTER TABLE heroes ADD COLUMN sentenceId TEXT default ''");
         }
     };
+
+
 }

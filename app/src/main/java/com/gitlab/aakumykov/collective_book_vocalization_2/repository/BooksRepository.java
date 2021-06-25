@@ -10,10 +10,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class BooksRepository implements iBooksRepository {
 
-    private static BooksRepository sOurInstance;
     private final BookDao mBookDao;
+    private final SentenceDao mSentenceDao;
+    private final HeroDao mHeroDao;
 
-
+    private static BooksRepository sOurInstance;
     public static BooksRepository getInstance() {
         synchronized (BooksRepository.class) {
             if (null == sOurInstance)
@@ -21,20 +22,17 @@ public class BooksRepository implements iBooksRepository {
             return sOurInstance;
         }
     }
-    
+
+
     private BooksRepository() {
         mBookDao = App.getInstance().getBooksDatabase().getBookDao();
+        mSentenceDao = App.getInstance().getBooksDatabase().getSentenceDao();
+        mHeroDao = App.getInstance().getBooksDatabase().getHeroDao();
     }
-
 
     @Override
     public void addBook(@NonNull Book book) {
         mBookDao.insertBook(book);
-    }
-
-    @Override
-    public void removeBook(@NonNull Book book) {
-        mBookDao.deleteBook(book);
     }
 
     @Override
@@ -54,6 +52,11 @@ public class BooksRepository implements iBooksRepository {
         book.setHeroList(book.getHeroList());
 
         return book;
+    }
+
+    @Override
+    public void removeBook(@NonNull Book book) {
+        mBookDao.deleteBook(book);
     }
 
 
