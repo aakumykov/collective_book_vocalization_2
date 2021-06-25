@@ -44,7 +44,8 @@ public abstract class BookDao {
     @Query("SELECT * FROM books WHERE id = :bookId")
     public abstract BookRelation getBookRelation(String bookId);
 
-    @Update
+
+    @Update @Transaction
     public abstract void updateSentence(Sentence sentence);
 
 
