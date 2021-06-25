@@ -59,7 +59,12 @@ public class Hero implements Parcelable {
 
     @NonNull @Override
     public String toString() {
-        return Hero.class.getSimpleName() + " { " + getName() + " }";
+        return Hero.class.getSimpleName() + " { " +
+                "name: " + name +
+                ", colorInt: " + colorInt +
+                ", bookId: " + bookId +
+                ", sentenceId: " + sentenceId +
+                " }";
     }
 
 
