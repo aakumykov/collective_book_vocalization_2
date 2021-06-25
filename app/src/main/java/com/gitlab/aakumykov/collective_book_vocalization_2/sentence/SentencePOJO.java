@@ -46,8 +46,6 @@ public class SentencePOJO {
 
     private final boolean isNewParagraph;
 
-    private boolean vocalizedInGroup = false;
-
 
     public SentencePOJO (
             @NotNull String id,
@@ -83,9 +81,6 @@ public class SentencePOJO {
         this.sentenceMode = sentenceMode;
     }
 
-    public boolean isVocalizedInGroup() {
-        return vocalizedInGroup;
-    }
 
     public void setFileName(String fileName) {
         this.fileName = fileName;
@@ -117,9 +112,6 @@ public class SentencePOJO {
         return fileName;
     }
 
-    public void setVocalizedInGroup(boolean b) {
-        vocalizedInGroup = b;
-    }
 
 
     public void setRecordId(@NonNull String recordId) {
