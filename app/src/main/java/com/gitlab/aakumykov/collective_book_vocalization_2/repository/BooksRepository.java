@@ -30,20 +30,27 @@ public class BooksRepository implements iBooksRepository {
         mHeroDao = App.getInstance().getBooksDatabase().getHeroDao();
     }
 
+
+    // Книга
     @Override
     public void addBook(@NonNull Book book) {
+
         mBookDao.insertBook(book);
+
+        // Предложения сохраняю вместе с книгой, а героев нет, так как
+        // они сохраняются сразу, по мере создания.
+        mSentenceDao.insertSentenceList(book.getSentenceList());
     }
 
     @Override
     public boolean hasBook(@NonNull String bookId) {
-        return (null != mBookDao.getBookRelation(bookId));
+        return (null != mBookDao.getBook(bookId));
     }
 
     @Nullable
     public Book getBook(@NonNull String bookId) {
 
-        @Nullable Book book = mBookDao.getBookRelation(bookId);
+        @Nullable Book book = mBookDao.getBook(bookId);
         if (null == book)
             return null;
 
@@ -54,32 +61,34 @@ public class BooksRepository implements iBooksRepository {
         return book;
     }
 
+    // TODO: настроить каскадное удаление средствами Room
     @Override
     public void removeBook(@NonNull Book book) {
         mBookDao.deleteBook(book);
     }
 
 
+    // Герой книги
     @Override
     public void addHero(@NonNull Hero hero) {
-        mBookDao.insertCharacter(hero);
+        mHeroDao.insertHero(hero);
     }
 
     @Override
     public void removeHero(@NonNull Hero hero) {
-        mBookDao.deleteCharacter(hero);
+        mHeroDao.deleteHero(hero);
     }
 
     @Override
     public void updateHero(@NonNull Hero hero) {
-        mBookDao.updateCharacter(hero);
+        mHeroDao.updateHero(hero);
     }
 
 
+    // Предложения книги
     @Override
     public void updateSentence(@NonNull Sentence sentence) {
-        mBookDao.updateSentence(sentence);
+        mSentenceDao.updateSentence(sentence);
     }
-
 
 }

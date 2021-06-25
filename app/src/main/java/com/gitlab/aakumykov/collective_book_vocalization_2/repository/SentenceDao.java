@@ -13,11 +13,14 @@ import java.util.List;
 public interface SentenceDao {
 
     @Insert
-    void addSentence(Sentence sentence);
+    void insertSentence(Sentence sentence);
 
     @Update
     void updateSentence(Sentence sentence);
 
     @Query("SELECT * FROM sentences WHERE bookId = :bookId")
     List<Sentence> getSentencesOfBook(String bookId);
+
+    @Insert
+    void insertSentenceList(List<Sentence> sentenceList);
 }
