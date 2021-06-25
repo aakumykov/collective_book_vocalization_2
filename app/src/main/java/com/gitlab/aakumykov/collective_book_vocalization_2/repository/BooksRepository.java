@@ -4,9 +4,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
-import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookDao;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.HeroDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentenceDao;
 
 public class BooksRepository implements iBooksRepository {
 
@@ -35,7 +38,7 @@ public class BooksRepository implements iBooksRepository {
     @Override
     public void addBook(@NonNull Book book) {
 
-        mBookDao.insertBook(book);
+        mBookDao.insertBookPOJO(book);
 
         // Предложения сохраняю вместе с книгой, а героев нет, так как
         // они сохраняются сразу, по мере создания.
@@ -64,7 +67,7 @@ public class BooksRepository implements iBooksRepository {
     // TODO: настроить каскадное удаление средствами Room
     @Override
     public void removeBook(@NonNull Book book) {
-        mBookDao.deleteBook(book);
+        mBookDao.deleteBookPOJO(book);
     }
 
 
@@ -88,7 +91,7 @@ public class BooksRepository implements iBooksRepository {
     // Предложения книги
     @Override
     public void updateSentence(@NonNull Sentence sentence) {
-        mSentenceDao.updateSentence(sentence);
+        mSentenceDao.updateSentencePOJO(sentence);
     }
 
 }

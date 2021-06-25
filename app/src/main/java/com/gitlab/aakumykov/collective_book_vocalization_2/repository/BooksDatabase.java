@@ -6,15 +6,18 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
-import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.HeroDao;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentenceDao;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 @Database(
         version = 6,
         entities = {
                 BookPOJO.class,
-                Sentence.class,
+                SentencePOJO.class,
                 Hero.class
         }
 )

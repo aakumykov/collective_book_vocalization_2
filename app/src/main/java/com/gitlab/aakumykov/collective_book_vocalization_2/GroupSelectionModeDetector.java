@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;
@@ -83,7 +84,7 @@ public class GroupSelectionModeDetector {
 
         List<Hero> heroList = selectedSentenceList
                         .stream()
-                        .map(Sentence::getCharacter)
+                        .map(Sentence::getHero)
                         .distinct()
                         .collect(Collectors.toList());
 

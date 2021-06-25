@@ -1,162 +1,63 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.room.Entity;
-import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
+import androidx.room.Relation;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.google.firebase.firestore.Exclude;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 
-import org.jetbrains.annotations.NotNull;
+public class Sentence extends SentencePOJO {
 
-@Entity(tableName = "sentences")
-public class Sentence {
-
-    @NonNull @PrimaryKey
-    private final String id;
-
-    private int orderNum;
-
-    @NonNull
-    private final String bookId;
-
-    @Nullable
-    private String recordId;
-
-    @Nullable
-    private String groupId;
-
-    @NonNull
-    private final String text;
-
-    @NonNull
-    private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
-
-    @Nullable
-    private String heroId;
-
-    @Ignore
-    private boolean isSelected = false;
-
-    @Exclude @Nullable
-    private String fileName;
-
-    private final boolean isNewParagraph;
-
-    private boolean vocalizedInGroup = false;
+    @Relation(entity = Hero.class, entityColumn = "sentenceId", parentColumn = "id")
+    public Hero mHero;
 
 
-    public Sentence(
-            @NotNull String id,
-            @NotNull String bookId,
-            @NotNull String text,
+    public Sentence (
+            @NonNull String id,
+            @NonNull String bookId,
+            @NonNull String text,
             boolean isNewParagraph
     ) {
-        this.id = id;
-        this.bookId = bookId;
-        this.text = text;
-        this.isNewParagraph = isNewParagraph;
+        super(id, bookId, text, isNewParagraph);
     }
 
 
-    public eSentenceMode getMode() {
-        return sentenceMode;
+    public Hero getHero() {
+        return mHero;
     }
 
-    public String getText() {
-        return text;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    @NonNull
-    public eSentenceMode getSentenceMode() {
-        return sentenceMode;
-    }
-
-    public void setSentenceMode(@NonNull eSentenceMode sentenceMode) {
-        this.sentenceMode = sentenceMode;
-    }
-
-    public boolean isVocalizedInGroup() {
-        return vocalizedInGroup;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    @NonNull
-    public String getBookId() {
-        return bookId;
-    }
-
-    public boolean isNewParagraph() {
-        return isNewParagraph;
-    }
-
-    public boolean isSelected() {
-        return isSelected;
-    }
-
-    public void setSelected(boolean isSelected) {
-        this.isSelected = isSelected;
-    }
-
-    public void assignHero(@NonNull Hero hero) {
-        this.heroId = hero.getId();
-        sentenceMode = eSentenceMode.ASSIGNED;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setVocalizedInGroup(boolean b) {
-        vocalizedInGroup = b;
+    public void setHero(Hero hero) {
+        mHero = hero;
     }
 
 
-    public void setRecordId(@NonNull String recordId) {
-        this.recordId = recordId;
-    }
+    @NonNull @Override
+    public String toString() {
 
-    @Nullable
-    public String getRecordId() {
-        return recordId;
-    }
+        StringBuilder stringBuilder = new StringBuilder();
 
+        stringBuilder.append(Sentence.class.getSimpleName());
+        stringBuilder.append(" { ");
 
-    public void setGroupId(@Nullable String groupId) {
-        this.groupId = groupId;
-    }
+        stringBuilder.append("order: ");
+        stringBuilder.append(getOrderNum());
 
-    @Nullable
-    public String getGroupId() {
-        return groupId;
-    }
+        stringBuilder.append(", isSelected: ");
+        stringBuilder.append(isSelected());
 
+        stringBuilder.append(", text: ");
+        stringBuilder.append(getText());
 
-    public void setOrderNum(int orderNum) {
-        this.orderNum = orderNum;
-    }
+        stringBuilder.append(", isNewParagraph: ");
+        stringBuilder.append(isNewParagraph());
 
-    public int getOrderNum() {
-        return orderNum;
-    }
+        stringBuilder.append(", sentenceMode: ");
+        stringBuilder.append(getSentenceMode());
 
+        stringBuilder.append(", id: ");
+        stringBuilder.append(getId());
 
-    @Nullable
-    public String getHeroId() {
-        return heroId;
-    }
+        stringBuilder.append(" }");
 
-    public void setHeroId(@Nullable String heroId) {
-        this.heroId = heroId;
+        return stringBuilder.toString();
     }
 }

@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.hero;
 
 import android.os.Parcel;
 import android.os.Parcelable;

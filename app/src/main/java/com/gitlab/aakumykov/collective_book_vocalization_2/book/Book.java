@@ -3,14 +3,16 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.book;
 import androidx.annotation.NonNull;
 import androidx.room.Relation;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 import java.util.List;
 
 public class Book extends BookPOJO {
 
-    @Relation(entity = Sentence.class, entityColumn = "bookId", parentColumn = "id")
+    // Важно: список из элементов Sentence, но в @Relation используется SentencePOJO.
+    @Relation(entity = SentencePOJO.class, entityColumn = "bookId", parentColumn = "id")
     private List<Sentence> mSentenceList;
 
     @Relation(entity = Hero.class, entityColumn = "bookId", parentColumn = "id")

@@ -15,7 +15,7 @@ public class AssignedSpan extends SentenceSpan {
 
     @Override
     protected int getBasicColor() {
-        return getSentence().getCharacter().getBasicColor();
+        return getSentence().getHero().getBasicColor();
     }
 
     @Override

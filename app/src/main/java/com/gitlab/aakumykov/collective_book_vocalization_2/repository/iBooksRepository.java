@@ -3,8 +3,8 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public interface iBooksRepository {
