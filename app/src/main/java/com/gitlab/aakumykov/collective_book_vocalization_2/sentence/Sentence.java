@@ -37,6 +37,9 @@ public class Sentence {
     @NonNull
     private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
 
+    @Nullable
+    private String heroId;
+
     @Ignore
     private boolean isSelected = false;
 
@@ -204,5 +207,15 @@ public class Sentence {
 
     public int getOrderNum() {
         return orderNum;
+    }
+
+
+    @Nullable
+    public String getHeroId() {
+        return heroId;
+    }
+
+    public void setHeroId(@Nullable String heroId) {
+        this.heroId = heroId;
     }
 }

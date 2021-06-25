@@ -11,7 +11,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 @Database(
-        version = 4,
+        version = 5,
         entities = {
                 Book.class,
                 Sentence.class,
@@ -40,6 +40,13 @@ public abstract class BooksDatabase extends RoomDatabase {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE sentences ADD COLUMN orderNum INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
+    public static Migration MIGRATION_4_5_ADD_HERO_ID_TO_SENTENCE = new Migration(4,5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE sentences ADD COLUMN heroId TEXT");
         }
     };
 }
