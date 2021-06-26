@@ -74,7 +74,7 @@ public class MainActivity2 extends AppCompatActivity
             onRecordButtonClicked();
         }
         else if (R.id.actionPlay == itemId) {
-
+            onPlayButtonClicked();
         }
         else if (R.id.actionTest == itemId) {
 
@@ -237,6 +237,13 @@ public class MainActivity2 extends AppCompatActivity
                 getSupportFragmentManager(),
                 RECORDING_DIALOGUE_TAG
         );
+    }
+
+
+    // Нажата кнопка прослушивания
+    private void onPlayButtonClicked() {
+
+
     }
 
 
