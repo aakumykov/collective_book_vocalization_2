@@ -139,10 +139,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         for (Sentence sentence : mSelectedSentences) {
 
-            sentence.setHero(hero);
-            sentence.setSentenceMode(eSentenceMode.ASSIGNED);
-
-            hero.setSentenceId(sentence.getId());
+            sentence.assignHero(hero);
 
             mBooksRepository.updateSentence(sentence);
             mBooksRepository.updateHero(hero);

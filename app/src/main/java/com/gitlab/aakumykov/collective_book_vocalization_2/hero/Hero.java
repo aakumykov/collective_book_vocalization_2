@@ -5,7 +5,6 @@ import android.os.Parcelable;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -18,8 +17,8 @@ public class Hero implements Parcelable {
     @NonNull
     private final String bookId;
 
-    @Nullable
-    private String sentenceId;
+    /*@Nullable
+    private String sentenceId;*/
 
     @NonNull
     private final String name;
@@ -63,7 +62,7 @@ public class Hero implements Parcelable {
                 "name: " + name +
                 ", colorInt: " + colorInt +
                 ", bookId: " + bookId +
-                ", sentenceId: " + sentenceId +
+//                ", sentenceId: " + sentenceId +
                 " }";
     }
 
@@ -109,12 +108,12 @@ public class Hero implements Parcelable {
         return colorInt;
     }
 
-    @Nullable
+    /*@Nullable
     public String getSentenceId() {
         return sentenceId;
     }
 
     public void setSentenceId(@Nullable String sentenceId) {
         this.sentenceId = sentenceId;
-    }
+    }*/
 }

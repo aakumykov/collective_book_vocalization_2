@@ -3,11 +3,12 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 import androidx.annotation.NonNull;
 import androidx.room.Relation;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 
 public class Sentence extends SentencePOJO {
 
-    @Relation(entity = Hero.class, entityColumn = "sentenceId", parentColumn = "id")
+    @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
     public Hero mHero;
 
 
@@ -62,5 +63,11 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(" }");
 
         return stringBuilder.toString();
+    }
+
+    public void assignHero(@NonNull Hero hero) {
+        setHero(hero);
+        setHeroId(hero.getId());
+        setSentenceMode(eSentenceMode.ASSIGNED);
     }
 }
