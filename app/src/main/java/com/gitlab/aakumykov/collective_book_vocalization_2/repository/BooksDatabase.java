@@ -1,10 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 
-import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
-import androidx.room.migration.Migration;
-import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
@@ -14,7 +11,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentenceDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 @Database(
-        version = 6,
+        version = 1,
         entities = {
                 BookPOJO.class,
                 SentencePOJO.class,
@@ -28,6 +25,7 @@ public abstract class BooksDatabase extends RoomDatabase {
     public abstract HeroDao getHeroDao();
 
 
+/*
     public static Migration MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE = new Migration(1,2) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
@@ -62,6 +60,7 @@ public abstract class BooksDatabase extends RoomDatabase {
             database.execSQL("ALTER TABLE heroes ADD COLUMN sentenceId TEXT default ''");
         }
     };
+*/
 
 
 }
