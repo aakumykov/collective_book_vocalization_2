@@ -20,7 +20,10 @@ public class SentencePOJO {
     private int orderNum;
 
     @NonNull
-    public final String bookId;
+    private final String bookId;
+
+    @Nullable
+    private String heroId;
 
     @Nullable
     private String recordId;
@@ -131,5 +134,14 @@ public class SentencePOJO {
 
     public int getOrderNum() {
         return orderNum;
+    }
+
+    @Nullable
+    public String getHeroId() {
+        return heroId;
+    }
+
+    public void setHeroId(@Nullable String heroId) {
+        this.heroId = heroId;
     }
 }
