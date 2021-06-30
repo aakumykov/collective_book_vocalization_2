@@ -1,6 +1,8 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -10,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model.BookViewModel;
@@ -19,6 +22,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityM
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
@@ -74,7 +79,7 @@ public class MainActivity2 extends AppCompatActivity
             onRecordButtonClicked();
         }
         else if (R.id.actionPlay == itemId) {
-
+            onPlayButtonClicked();
         }
         else if (R.id.actionTest == itemId) {
 
@@ -223,6 +228,20 @@ public class MainActivity2 extends AppCompatActivity
 
         // TODO: прогонять через контроллер
         MainActivity2PermissionsDispatcher.showVocalizationDialogueWithPermissionCheck(this);
+    }
+
+    private void onPlayButtonClicked() {
+
+        List<String> filePathList = mBookViewModel.getSelectedFilePaths();
+
+        Intent audioServiceIntent = new Intent(this, AudioPlayerService.class);
+
+        for (String filePath : filePathList) {
+            audioServiceIntent.setAction(AudioPlayerService.ACTION_PLAY);
+            audioServiceIntent.putExtra(AudioPlayerService.FILE_PATH, filePath);
+            audioServiceIntent.putExtra(AudioPlayerService.TRACK_NAME, Uri.parse(filePath).getLastPathSegment());
+            startService(audioServiceIntent);
+        }
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
