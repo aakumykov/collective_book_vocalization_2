@@ -262,6 +262,13 @@ public class MainActivity2 extends AppCompatActivity
     }
 
 
+    // Нажата кнопка прослушивания
+    private void onPlayButtonClicked() {
+
+
+    }
+
+
     // Разные методы
     private void resendSentenceSelectionEvent() {
         SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
