@@ -47,8 +47,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver {
 
@@ -261,15 +259,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
-    public List<String> getSelectedFilePaths() {
-
-        return mSelectedSentences.stream()
-                .map(new Function<Sentence, String>() {
-                    @Override
-                    public String apply(Sentence sentence) {
-                        return mAppContext.getFilesDir() + "/" + sentence.getFileName();
-                    }
-                }).collect(Collectors.toList());
+    public List<Sentence> getSelectedSentences() {
+        return new ArrayList<>(mSelectedSentences);
     }
 
 

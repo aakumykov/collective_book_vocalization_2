@@ -1,8 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.Manifest;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -13,16 +11,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
+import com.gitlab.aakumykov.audio_player_service.Song;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model.BookViewModel;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model.BookViewModelFactory;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import permissions.dispatcher.NeedsPermission;
@@ -232,11 +233,17 @@ public class MainActivity2 extends AppCompatActivity
 
     private void onPlayButtonClicked() {
 
-        List<String> filePathList = mBookViewModel.getSelectedFilePaths();
+        List<Sentence> sentenceList = mBookViewModel.getSelectedSentences();
 
-        for (String filePath : filePathList) {
-            AudioPlayerService.playFile(this, filePath);
+        List<Song> songList = new ArrayList<>();
+
+        for (Sentence sentence : sentenceList) {
+            String filePath = getFilesDir() + "/" + sentence.getFileName();
+            Song song = new Song(sentence.getText(), filePath);
+            songList.add(song);
         }
+
+        AudioPlayerService.playSongList(this, songList);
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
