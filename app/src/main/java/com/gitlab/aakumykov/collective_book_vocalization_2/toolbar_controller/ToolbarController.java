@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2;
+package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -6,6 +6,8 @@ import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleObserver;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
@@ -60,16 +62,30 @@ public class ToolbarController implements LifecycleObserver {
 
         eSentenceMode sentenceMode = multipleSentenceSelectionEvent.getSentenceMode();
 
-        boolean isMixedMode = eSentenceMode.isMixedMode(sentenceMode);
+        boolean isSimilarMode = !eSentenceMode.isMixedMode(sentenceMode);
 
-        boolean isSameCharacterSelection = sentenceMode.isSameCharacter();
+        boolean isOneHero = sentenceMode.isSameCharacter();
 
-        boolean isSparsedSelection = sentenceMode.isSparsed();
+        boolean isConsolidated = !sentenceMode.isSparsed();
 
-        if (!isMixedMode && isSameCharacterSelection && !isSparsedSelection)
+        /*if (allModesAreSimilar && isSameCharacterSelected && isSonsolidatedSelection)
             applyOneSentenceSelectedMode(sentenceMode);
         else
-            setUnassignedToolbarMode();
+            setUnassignedToolbarMode();*/
+
+        if (isSimilarMode && isOneHero && isConsolidated) {
+            applyCanRecordMode();
+        }
+        else {
+            processMixedMode(isSimilarMode, isOneHero, isConsolidated);
+        }
+    }
+
+    private void applyCanRecordMode() {
+
+    }
+
+    private void processMixedMode(boolean isSimilarMode, boolean isOneHero, boolean isConsolidated) {
 
     }
 

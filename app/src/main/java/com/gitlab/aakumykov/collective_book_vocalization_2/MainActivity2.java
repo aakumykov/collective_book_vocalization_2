@@ -20,6 +20,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dial
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
 
 import org.jetbrains.annotations.NotNull;
 
