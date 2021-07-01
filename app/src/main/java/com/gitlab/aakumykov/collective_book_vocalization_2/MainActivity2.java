@@ -234,13 +234,8 @@ public class MainActivity2 extends AppCompatActivity
 
         List<String> filePathList = mBookViewModel.getSelectedFilePaths();
 
-        Intent audioServiceIntent = new Intent(this, AudioPlayerService.class);
-
         for (String filePath : filePathList) {
-            audioServiceIntent.setAction(AudioPlayerService.ACTION_PLAY);
-            audioServiceIntent.putExtra(AudioPlayerService.FILE_PATH, filePath);
-            audioServiceIntent.putExtra(AudioPlayerService.TRACK_NAME, Uri.parse(filePath).getLastPathSegment());
-            startService(audioServiceIntent);
+            AudioPlayerService.playFile(this, filePath);
         }
     }
 
