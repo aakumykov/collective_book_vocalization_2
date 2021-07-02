@@ -68,25 +68,31 @@ public class ToolbarController implements LifecycleObserver {
 
         boolean isConsolidated = !sentenceMode.isSparsed();
 
-        /*if (allModesAreSimilar && isSameCharacterSelected && isSonsolidatedSelection)
-            applyOneSentenceSelectedMode(sentenceMode);
-        else
-            setUnassignedToolbarMode();*/
-
-        if (isSimilarMode && isOneHero && isConsolidated) {
+        if (isSimilarMode && isOneHero && isConsolidated && eSentenceMode.ASSIGNED.equals(sentenceMode)) {
             applyCanRecordMode();
         }
         else {
-            processMixedMode(isSimilarMode, isOneHero, isConsolidated);
+            applyCanAssignMode(sentenceMode, isSimilarMode);
         }
     }
 
     private void applyCanRecordMode() {
-
+        enableArtistButton();
+        enableRecordButton();
+        disablePlayButton();
     }
 
-    private void processMixedMode(boolean isSimilarMode, boolean isOneHero, boolean isConsolidated) {
+    private void applyCanAssignMode(eSentenceMode sentenceMode, boolean isSimilarMode) {
 
+        enableArtistButton();
+        disableRecordButton();
+
+        if (isSimilarMode && eSentenceMode.VOCALIZED.equals(sentenceMode)) {
+            enablePlayButton();
+        }
+        else {
+            disablePlayButton();
+        }
     }
 
     private void applyOneSentenceSelectedMode(eSentenceMode sentenceMode) {
