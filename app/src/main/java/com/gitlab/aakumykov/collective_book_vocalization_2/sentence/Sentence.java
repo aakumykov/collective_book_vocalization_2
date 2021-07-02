@@ -9,7 +9,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 public class Sentence extends SentencePOJO {
 
     @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
-    public Hero mHero;
+    private Hero mHero;
+
 
 
     public Sentence (
