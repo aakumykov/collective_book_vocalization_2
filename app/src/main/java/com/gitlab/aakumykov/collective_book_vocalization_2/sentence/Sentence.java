@@ -11,8 +11,6 @@ public class Sentence extends SentencePOJO {
     @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
     private Hero mHero;
 
-
-
     public Sentence (
             @NonNull String id,
             @NonNull String bookId,

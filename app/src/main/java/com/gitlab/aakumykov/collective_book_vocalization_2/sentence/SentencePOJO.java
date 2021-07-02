@@ -5,8 +5,12 @@ import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence_modes.SentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence_modes.SentenceModeTypeConverter;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence_modes.UnassignedSentenceMode;
 import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
@@ -36,6 +40,10 @@ public class SentencePOJO {
 
     @NonNull
     private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
+
+    @NonNull
+    @TypeConverters( SentenceModeTypeConverter.class )
+    private SentenceMode newSentenceMode = new UnassignedSentenceMode();
 
     @Ignore
     private boolean isSelected = false;
@@ -143,5 +151,15 @@ public class SentencePOJO {
 
     public void setHeroId(@Nullable String heroId) {
         this.heroId = heroId;
+    }
+
+
+    @NonNull
+    public SentenceMode getNewSentenceMode() {
+        return newSentenceMode;
+    }
+
+    public void setNewSentenceMode(@NonNull SentenceMode newSentenceMode) {
+        this.newSentenceMode = newSentenceMode;
     }
 }

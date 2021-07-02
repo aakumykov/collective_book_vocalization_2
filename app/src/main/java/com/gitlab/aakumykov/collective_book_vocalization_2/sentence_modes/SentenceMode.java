@@ -1,12 +1,14 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence_modes;
 
-public abstract class ModeOfSentence {
+public abstract class SentenceMode {
 
     private boolean mIsSparsed;
     private boolean mIsSameCharacter;
 
     public abstract int fgColorId();
     public abstract int bgColorId();
+
+    public abstract String getName();
 
     public void setIsSparsed(boolean b) {
         mIsSparsed = b;
@@ -21,4 +23,5 @@ public abstract class ModeOfSentence {
     public boolean isSameCharacter() {
         return mIsSameCharacter;
     }
+
 }
