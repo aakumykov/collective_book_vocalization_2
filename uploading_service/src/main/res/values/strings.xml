@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="CHANNEL_name">Уведомления службы выгрузки</string>
-    <string name="NOTIFICATION_title">Отправка файла</string>
-    <string name="NOTIFICATION_text">Файл сохраняется на сервер</string>
-</resources>
