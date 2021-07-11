@@ -37,6 +37,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.firestore_uploading_service.FileUploadingTask;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -47,6 +48,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver {
 
@@ -67,6 +70,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<Book> mBookLiveData = new MutableLiveData<>();
     private final MutableLiveData<SentenceSelectionEvent> mSentenceSelectionLiveData = new MutableLiveData<>();
+    private final MutableLiveData<FileUploadingTask> mFileUploadingTaskLiveData = new MutableLiveData<>();
 
 
     private interface iBookLoadedCallback {
@@ -78,6 +82,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         super(application);
 
         mAppContext = application.getApplicationContext();
+
+        /*FileUploadingService.getUploadingResultLiveData().observe(this, new Observer<FileUploadingState>() {
+            @Override
+            public void onChanged(FileUploadingState fileUploadingState) {
+
+            }
+        });*/
     }
 
 
@@ -198,6 +209,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 UUID.randomUUID().toString() :
                 null;
 
+        // Устанавливаю объектам предложений filePath, recordId, groupId
         for (Sentence sentence : mSelectedSentences) {
             sentence.setFileName(fileName);
             sentence.setSentenceMode(eSentenceMode.VOCALIZED);
@@ -205,9 +217,16 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             sentence.setGroupId(groupId);
         }
 
-        // Сохраняю озвученные предложения в БД
+        // Сохраняю предложения в БД
         for (Sentence sentence : mSelectedSentences)
             mBooksRepository.updateSentence(sentence);
+
+        // Сохраняю файл аудиозаписи на сервер
+        mFileUploadingTaskLiveData.postValue(new FileUploadingTask(
+                recordId,
+                filePath,
+                "audio_records/"+fileName
+        ));
 
         clearSelection();
 
@@ -225,7 +244,6 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
 
     // Публичные методы
-
     public void setBookId(@NonNull String bookId) {
         mCurrentBookId = bookId;
     }
@@ -246,6 +264,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         return mSentenceSelectionLiveData;
     }
 
+    public LiveData<FileUploadingTask> getFileUploadingTaskLiveData() {
+        return mFileUploadingTaskLiveData;
+    }
+
 
     public String getRecodringId() {
         return UUID.randomUUID().toString();
@@ -261,6 +283,34 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public List<Sentence> getSelectedSentences() {
         return new ArrayList<>(mSelectedSentences);
+    }
+
+
+    public void onAudioRecordUploadSuccess(@NonNull String recordId) {
+
+        List<Sentence> sentenceListWithThatRecordId = mCurrentBook
+                .getSentenceList()
+                .stream()
+                .filter(new Predicate<Sentence>() {
+                    @Override
+                    public boolean test(Sentence sentence) {
+                        return recordId.equals(sentence.getRecordId());
+                    }
+                })
+                .collect(Collectors.toList());
+
+        for (Sentence sentence : sentenceListWithThatRecordId)
+            sentence.setSentenceMode(eSentenceMode.SAVED);
+
+        // Сохраняю предложения в БД
+        for (Sentence sentence : mSelectedSentences)
+            mBooksRepository.updateSentence(sentence);
+
+        clearSelection();
+    }
+
+    public void onAudioRecordUploadError(String errorMsg) {
+        mErrorMessageLiveData.postValue(new ErrorMsg(errorMsg));
     }
 
 

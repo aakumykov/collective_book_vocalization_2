@@ -1,6 +1,7 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.Manifest;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -21,6 +22,9 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityM
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
+import com.gitlab.aakumykov.firestore_uploading_service.FileUploadingService;
+import com.gitlab.aakumykov.firestore_uploading_service.FileUploadingState;
+import com.gitlab.aakumykov.firestore_uploading_service.FileUploadingTask;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -142,6 +146,10 @@ public class MainActivity2 extends AppCompatActivity
         mBookViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
         mBookViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
+
+        mBookViewModel.getFileUploadingTaskLiveData().observe(this, this::onFileUploadingTask);
+
+        FileUploadingService.getUploadingResultLiveData().observe(this, this::onFileUploadingStateChanged);
     }
 
 
@@ -164,6 +172,30 @@ public class MainActivity2 extends AppCompatActivity
     private void onErrorMessageLiveData(ErrorMsg errorMsg) {
         hideProgressMessage();
         showErrorMessage(errorMsg);
+    }
+
+    private void onFileUploadingTask(@NonNull FileUploadingTask fileUploadingTask) {
+        
+        Intent intent = new Intent(this, FileUploadingService.class);
+        intent.putExtra(FileUploadingService.EXTRA_FILE_UPLOADING_TASK, fileUploadingTask);
+
+        startService(intent);
+    }
+
+    private void onFileUploadingStateChanged(FileUploadingState fileUploadingState) {
+
+        switch (fileUploadingState.getType()) {
+            case PROGRESS:
+                break;
+
+            case SUCCESS:
+                mBookViewModel.onAudioRecordUploadSuccess(fileUploadingState.getTaskId());
+                break;
+
+            case ERROR:
+                mBookViewModel.onAudioRecordUploadError(fileUploadingState.getErrorMsg());
+                break;
+        }
     }
 
 
