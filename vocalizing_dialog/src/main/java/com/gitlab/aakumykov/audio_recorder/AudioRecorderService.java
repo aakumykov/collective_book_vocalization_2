@@ -10,6 +10,8 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.gitlab.aakumykov.helpers_module.NotificationHelper;
+
 import java.io.IOException;
 
 public class AudioRecorderService extends Service {
@@ -18,11 +20,9 @@ public class AudioRecorderService extends Service {
 
     public static final String FILE_NAME = "FILE_NAME";
 
-    public static final int NOTIFICATION_ID = 3;
-    public static final String NOTIFICATION_CHANNEL_NAME = "Service-3 notifications"; // TODO: русский язык
-    public static final String NOTIFICATION_CHANNEL_ID = "service3_notifications";
-    private static final String NOTIFICATION_TITLE = "Служба-3";
-    private static final String NOTIFICATION_TEXT = "работает";
+    public static final String CHANNEL_ID = "service3_notifications";
+
+    private static final int FOREGROUND_NOTIFICATION_ID = 1;//View.generateViewId();
 
     private MutableLiveData<eServiceState> mServiceStateLiveData;
 
@@ -42,17 +42,18 @@ public class AudioRecorderService extends Service {
 
         NotificationHelper.createNotificationChannel(
                 getApplicationContext(),
-                NOTIFICATION_CHANNEL_ID,
-                NOTIFICATION_CHANNEL_NAME
+                CHANNEL_ID,
+                R.string.CHANNEL_name
         );
 
         startForeground(
-                NOTIFICATION_ID,
-                NotificationHelper.createOngoingNotification(
+                FOREGROUND_NOTIFICATION_ID,
+                NotificationHelper.createNotification(
                         getApplicationContext(),
-                        NOTIFICATION_CHANNEL_ID,
-                        NOTIFICATION_TITLE,
-                        NOTIFICATION_TEXT
+                        CHANNEL_ID,
+                        getString(R.string.NOTIFICATION_title),
+                        getString(R.string.NOTIFICATION_text),
+                        R.drawable.ic_baseline_mic_24
                 )
         );
     }
@@ -72,6 +73,8 @@ public class AudioRecorderService extends Service {
         super.onDestroy();
 
         stopRecording();
+
+        stopForeground(true);
     }
 
     @Override

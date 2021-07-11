@@ -15,13 +15,13 @@ import com.flask.colorpicker.ColorPickerView;
 import com.flask.colorpicker.OnColorSelectedListener;
 import com.flask.colorpicker.builder.ColorPickerClickListener;
 import com.flask.colorpicker.builder.ColorPickerDialogBuilder;
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogNewCharacterBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.htmloader.HTMLoader;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterRequestEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroAddingEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroErrorEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -99,14 +99,14 @@ public class NewCharacterDialogue extends DialogFragment {
             return;
         }
 
-        Character character = new Character(
+        Hero hero = new Hero(
                 UUID.randomUUID().toString(),
                 mBookId,
                 name,
                 mColorInt
         );
 
-        mEventBus.post(new AddNewCharacterRequestEvent(character));
+        mEventBus.post(new NewBookHeroAddingEvent(hero));
     }
 
     private void onColorIconClicked(View view) {
@@ -159,12 +159,12 @@ public class NewCharacterDialogue extends DialogFragment {
     }
 
     @Subscribe
-    public void onNewCharacterAccepted(AddNewCharacterSuccessEvent event) {
+    public void onNewCharacterAccepted(NewBookHeroSuccessEvent event) {
         dismiss();
     }
 
     @Subscribe
-    public void onNewCharacterError(AddNewCharacterErrorEvent event) {
+    public void onNewCharacterError(NewBookHeroErrorEvent event) {
         showError(event.getErrorMsg());
     }
 }

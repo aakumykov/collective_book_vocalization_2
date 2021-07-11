@@ -14,12 +14,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.DimensionUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.NewCharacterDialogue;
-import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.AddNewCharacterSuccessEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.new_character_dialogue.events.NewBookHeroSuccessEvent;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -35,14 +35,14 @@ public class CharacterAssignDialogue extends DialogFragment {
     private EventBus mEventBus;
     private ProgressBar mProgressBar;
     private DialogCharacterAssignBinding mViewBinding;
-    private final ArrayList<Character> mCharactersList = new ArrayList<>();
+    private final ArrayList<Hero> mCharactersList = new ArrayList<>();
     private String mBookId;
 
 
     public CharacterAssignDialogue() {
     }
 
-    public CharacterAssignDialogue(@NonNull String bookId, List<Character> charactersList) {
+    public CharacterAssignDialogue(@NonNull String bookId, List<Hero> charactersList) {
         mBookId = bookId;
         mCharactersList.addAll(charactersList);
     }
@@ -94,10 +94,10 @@ public class CharacterAssignDialogue extends DialogFragment {
 
 
     @Subscribe
-    public void onNewCharacterAdded(AddNewCharacterSuccessEvent event) {
-        Character character = event.getCharacter();
-        mCharactersList.add(character);
-        displayCharacter(character);
+    public void onNewCharacterAdded(NewBookHeroSuccessEvent event) {
+        Hero hero = event.getCharacter();
+        mCharactersList.add(hero);
+        displayCharacter(hero);
     }
 
 
@@ -108,8 +108,8 @@ public class CharacterAssignDialogue extends DialogFragment {
         if (null != savedInstanceState && savedInstanceState.containsKey(CHARACTERS_LIST))
             mCharactersList.addAll(savedInstanceState.getParcelableArrayList(CHARACTERS_LIST));
 
-        for (Character characterName : mCharactersList)
-            displayCharacter(characterName);
+        for (Hero heroName : mCharactersList)
+            displayCharacter(heroName);
     }
 
     private void prepareCallbacks() {
@@ -128,7 +128,7 @@ public class CharacterAssignDialogue extends DialogFragment {
         newCharacterDialogue.show(getFragmentManager(), "ncd");
     }
 
-    private void displayCharacter(@NonNull Character character) {
+    private void displayCharacter(@NonNull Hero hero) {
 
         Context context = getContext();
         if (null == context)
@@ -149,16 +149,16 @@ public class CharacterAssignDialogue extends DialogFragment {
                 padding,padding,padding,padding
         );
 
-        textView.setText(character.getName());
-        textView.setBackgroundColor(character.getBasicColor());
+        textView.setText(hero.getName());
+        textView.setBackgroundColor(hero.getBasicColor());
 
-        textView.setOnClickListener(v -> onCharacterClicked(character));
+        textView.setOnClickListener(v -> onCharacterClicked(hero));
 
         mViewBinding.listContainer.addView(textView);
     }
 
-    private void onCharacterClicked(@NonNull Character character) {
-        mEventBus.post(new CharacterSelectedEvent(character));
+    private void onCharacterClicked(@NonNull Hero hero) {
+        mEventBus.post(new CharacterSelectedEvent(hero));
         dismiss();
     }
 }

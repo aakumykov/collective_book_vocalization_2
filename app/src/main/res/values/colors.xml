@@ -9,12 +9,6 @@
     <color name="white">#FFFFFFFF</color>
 
 
-    <color name="message_view_fg">@color/white</color>
-    <color name="message_view_bg">@color/teal_200</color>
-
-    <color name="info_msg_fg">@color/white</color>
-    <color name="info_msg_bg">@color/teal_200</color>
-
     <color name="error_msg_fg">@color/white</color>
     <color name="error_msg_bg">#EF5350</color>
 
@@ -29,7 +23,6 @@
     <color name="unassigned_sentence_bg">#F1F1F1</color>
 
     <color name="assigned_sentence_fg">#B39DDB</color>
-    <color name="assigned_sentence_bg">@color/default_background_color</color>
 
     <color name="vocalized_sentence_fg">#FF8A65</color>
     <color name="vocalized_sentence_bg">@color/default_background_color</color>
@@ -38,6 +31,4 @@
     <color name="saved_sentence_bg">@color/default_background_color</color>
     <color name="error_icon">#F44336</color>
 
-    <color name="recording_dialogue_primary_button">@color/purple_500</color>
-    <color name="recording_dialogue_secondary_button">#9E9E9E</color>
 </resources>

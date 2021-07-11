@@ -10,12 +10,22 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
+import com.gitlab.aakumykov.audio_player_service.Song;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model.BookViewModel;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_view_model.BookViewModelFactory;
 import com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
 
 import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
@@ -71,6 +81,9 @@ public class MainActivity2 extends AppCompatActivity
             onRecordButtonClicked();
         }
         else if (R.id.actionPlay == itemId) {
+            onPlayButtonClicked();
+        }
+        else if (R.id.actionTest == itemId) {
 
         }
         else {
@@ -133,9 +146,9 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // Методы реагирования на LiveData
-    private void onBookLiveData(BookWithNestedObjects bookWithNestedObjects) {
+    private void onBookLiveData(Book book) {
         hideProgressMessage();
-        displayBook(bookWithNestedObjects);
+        displayBook(book);
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
@@ -179,11 +192,11 @@ public class MainActivity2 extends AppCompatActivity
 
 
     // "Главный" метод отображения книги
-    private void displayBook(@NonNull BookWithNestedObjects bookWithNestedObjects) {
+    private void displayBook(@NonNull Book book) {
 
-        setTitle(bookWithNestedObjects.getBook().getTitle());
+        setTitle(book.getTitle());
 
-        mTextDisplayController.displaySentenceList(bookWithNestedObjects.getSentenceList());
+        mTextDisplayController.displaySentenceList(book.getSentenceList());
     }
 
 
@@ -196,16 +209,16 @@ public class MainActivity2 extends AppCompatActivity
 
     private void showCharacterAssignDialogue() {
 
-        BookWithNestedObjects bookWithNestedObjects = mBookViewModel.getBookLiveData().getValue();
+        Book book = mBookViewModel.getBookLiveData().getValue();
 
-        if (null == bookWithNestedObjects) {
+        if (null == book) {
             showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
             return;
         }
 
         CharacterAssignDialogue characterAssignDialogue = new CharacterAssignDialogue(
-                bookWithNestedObjects.getBook().getId(),
-                bookWithNestedObjects.getBook().getCharactersList()
+                book.getId(),
+                book.getHeroList()
         );
 
         characterAssignDialogue.show(getSupportFragmentManager(), CharacterAssignDialogue.TAG);
@@ -217,6 +230,21 @@ public class MainActivity2 extends AppCompatActivity
 
         // TODO: прогонять через контроллер
         MainActivity2PermissionsDispatcher.showVocalizationDialogueWithPermissionCheck(this);
+    }
+
+    private void onPlayButtonClicked() {
+
+        List<Sentence> sentenceList = mBookViewModel.getSelectedSentences();
+
+        List<Song> songList = new ArrayList<>();
+
+        for (Sentence sentence : sentenceList) {
+            String filePath = getFilesDir() + "/" + sentence.getFileName();
+            Song song = new Song(sentence.getText(), filePath);
+            songList.add(song);
+        }
+
+        AudioPlayerService.playSongList(this, songList);
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)

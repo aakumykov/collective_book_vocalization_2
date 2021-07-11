@@ -2,13 +2,13 @@ package com.gitlab.aakumykov.audio_recorder.recording_events;
 
 public class AudioRecordCompleteEvent {
 
-    private final String mFileName;
+    private final String mFilePath;
 
-    public AudioRecordCompleteEvent(String fileName) {
-        mFileName = fileName;
+    public AudioRecordCompleteEvent(String filePath) {
+        mFilePath = filePath;
     }
 
-    public String getFileName() {
-        return mFileName;
+    public String getFilePath() {
+        return mFilePath;
     }
 }

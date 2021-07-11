@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.List;
@@ -81,12 +82,12 @@ public class GroupSelectionModeDetector {
 
     private static boolean detectIsSameCharacter(List<Sentence> selectedSentenceList) {
 
-        List<Character> characterList = selectedSentenceList
+        List<Hero> heroList = selectedSentenceList
                         .stream()
-                        .map(Sentence::getCharacter)
+                        .map(Sentence::getHero)
                         .distinct()
                         .collect(Collectors.toList());
 
-        return 1 == characterList.size();
+        return 1 == heroList.size();
     }
 }

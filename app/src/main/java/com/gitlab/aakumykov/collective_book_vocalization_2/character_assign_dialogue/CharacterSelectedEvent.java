@@ -2,17 +2,17 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.character_assign_dia
 
 import androidx.annotation.NonNull;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 
 public class CharacterSelectedEvent {
 
-    private Character mCharacter;
+    private Hero mHero;
 
-    public CharacterSelectedEvent(@NonNull Character character) {
-        mCharacter = character;
+    public CharacterSelectedEvent(@NonNull Hero hero) {
+        mHero = hero;
     }
 
-    public Character getCharacter() {
-        return mCharacter;
+    public Hero getCharacter() {
+        return mHero;
     }
 }

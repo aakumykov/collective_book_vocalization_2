@@ -1,127 +1,33 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.room.Entity;
-import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
+import androidx.room.Relation;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.Character;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.google.firebase.firestore.Exclude;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 
-import org.jetbrains.annotations.NotNull;
+public class Sentence extends SentencePOJO {
 
-@Entity(
-        tableName = "sentences"
-)
-public class Sentence {
-
-    @NonNull @PrimaryKey
-    private final String id;
-
-    @NonNull
-    private final String bookId;
-
-    @NonNull
-    private final String text;
-
-    @NonNull
-    private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
-
-    @Ignore
-    private boolean isSelected = false;
-
-    @Ignore @Nullable
-    private Character character;
-
-    @Exclude @Nullable
-    private String fileName;
-
-    @Exclude @Ignore
-    private int index = -1;
-
-    private final boolean isNewParagraph;
-
-    private boolean vocalizedInGroup = false;
+    @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
+    public Hero mHero;
 
 
-    public Sentence(@NotNull String id, @NotNull String bookId, @NotNull String text, boolean isNewParagraph) {
-        this.id = id;
-        this.bookId = bookId;
-        this.text = text;
-        this.isNewParagraph = isNewParagraph;
+    public Sentence (
+            @NonNull String id,
+            @NonNull String bookId,
+            @NonNull String text,
+            boolean isNewParagraph
+    ) {
+        super(id, bookId, text, isNewParagraph);
     }
 
 
-    public eSentenceMode getMode() {
-        return sentenceMode;
+    public Hero getHero() {
+        return mHero;
     }
 
-    public String getText() {
-        return text;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    @NonNull
-    public eSentenceMode getSentenceMode() {
-        return sentenceMode;
-    }
-
-    public void setSentenceMode(@NonNull eSentenceMode sentenceMode) {
-        this.sentenceMode = sentenceMode;
-    }
-
-    public boolean isVocalizedInGroup() {
-        return vocalizedInGroup;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    @NonNull
-    public String getBookId() {
-        return bookId;
-    }
-
-    public boolean isNewParagraph() {
-        return isNewParagraph;
-    }
-
-    public boolean isSelected() {
-        return isSelected;
-    }
-
-    public void setSelected(boolean isSelected) {
-        this.isSelected = isSelected;
-    }
-
-
-    public int getIndex() {
-        return index;
-    }
-
-    public void setIndex(int index) {
-        this.index = index;
-    }
-
-
-    /*public void toggleSelection() {
-        this.isSelected = !this.isSelected;
-    }*/
-
-    public void assignCharacter(@NonNull Character character) {
-        this.character = character;
-        sentenceMode = eSentenceMode.ASSIGNED;
-    }
-
-    @NonNull
-    public Character getCharacter() {
-        return character;
+    public void setHero(Hero hero) {
+        mHero = hero;
     }
 
 
@@ -133,42 +39,35 @@ public class Sentence {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
-        stringBuilder.append("isSelected: ");
-        stringBuilder.append(isSelected);
+//        stringBuilder.append("sentenceMode: ");
+        stringBuilder.append(getSentenceMode());
 
-        stringBuilder.append(", character: ");
-        stringBuilder.append(null != character ? getCharacter().getName() : "");
+        stringBuilder.append(", hero: ");
+        stringBuilder.append(getHero());
+
+//        stringBuilder.append("order: ");
+//        stringBuilder.append(getOrderNum());
+
+//        stringBuilder.append(", isSelected: ");
+//        stringBuilder.append(isSelected());
 
         stringBuilder.append(", text: ");
-        stringBuilder.append(text);
+        stringBuilder.append(getText());
 
-        stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(isNewParagraph);
+//        stringBuilder.append(", isNewParagraph: ");
+//        stringBuilder.append(isNewParagraph());
 
-        stringBuilder.append(", sentenceMode: ");
-        stringBuilder.append(sentenceMode);
-
-        /*stringBuilder.append(", : ");
-        stringBuilder.append();*/
-
-        stringBuilder.append(", key: ");
-        stringBuilder.append(id);
+//        stringBuilder.append(", id: ");
+//        stringBuilder.append(getId());
 
         stringBuilder.append(" }");
 
         return stringBuilder.toString();
     }
 
-    public void setRecordedFileName(String recordedFileName) {
-        sentenceMode = eSentenceMode.VOCALIZED;
-        fileName = recordedFileName;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setVocalizedInGroup(boolean b) {
-        vocalizedInGroup = b;
+    public void assignHero(@NonNull Hero hero) {
+        setHero(hero);
+        setHeroId(hero.getId());
+        setSentenceMode(eSentenceMode.ASSIGNED);
     }
 }

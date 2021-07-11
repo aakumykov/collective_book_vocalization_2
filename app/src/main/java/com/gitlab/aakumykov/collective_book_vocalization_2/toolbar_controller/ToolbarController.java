@@ -1,259 +1,175 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
 
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleObserver;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.lifecycle.MenuCreatedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayCompleteEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayErrorEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayPausedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.player.PlayStartedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.CharacterToolbarButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.PlayToolbarButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.RecordToolbarButtonClickedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events.ToolbarButtonClickedEvent;
 
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
+public class ToolbarController implements LifecycleObserver {
 
-public class ToolbarController {
-
-    private static final String TAG = ToolbarController.class.getSimpleName();
     private Menu mMenu;
-    private final EventBus mEventBus = EventBus.getDefault();
-    /* Это событие приходит раньше, чем создаётся меню, поэтому
-    приходится сохранять его здесь до соответствующего момента.*/
-    private SentenceSelectionEvent mStoredSentenceSelectionEvent;
+    private MenuItem mArtistMenuItem;
+    private MenuItem mRecordMenuItem;
+    private MenuItem mPlayMenuItem;
 
 
-    public ToolbarController() {
+    public void setMenu(@NonNull Menu menu) {
+        mMenu = menu;
+
+        mArtistMenuItem = mMenu.findItem(R.id.actionArtist);
+        mRecordMenuItem = mMenu.findItem(R.id.actionRecord);
+        mPlayMenuItem = mMenu.findItem(R.id.actionPlay);
     }
 
+    public void processSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
 
-    public void init() {
-        mEventBus.register(this);
-    }
-
-    public void uninit() {
-        mEventBus.unregister(this);
-        // При уничтожении страницы контроллер пересоздаётся,
-        // поэтому нет нужды обнулять свойство menu.
-    }
-
-
-    @Subscribe
-    public void onMenuCreated(MenuCreatedEvent menuCreatedEvent) {
-        mMenu = menuCreatedEvent.getMenu();
-        applySentenceSelectionMenuMode();
-    }
-
-    @Subscribe
-    public void onToolbarButtonClicked(ToolbarButtonClickedEvent event) {
-
-        int itemId = event.getItemId();
-
-        if (R.id.actionArtist == itemId) {
-            mEventBus.post(new CharacterToolbarButtonClickedEvent());
+        if (sentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
+            processNoneSentenceSelected();
         }
-        else if (R.id.actionRecord == itemId) {
-            mEventBus.post(new RecordToolbarButtonClickedEvent());
+        else if (sentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
+            processOneSentenceSelection(sentenceSelectionEvent);
         }
-        else if (R.id.actionPlay == itemId) {
-            mEventBus.post(new PlayToolbarButtonClickedEvent());
+        else if (sentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
+            processMultipleSentenceSelection(sentenceSelectionEvent);
         }
         else {
-            Log.e(TAG, "Неизвестный id элемента меню: "+itemId);
+            throw new RuntimeException("Неизвестный тип объекта sentenceSelectionEvent");
         }
-
-    }
-
-    @Subscribe(sticky = true)
-    public void OnSentenceSelected(SentenceSelectionEvent sentenceSelectionEvent) {
-        mStoredSentenceSelectionEvent = sentenceSelectionEvent;
-        applySentenceSelectionMenuMode();
     }
 
 
-    // Воспроизведение озвучки предложений
-    @Subscribe
-    public void onPlayStartEvent(PlayStartedEvent event) {
-        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_pause);
-
-        /*MenuItem menuItem = findMenuItem(R.id.actionPlay);
-        if (null != menuItem)
-            menuItem.setActionView(R.layout.ic_menu_play);*/
+    // Методы обработки выделения предложений
+    private void processNoneSentenceSelected() {
+        setInactiveToolbarMode();
     }
 
-    @Subscribe
-    public void onPlayPausedEvent(PlayPausedEvent event) {
-        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
+    private void processOneSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
+        applyOneSentenceSelectedMode( sentenceSelectionEvent.getSentenceMode() );
     }
 
-    @Subscribe
-    public void onPlayCompleteEvent(PlayCompleteEvent event) {
-        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
-    }
+    private void processMultipleSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
 
-    @Subscribe
-    public void onPlayErrorEvent(PlayErrorEvent event) {
-        setMenuItemIcon(R.id.actionPlay, R.drawable.ic_menu_play);
-    }
+        MultipleSentenceSelectionEvent multipleSentenceSelectionEvent =
+                (MultipleSentenceSelectionEvent) sentenceSelectionEvent;
 
+        eSentenceMode sentenceMode = multipleSentenceSelectionEvent.getSentenceMode();
 
+        boolean isSimilarMode = !eSentenceMode.isMixedMode(sentenceMode);
 
-    private void applySentenceSelectionMenuMode() {
-        if (null == mMenu)
-            return;
+        boolean isOneHero = sentenceMode.isSameCharacter();
 
-        if (null == mStoredSentenceSelectionEvent)
-            return;
+        boolean isConsolidated = !sentenceMode.isSparsed();
 
-        if (mStoredSentenceSelectionEvent instanceof NoneSentencesSelectionEvent) {
-            onNoneSentencesSelected();
-        }
-        else if (mStoredSentenceSelectionEvent instanceof OneSentenceSelectionEvent) {
-            onOneSentenceSelected(mStoredSentenceSelectionEvent);
-        }
-        else if (mStoredSentenceSelectionEvent instanceof MultipleSentenceSelectionEvent) {
-            onMultipleSentencesSelectedEvent(mStoredSentenceSelectionEvent);
+        if (isSimilarMode && isOneHero && isConsolidated && eSentenceMode.ASSIGNED.equals(sentenceMode)) {
+            applyCanRecordMode();
         }
         else {
-            throw new IllegalArgumentException("Неизвестное событие: "+ mStoredSentenceSelectionEvent);
+            applyCanAssignMode(sentenceMode, isSimilarMode);
         }
     }
 
-    private void onNoneSentencesSelected() {
+    private void applyCanRecordMode() {
+        enableArtistButton();
+        enableRecordButton();
+        disablePlayButton();
+    }
+
+    private void applyCanAssignMode(eSentenceMode sentenceMode, boolean isSimilarMode) {
+
+        enableArtistButton();
+        disableRecordButton();
+
+        if (isSimilarMode && eSentenceMode.VOCALIZED.equals(sentenceMode)) {
+            enablePlayButton();
+        }
+        else {
+            disablePlayButton();
+        }
+    }
+
+    private void applyOneSentenceSelectedMode(eSentenceMode sentenceMode) {
+
+        switch (sentenceMode) {
+            case UNASSIGNED:
+                setUnassignedToolbarMode();
+                break;
+            case ASSIGNED:
+                setAssignedToolbarMode();
+                break;
+            case VOCALIZED:
+            case SAVED:
+                setVocalizedToolbarMode();
+                break;
+            default:
+                throw new RuntimeException("Неизвестное значение sentenceMode: "+sentenceMode);
+        }
+    }
+
+
+    // Мутоды установки режимов меню
+    private void setInactiveToolbarMode() {
         disableArtistButton();
         disableRecordButton();
         disablePlayButton();
     }
 
-    private void onOneSentenceSelected(SentenceSelectionEvent sentenceSelectionEvent) {
-
-        eSentenceMode sentenceMode = ((OneSentenceSelectionEvent) sentenceSelectionEvent).getSentenceMode();
-
-        switch (sentenceMode) {
-            case UNASSIGNED:
-                setUnassignedMenuMode();
-                break;
-            case ASSIGNED:
-                setAssignedMenuMode();
-                break;
-            case VOCALIZED:
-            case SAVED:
-                setVocalizedMenuMode();
-                break;
-            default:
-                throw new IllegalArgumentException("Неизвестное значение eSentenceMode: "+sentenceMode);
-        }
-    }
-
-    private void onMultipleSentencesSelectedEvent(SentenceSelectionEvent sentenceSelectionEvent) {
-
-        MultipleSentenceSelectionEvent multipleSentenceSelectedEvent = (MultipleSentenceSelectionEvent) sentenceSelectionEvent;
-
-        eSentenceMode sentenceMode = multipleSentenceSelectedEvent.getSentenceMode();
-        boolean isMixedMode = eSentenceMode.isMixedMode(sentenceMode);
-
-        if (isMixedMode)
-            setMixedModeMenu(sentenceMode);
-        else
-            setSimilarModeMenu(sentenceMode);
-    }
-
-    private void setSimilarModeMenu(eSentenceMode sentenceMode) {
-        switch (sentenceMode) {
-            case UNASSIGNED:
-                setUnassignedMenuMode();
-                break;
-            case ASSIGNED:
-                setAssignedMenuMode();
-                break;
-            case VOCALIZED:
-            case SAVED:
-                setVocalizedMenuMode();
-                break;
-            default:
-                throw new IllegalArgumentException("Неизвестное значение sentenceMode: "+sentenceMode);
-        }
-    }
-
-    private void setMixedModeMenu(eSentenceMode sentenceMode) {
-        setUnassignedMenuMode();
-    }
-
-    private void setVocalizedMenuMode() {
-        enableArtistButton();
-        enableRecordButton();
-        enablePlayButton();
-    }
-
-    private void setAssignedMenuMode() {
-        enableArtistButton();
-        enableRecordButton();
-        disablePlayButton();
-    }
-
-    private void setUnassignedMenuMode() {
+    private void setUnassignedToolbarMode() {
         enableArtistButton();
         disableRecordButton();
         disablePlayButton();
     }
 
+    private void setAssignedToolbarMode() {
+        enableArtistButton();
+        enableRecordButton();
+        disablePlayButton();
+    }
+
+    private void setVocalizedToolbarMode() {
+        enableArtistButton();
+        enableRecordButton();
+        enablePlayButton();
+    }
+
+
+    // Методы деактивации кнопок
+    private void disablePlayButton() {
+        if (null != mPlayMenuItem)
+            mPlayMenuItem.setEnabled(false);
+    }
+
+    private void disableRecordButton() {
+        if (null != mRecordMenuItem)
+            mRecordMenuItem.setEnabled(false);
+    }
 
     private void disableArtistButton() {
-        disableButton(R.id.actionArtist);
-    }
-    private void disableRecordButton() {
-        disableButton(R.id.actionRecord);
-    }
-    private void disablePlayButton() {
-        disableButton(R.id.actionPlay);
+        if (null != mArtistMenuItem)
+            mArtistMenuItem.setEnabled(false);
     }
 
+
+    // Методы активации кнопок
     private void enableArtistButton() {
-        enableButton(R.id.actionArtist);
+        if (null != mArtistMenuItem)
+            mArtistMenuItem.setEnabled(true);
     }
-    private void enableRecordButton() {
-        enableButton(R.id.actionRecord);
-    }
+
     private void enablePlayButton() {
-        enableButton(R.id.actionPlay);
+        if (null != mPlayMenuItem)
+            mPlayMenuItem.setEnabled(true);
     }
 
-    private void enableButton(int menuItemId) {
-        MenuItem menuItem = findMenuItem(menuItemId);
-        if (null != menuItem)
-            menuItem.setEnabled(true);
+    private void enableRecordButton() {
+        if (null != mRecordMenuItem)
+            mRecordMenuItem.setEnabled(true);
     }
-    private void disableButton(int menuItemId) {
-        MenuItem menuItem = findMenuItem(menuItemId);
-        if (null != menuItem)
-            menuItem.setEnabled(false);
-    }
-
-
-    @Nullable
-    private MenuItem findMenuItem(int menuItemId) {
-        return (null != mMenu) ? mMenu.findItem(menuItemId) : null;
-    }
-
-
-    private void setMenuItemIcon(int itemId, int imageResourceId) {
-        MenuItem menuItem = findMenuItem(itemId);
-        if (null != menuItem)
-            menuItem.setIcon(imageResourceId);
-    }
-
-
-
 }
