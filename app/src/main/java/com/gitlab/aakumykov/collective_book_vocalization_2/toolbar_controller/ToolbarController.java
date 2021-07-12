@@ -68,7 +68,11 @@ public class ToolbarController implements LifecycleObserver {
 
         boolean isConsolidated = !sentenceMode.isSparsed();
 
-        if (isSimilarMode && isOneHero && isConsolidated && eSentenceMode.ASSIGNED.equals(sentenceMode)) {
+        boolean isHeroAssigned = eSentenceMode.ASSIGNED.equals(sentenceMode) ||
+                eSentenceMode.VOCALIZED.equals(sentenceMode) ||
+                eSentenceMode.SAVED.equals(sentenceMode);
+
+        if (isSimilarMode && isHeroAssigned && isOneHero && isConsolidated) {
             applyCanRecordMode();
         }
         else {
@@ -141,9 +145,9 @@ public class ToolbarController implements LifecycleObserver {
 
 
     // Методы деактивации кнопок
-    private void disablePlayButton() {
-        if (null != mPlayMenuItem)
-            mPlayMenuItem.setEnabled(false);
+    private void disableArtistButton() {
+        if (null != mArtistMenuItem)
+            mArtistMenuItem.setEnabled(false);
     }
 
     private void disableRecordButton() {
@@ -151,9 +155,9 @@ public class ToolbarController implements LifecycleObserver {
             mRecordMenuItem.setEnabled(false);
     }
 
-    private void disableArtistButton() {
-        if (null != mArtistMenuItem)
-            mArtistMenuItem.setEnabled(false);
+    private void disablePlayButton() {
+        if (null != mPlayMenuItem)
+            mPlayMenuItem.setEnabled(false);
     }
 
 
@@ -163,13 +167,13 @@ public class ToolbarController implements LifecycleObserver {
             mArtistMenuItem.setEnabled(true);
     }
 
-    private void enablePlayButton() {
-        if (null != mPlayMenuItem)
-            mPlayMenuItem.setEnabled(true);
-    }
-
     private void enableRecordButton() {
         if (null != mRecordMenuItem)
             mRecordMenuItem.setEnabled(true);
+    }
+
+    private void enablePlayButton() {
+        if (null != mPlayMenuItem)
+            mPlayMenuItem.setEnabled(true);
     }
 }

@@ -38,7 +38,7 @@ public class GroupSelectionModeDetector {
 
         // Определение, выделение с разрывами или нет.
         detectedMode.setIsSparsed(
-                detectSparsedSelection(selectedSentenceList, allSentenceList)
+                detectSparseSelection(selectedSentenceList, allSentenceList)
         );
 
         detectedMode.setIsSameCharacter(
@@ -49,7 +49,7 @@ public class GroupSelectionModeDetector {
     }
 
 
-    private static boolean detectSparsedSelection(
+    private static boolean detectSparseSelection(
             List<Sentence> selectedSentenceList,
             List<Sentence> allSentenceList
     ) {

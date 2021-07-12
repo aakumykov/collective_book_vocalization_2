@@ -114,7 +114,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
-    // Подписка на события выделения предложений
+    // Событие выделения предложений
     @Subscribe
     public void onSentenceClicked(SentenceClickedEvent sentenceClickedEvent) {
 
@@ -138,10 +138,13 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
         // Отправка сигнала
-        sendSentenceSelectionEvent( detectSentenceSelectionEvent() );
+        sendSentenceSelectionEvent(
+                detectSentenceSelectionEvent()
+        );
     }
 
-    // Выбор назначаемого персонажа
+
+    // Событие выбора персонажа
     @Subscribe
     public void onCharacterSelectedEvent(CharacterSelectedEvent characterSelectedEvent) {
 
