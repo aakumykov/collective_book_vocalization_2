@@ -249,8 +249,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 })
                 .collect(Collectors.toList());
 
-        for (Sentence sentence : sentencesWithThatRecord)
+        for (Sentence sentence : sentencesWithThatRecord) {
             sentence.setSentenceMode(eSentenceMode.SAVED);
+            mBooksRepository.updateSentence(sentence);
+        }
 
         clearSelection();
     }
