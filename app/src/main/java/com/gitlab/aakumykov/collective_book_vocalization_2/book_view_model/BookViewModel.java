@@ -18,6 +18,7 @@ import androidx.lifecycle.OnLifecycleEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ErrorMsg;
+import com.gitlab.aakumykov.collective_book_vocalization_2.FileUploader;
 import com.gitlab.aakumykov.collective_book_vocalization_2.GroupSelectionModeDetector;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ProgressMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -37,6 +38,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.event
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
+import com.gitlab.aakumykov.firestore_uploading_service.FileUploadingTask;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -46,9 +48,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
-public class BookViewModel extends AndroidViewModel implements LifecycleObserver {
+public class BookViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
 
     private static final String TAG = BookViewModel.class.getSimpleName();
 
@@ -62,6 +65,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final EventBus mEventBus = EventBus.getDefault();
 
     private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
+
+    private final FileUploader mFileUploader;
 
     private final MutableLiveData<ProgressMsg> mProgressMessageLiveData = new MutableLiveData<>();
     private final MutableLiveData<ErrorMsg> mErrorMessageLiveData = new MutableLiveData<>();
@@ -78,6 +83,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         super(application);
 
         mAppContext = application.getApplicationContext();
+
+        mFileUploader = new FileUploader(mAppContext, this);
     }
 
 
@@ -209,6 +216,12 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         for (Sentence sentence : mSelectedSentences)
             mBooksRepository.updateSentence(sentence);
 
+        mFileUploader.upload(new FileUploadingTask(
+                recordId,
+                mAppContext.getFilesDir() + "/Africa.mp3",
+                "/qwerty/Africa-"+new Random().nextInt(100)+".mp3"
+        ));
+
         clearSelection();
 
         /*UploadingService.startUploadingFile(
@@ -224,8 +237,19 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
-    // Публичные методы
+    // FileUploader.Callbacks
+    @Override
+    public void onFileUploadingSuccess(@NonNull FileUploadingTask fileUploadingTask) {
+        Log.d(TAG, "1");
+    }
 
+    @Override
+    public void onFileUploadingError(@NonNull FileUploadingTask fileUploadingTask, @NonNull String errorMsg) {
+        Log.d(TAG, "0");
+    }
+
+
+    // Публичные методы
     public void setBookId(@NonNull String bookId) {
         mCurrentBookId = bookId;
     }

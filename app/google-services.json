@@ -1,101 +1,66 @@
 {
   "project_info": {
-    "project_number": "644726221127",
-    "project_id": "qwerty-2e848",
-    "storage_bucket": "qwerty-2e848.appspot.com"
+    "project_number": "174930861974",
+    "firebase_url": "https://test-525b5.firebaseio.com",
+    "project_id": "test-525b5",
+    "storage_bucket": "test-525b5.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:644726221127:android:28ccf0ed6207df149ec462",
-        "android_client_info": {
-          "package_name": "com.gitlab.aakumykov.collective_book_vocalization"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "644726221127-kuuv2c1n7cndptk3p7b5d4ung04qrvmb.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.gitlab.aakumykov.collective_book_vocalization",
-            "certificate_hash": "0470def49c855974ccd3c12d38cad40be0b86d94"
-          }
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAIPCWfETlYZFdhP-yTSfy5jUT-LRyWnuo"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:644726221127:android:d9f6da63b90de1dd9ec462",
+        "mobilesdk_app_id": "1:174930861974:android:8fb86d06bccc54555487b7",
         "android_client_info": {
           "package_name": "com.gitlab.aakumykov.collective_book_vocalization_2"
         }
       },
       "oauth_client": [
         {
-          "client_id": "644726221127-23mprthqs90kcfjvrgkd6f4u9trd8qp3.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.gitlab.aakumykov.collective_book_vocalization_2",
-            "certificate_hash": "0470def49c855974ccd3c12d38cad40be0b86d94"
-          }
+          "client_id": "174930861974-qf7o8p6klllg1hj85lmsd432mmt36pv7.apps.googleusercontent.com",
+          "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAIPCWfETlYZFdhP-yTSfy5jUT-LRyWnuo"
+          "current_key": "AIzaSyDTE3riEHIXsxQgQ4rR17P6GeZXUkxX6hw"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "174930861974-c19cptplkdtmt42jbgjok7jcd0ptr2kt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:644726221127:android:a544909cae91462b9ec462",
+        "mobilesdk_app_id": "1:174930861974:android:341dad8453e46eb85487b7",
         "android_client_info": {
-          "package_name": "com.gitlab.aakumykov.firebase_object_with_sub_collections"
+          "package_name": "com.gitlab.aakumykov.firestore_uploading_service"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "174930861974-qf7o8p6klllg1hj85lmsd432mmt36pv7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyAIPCWfETlYZFdhP-yTSfy5jUT-LRyWnuo"
+          "current_key": "AIzaSyDTE3riEHIXsxQgQ4rR17P6GeZXUkxX6hw"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:644726221127:android:9c6d0a011ed79a889ec462",
-        "android_client_info": {
-          "package_name": "com.gitlab.aakumykov.recyclerview_template"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAIPCWfETlYZFdhP-yTSfy5jUT-LRyWnuo"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "174930861974-c19cptplkdtmt42jbgjok7jcd0ptr2kt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
