@@ -56,6 +56,7 @@ import java.util.stream.Collectors;
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
 
     private static final String TAG = BookViewModel.class.getSimpleName();
+    private static final String TAG_EVENT_BUS = "TAG_EVENT_BUS";
 
     @SuppressLint("StaticFieldLeak")
     private final Context mAppContext;
@@ -195,6 +196,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     // Подписка на события аудио рекодера
     @Subscribe
     public void onAudioRecordComplete(AudioRecordCompleteEvent completeEvent) {
+
+//        Log.d(TAG_EVENT_BUS, "onAudioRecordComplete()");
 
         String localFilePath = completeEvent.getFilePath();
         String fileName = Uri.fromFile(new File(localFilePath)).getLastPathSegment();
