@@ -17,6 +17,7 @@ import androidx.lifecycle.OnLifecycleEvent;
 
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Config;
 import com.gitlab.aakumykov.collective_book_vocalization_2.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.FileUploader;
 import com.gitlab.aakumykov.collective_book_vocalization_2.GroupSelectionModeDetector;
@@ -48,7 +49,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
@@ -218,8 +218,8 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mFileUploader.upload(new FileUploadingTask(
                 recordId,
-                mAppContext.getFilesDir() + "/Africa.mp3",
-                "/qwerty/Africa-"+new Random().nextInt(100)+".mp3"
+                filePath,
+                Config.REMOTE_AUDIO_RECORDS_DIR + "/" + fileName
         ));
 
         clearSelection();
