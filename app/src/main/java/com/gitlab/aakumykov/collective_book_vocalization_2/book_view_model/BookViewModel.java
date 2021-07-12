@@ -126,14 +126,16 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         if (sentence.isSelected()) {
             sentence.setSelected(false);
             mSelectedSentences.remove(sentence);
-            if (null != groupId)
-                clearGroupSelection(groupId);
+
+//            if (null != groupId)
+//                clearGroupSelection(groupId);
         }
         else {
             sentence.setSelected(true);
             mSelectedSentences.add(sentence);
-            if (null != groupId)
-                selectGroup(groupId);
+
+//            if (null != groupId)
+//                selectGroup(groupId);
 
             Collections.sort(mSelectedSentences, new Comparator<Sentence>() {
                 @Override
@@ -147,20 +149,6 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         sendSentenceSelectionEvent(
                 detectSentenceSelectionEvent()
         );
-    }
-
-    private void selectGroup(@NonNull String groupId) {
-
-        mBook.getSentenceList().stream()
-                .filter(sentence -> groupId.equals(sentence.getGroupId()))
-                .forEach(sentence -> sentence.setSelected(true));
-    }
-
-    private void clearGroupSelection(@NonNull String groupId) {
-
-        mBook.getSentenceList().stream()
-                .filter(sentence -> groupId.equals(sentence.getGroupId()))
-                .forEach(sentence -> sentence.setSelected(false));
     }
 
 
@@ -423,6 +411,20 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         mBookLiveData.postValue(mBook);
 
         sendSentenceSelectionEvent(new NoneSentencesSelectionEvent());
+    }
+
+    private void selectGroup(@NonNull String groupId) {
+
+        mBook.getSentenceList().stream()
+                .filter(sentence -> groupId.equals(sentence.getGroupId()))
+                .forEach(sentence -> sentence.setSelected(true));
+    }
+
+    private void clearGroupSelection(@NonNull String groupId) {
+
+        mBook.getSentenceList().stream()
+                .filter(sentence -> groupId.equals(sentence.getGroupId()))
+                .forEach(sentence -> sentence.setSelected(false));
     }
 
 
