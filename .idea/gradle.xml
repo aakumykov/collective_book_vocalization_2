@@ -14,8 +14,9 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/custom_helpers" />
-            <option value="$PROJECT_DIR$/uploading_service" />
             <option value="$PROJECT_DIR$/vocalizing_dialog" />
+            <option value="$PROJECT_DIR$/../firestore_uploading_service_module/firestore_uploading_service" />
+            <option value="$PROJECT_DIR$/../utils_modules/exception_utils" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />
