@@ -34,35 +34,6 @@
           ]
         }
       }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:174930861974:android:341dad8453e46eb85487b7",
-        "android_client_info": {
-          "package_name": "com.gitlab.aakumykov.firestore_uploading_service"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "174930861974-qf7o8p6klllg1hj85lmsd432mmt36pv7.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyDTE3riEHIXsxQgQ4rR17P6GeZXUkxX6hw"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "174930861974-c19cptplkdtmt42jbgjok7jcd0ptr2kt.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
     }
   ],
   "configuration_version": "1"
