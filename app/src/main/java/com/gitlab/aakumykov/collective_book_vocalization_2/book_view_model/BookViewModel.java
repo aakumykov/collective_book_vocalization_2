@@ -50,6 +50,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class BookViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
 
@@ -194,8 +196,9 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @Subscribe
     public void onAudioRecordComplete(AudioRecordCompleteEvent completeEvent) {
 
-        String filePath = completeEvent.getFilePath();
-        String fileName = Uri.fromFile(new File(filePath)).getLastPathSegment();
+        String localFilePath = completeEvent.getFilePath();
+        String fileName = Uri.fromFile(new File(localFilePath)).getLastPathSegment();
+        String remoteFilePath = Config.REMOTE_AUDIO_RECORDS_DIR + "/" + mCurrentBook.getId() + "/" + fileName;
 
         String recordId = (mSelectedSentences.size() == 1) ?
                 mSelectedSentences.get(0).getId() :
@@ -218,17 +221,9 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mFileUploader.upload(new FileUploadingTask(
                 recordId,
-                filePath,
-                Config.REMOTE_AUDIO_RECORDS_DIR + "/" + fileName
+                localFilePath,
+                remoteFilePath
         ));
-
-        clearSelection();
-
-        /*UploadingService.startUploadingFile(
-                mAppContext,
-                UUID.randomUUID().toString(),
-                filePath
-        );*/
     }
 
     @Subscribe
@@ -240,12 +235,32 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     // FileUploader.Callbacks
     @Override
     public void onFileUploadingSuccess(@NonNull FileUploadingTask fileUploadingTask) {
-        Log.d(TAG, "1");
+
+        String recordId = fileUploadingTask.getTaskId();
+
+        List<Sentence> sentencesWithThatRecord = mCurrentBook
+                .getSentenceList()
+                .stream()
+                .filter(new Predicate<Sentence>() {
+                    @Override
+                    public boolean test(Sentence sentence) {
+                        return recordId.equals(sentence.getRecordId());
+                    }
+                })
+                .collect(Collectors.toList());
+
+        for (Sentence sentence : sentencesWithThatRecord)
+            sentence.setSentenceMode(eSentenceMode.SAVED);
+
+        clearSelection();
     }
 
     @Override
     public void onFileUploadingError(@NonNull FileUploadingTask fileUploadingTask, @NonNull String errorMsg) {
-        Log.d(TAG, "0");
+
+        mErrorMessageLiveData.postValue(new ErrorMsg(errorMsg));
+
+        clearSelection();
     }
 
 
