@@ -62,7 +62,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     private final Context mAppContext;
 
     private String mCurrentBookId;
-    private Book mCurrentBook;
+    private Book mBook;
     private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
     private final EventBus mEventBus = EventBus.getDefault();
@@ -96,7 +96,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mEventBus.register(this);
 
-        if (null != mCurrentBook) {
+        if (null != mBook) {
             displayCurrentBook();
             return;
         }
@@ -120,14 +120,20 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         Sentence sentence = sentenceClickedEvent.getSentence();
 
-        // Установка/снятие выделения предложений
+        String groupId = sentence.getGroupId();
+
+        // Выделение/снятие выделения предложений
         if (sentence.isSelected()) {
             sentence.setSelected(false);
             mSelectedSentences.remove(sentence);
+            if (null != groupId)
+                clearGroupSelection(groupId);
         }
         else {
             sentence.setSelected(true);
             mSelectedSentences.add(sentence);
+            if (null != groupId)
+                selectGroup(groupId);
 
             Collections.sort(mSelectedSentences, new Comparator<Sentence>() {
                 @Override
@@ -141,6 +147,20 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         sendSentenceSelectionEvent(
                 detectSentenceSelectionEvent()
         );
+    }
+
+    private void selectGroup(@NonNull String groupId) {
+
+        mBook.getSentenceList().stream()
+                .filter(sentence -> groupId.equals(sentence.getGroupId()))
+                .forEach(sentence -> sentence.setSelected(true));
+    }
+
+    private void clearGroupSelection(@NonNull String groupId) {
+
+        mBook.getSentenceList().stream()
+                .filter(sentence -> groupId.equals(sentence.getGroupId()))
+                .forEach(sentence -> sentence.setSelected(false));
     }
 
 
@@ -171,7 +191,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
             mBooksRepository.addHero(hero);
 
-            mCurrentBook.addHero(hero);
+            mBook.addHero(hero);
 
             mEventBus.post(new NewBookHeroSuccessEvent(hero));
 //        }
@@ -204,7 +224,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         String localFilePath = completeEvent.getFilePath();
         String fileName = Uri.fromFile(new File(localFilePath)).getLastPathSegment();
-        String remoteFilePath = Config.REMOTE_AUDIO_RECORDS_DIR + "/" + mCurrentBook.getId() + "/" + fileName;
+        String remoteFilePath = Config.REMOTE_AUDIO_RECORDS_DIR + "/" + mBook.getId() + "/" + fileName;
 
         String recordId = (mSelectedSentences.size() == 1) ?
                 mSelectedSentences.get(0).getId() :
@@ -244,7 +264,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         String recordId = fileUploadingTask.getTaskId();
 
-        List<Sentence> sentencesWithThatRecord = mCurrentBook
+        List<Sentence> sentencesWithThatRecord = mBook
                 .getSentenceList()
                 .stream()
                 .filter(new Predicate<Sentence>() {
@@ -313,15 +333,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     // Частные методы
     private void displayCurrentBook() {
-        mBookLiveData.postValue(mCurrentBook);
+        mBookLiveData.postValue(mBook);
     }
 
     private void readBookFromRepository(String bookId, iBookLoadedCallback bookLoadedCallback) {
 
         sendProgressMsg(new ProgressMsg(R.string.loading_book));
 
-        mCurrentBook = mBooksRepository.getBook(bookId);
-        if (null == mCurrentBook) {
+        mBook = mBooksRepository.getBook(bookId);
+        if (null == mBook) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
             return;
         }
@@ -383,7 +403,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return new MultipleSentenceSelectionEvent(
                     GroupSelectionModeDetector.detectGroupMode(
                             mSelectedSentences,
-                            mCurrentBook.getSentenceList()
+                            mBook.getSentenceList()
                     )
             );
         }
@@ -400,7 +420,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mSelectedSentences.clear();
 
-        mBookLiveData.postValue(mCurrentBook);
+        mBookLiveData.postValue(mBook);
 
         sendSentenceSelectionEvent(new NoneSentencesSelectionEvent());
     }
