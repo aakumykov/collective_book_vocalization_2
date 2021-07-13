@@ -5,7 +5,6 @@ import android.text.TextUtils;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.lifecycle.Observer;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -36,12 +35,7 @@ public class AddBookActivity extends BasicActivity {
 
         mBookViewModel = AddBookViewModel.getViewModel(this, getApplication(), AddBookViewModel.class);
 
-        mBookViewModel.getPageStateLiveData().observe(this, new Observer<ePageState>() {
-            @Override
-            public void onChanged(ePageState pageState) {
-                applyPageState(pageState);
-            }
-        });
+        mBookViewModel.getPageStateLiveData().observe(this, this::applyPageState);
     }
 
 
@@ -104,10 +98,12 @@ public class AddBookActivity extends BasicActivity {
     }
 
     private void setSuccessPageState() {
-
+        setResult(RESULT_OK);
+        finish();
     }
 
     private void setErrorPageState() {
+        showToast(R.string.error);
         enableForm();
         hideProgressSpinner();
     }

@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.books_list;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -22,6 +23,8 @@ import java.util.List;
 
 public class BooksListActivity extends BasicActivity {
 
+    private static final int CODE_ADD_BOOK = 10;
+    private static final String TAG = BooksListActivity.class.getSimpleName();
     private ActivityBooksListBinding mViewBinding;
     private BooksListViewModel mViewModel;
 
@@ -38,6 +41,16 @@ public class BooksListActivity extends BasicActivity {
         mViewModel.getBooksListLiveData().observe(this, this::displayBooksList);
 
         getLifecycle().addObserver(mViewModel);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        switch (requestCode) {
+            case CODE_ADD_BOOK:
+                processActivityResult(resultCode, data);
+            default:
+                super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
     @Override
@@ -58,7 +71,10 @@ public class BooksListActivity extends BasicActivity {
     }
 
     private void onAddBookClicked() {
-        startActivity(new Intent(this, AddBookActivity.class));
+        startActivityForResult(
+                new Intent(this, AddBookActivity.class),
+                CODE_ADD_BOOK
+        );
     }
 
     private void displayBooksList(List<Book> booksList) {
@@ -83,4 +99,13 @@ public class BooksListActivity extends BasicActivity {
         return textView;
     }
 
+    private void processActivityResult(int resultCode, @Nullable Intent data) {
+
+        if (RESULT_OK == resultCode) {
+            mViewModel.refreshBooksList();
+        }
+        else if (RESULT_CANCELED == resultCode) {
+            Log.d(TAG, "Добавление книги отменено");
+        }
+    }
 }

@@ -46,7 +46,6 @@ public class BooksListViewModel extends AndroidViewModel implements LifecycleObs
             mBooksList = new ArrayList<>( mBooksRepository.getBooksList() );
             mBooksListMutableLiveData.postValue(mBooksList);
         }
-
     }
 
 
@@ -59,6 +58,13 @@ public class BooksListViewModel extends AndroidViewModel implements LifecycleObs
         BooksListViewModel.Factory factory = new BooksListViewModel.Factory(application);
 
         return new ViewModelProvider(viewModelStoreOwner, factory).get(booksListViewModelClass);
+    }
+
+    public void refreshBooksList() {
+
+        mBooksList.clear();
+        mBooksList.addAll(mBooksRepository.getBooksList());
+        mBooksListMutableLiveData.postValue(mBooksList);
     }
 
     public static class Factory extends ViewModelProvider.NewInstanceFactory {

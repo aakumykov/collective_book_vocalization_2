@@ -57,8 +57,8 @@ public class AddBookViewModel extends AndroidViewModel {
 
 
     public void saveBook(Book book) {
-
         mBooksRepository.addBook(book);
+        mPageStateMutableLiveData.postValue(ePageState.SUCCESS);
     }
 
     public void onCancelButtonClicked() {
