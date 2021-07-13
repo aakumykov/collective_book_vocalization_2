@@ -8,6 +8,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 import java.util.List;
+import java.util.UUID;
 
 public class Book extends BookPOJO {
 
@@ -21,6 +22,10 @@ public class Book extends BookPOJO {
 
     public Book(@NonNull String id, @NonNull String title) {
         super(id, title);
+    }
+
+    public static String generateBookId() {
+        return UUID.randomUUID().toString();
     }
 
 

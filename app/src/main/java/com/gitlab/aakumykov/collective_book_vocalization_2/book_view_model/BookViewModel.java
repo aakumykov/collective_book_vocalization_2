@@ -337,7 +337,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         bookLoadedCallback.onBookLoaded();
     }
 
-    private void loadBookFromResource(@NonNull String mBookId) {
+    private void loadBookFromResource(@NonNull String bookId) {
 
         Log.d(TAG, "loadBookFromResource()");
 
@@ -351,7 +351,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return;
         }
 
-        List<Sentence> sentenceList = TextProcessor.splitTextToSentences(bookText, mBookId);
+        List<Sentence> sentenceList = TextProcessor.splitTextToSentences(bookText, bookId);
 
         if (0 == sentenceList.size()) {
             sendErrorMsg(new ErrorMsg(R.string.error_loading_book));
@@ -359,7 +359,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
 
-        Book book = new Book(mBookId, sentenceList.get(0).getText());
+        Book book = new Book(bookId, sentenceList.get(0).getText());
         book.setSentenceList(sentenceList);
 
         // TODO: на время реализации хранения Hero
