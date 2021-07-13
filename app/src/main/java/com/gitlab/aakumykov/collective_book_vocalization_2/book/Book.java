@@ -50,4 +50,12 @@ public class Book extends BookPOJO {
     public void addHero(@NonNull Hero hero) {
         mHeroList.add(hero);
     }
+
+    @NonNull @Override
+    public String toString() {
+        return Book.class.getSimpleName() + " { " +
+                "title: " + getTitle() +
+                ", sentence count: " + getSentenceList().size() +
+                " }";
+    }
 }

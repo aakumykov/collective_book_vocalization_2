@@ -23,4 +23,11 @@
 
     </style>
 
+    <style name="books_list_item">
+        <item name="android:padding">8dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:typeface">serif</item>
+        <item name="android:background">@drawable/books_list_item_background</item>
+    </style>
+
 </resources>

@@ -28,4 +28,5 @@
     <string name="ADD_BOOK_PAGE_save_button">Сохранить</string>
     <string name="ADD_BOOK_PAGE_cancel_button">Отменить</string>
     <string name="cannot_be_empty">Не может бть пустым</string>
+    <string name="BOOKS_LIST_page_title">Все книги</string>
 </resources>
