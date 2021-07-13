@@ -2,8 +2,11 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.book_add;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
@@ -19,6 +22,7 @@ public class AddBookActivity extends BasicActivity {
 
     private ActivityBookAddBinding mViewBinding;
     private AddBookViewModel mBookViewModel;
+    private Menu mMenu;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -26,9 +30,6 @@ public class AddBookActivity extends BasicActivity {
 
         mViewBinding = ActivityBookAddBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
-
-        mViewBinding.saveButton.setOnClickListener(this::onSaveButtonClicked);
-        mViewBinding.cancelButton.setOnClickListener(this::onCancelButtonClicked);
 
         setPageTitle(R.string.ADD_BOOK_PAGE_title);
         activateUpButton();
@@ -38,8 +39,25 @@ public class AddBookActivity extends BasicActivity {
         mBookViewModel.getPageStateLiveData().observe(this, this::applyPageState);
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        mMenu = menu;
+        getMenuInflater().inflate(R.menu.add_book, menu);
+        return super.onCreateOptionsMenu(menu);
+    }
 
-    private void onSaveButtonClicked(View view) {
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        if (R.id.actionSaveBook == item.getItemId()) {
+            onSaveButtonClicked();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void onSaveButtonClicked() {
 
         boolean hasError = false;
 
@@ -68,10 +86,6 @@ public class AddBookActivity extends BasicActivity {
         book.setSentenceList(sentenceList);
 
         mBookViewModel.saveBook(book);
-    }
-
-    private void onCancelButtonClicked(View view) {
-
     }
 
 
@@ -112,13 +126,13 @@ public class AddBookActivity extends BasicActivity {
     private void disableForm() {
         mViewBinding.titleInput.setEnabled(false);
         mViewBinding.textInput.setEnabled(false);
-        mViewBinding.saveButton.setEnabled(false);
+        mMenu.findItem(R.id.actionSaveBook).setEnabled(false);
     }
 
     private void enableForm() {
         mViewBinding.titleInput.setEnabled(true);
         mViewBinding.textInput.setEnabled(true);
-        mViewBinding.saveButton.setEnabled(true);
+        mMenu.findItem(R.id.actionSaveBook).setEnabled(true);
     }
 
     private void showProgressSpinner() {
