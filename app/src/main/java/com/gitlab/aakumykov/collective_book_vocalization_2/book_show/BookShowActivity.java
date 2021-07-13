@@ -12,7 +12,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class BookShowActivity extends BasicActivity {
 
-    private static final String BOOK_ID = "BOOK_ID";
+    public static final String BOOK_ID = "BOOK_ID";
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
 
@@ -28,6 +28,8 @@ public class BookShowActivity extends BasicActivity {
 
         mViewModel = BookShowViewModel.getViewModel(this, getApplication(), BookShowViewModel.class);
         mViewModel.getBookLiveData().observe(this, this::displayBook);
+
+        getLifecycle().addObserver(mViewModel);
 
         processIntent();
     }

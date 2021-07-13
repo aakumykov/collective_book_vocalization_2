@@ -6,7 +6,6 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +16,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_add.AddBookActivity;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_show.BookShowActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBooksListBinding;
 
 import java.util.List;
@@ -89,14 +89,23 @@ public class BooksListActivity extends BasicActivity {
 
         TextView textView = new TextView( new ContextThemeWrapper(this, R.style.books_list_item) );
 
-        textView.setLayoutParams(new ViewGroup.LayoutParams(
+        /*textView.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+        ));*/
 
         textView.setText(book.getTitle());
 
+        textView.setOnClickListener(v -> onBookItemClicked(book.getId()));
+
         return textView;
+    }
+
+    private void onBookItemClicked(@NonNull String bookId) {
+
+        Intent intent = new Intent(this, BookShowActivity.class);
+        intent.putExtra(BookShowActivity.BOOK_ID, bookId);
+        startActivity(intent);
     }
 
     private void processActivityResult(int resultCode, @Nullable Intent data) {
