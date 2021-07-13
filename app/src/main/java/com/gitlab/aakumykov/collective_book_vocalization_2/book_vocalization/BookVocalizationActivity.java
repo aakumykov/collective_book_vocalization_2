@@ -261,7 +261,7 @@ public class BookVocalizationActivity extends BasicActivity
 
         for (Sentence sentence : sentenceList) {
             String filePath = getFilesDir() + "/" + sentence.getFileName();
-            Song song = new Song(sentence.getText(), filePath);
+            Song song = new Song(sentence.getId(), sentence.getText(), filePath);
             songList.add(song);
         }
 
