@@ -22,4 +22,10 @@
     <string name="RECORDING_DIALOGUE_status_text_playing_is_paused">Пауза</string>
     <string name="error_there_is_no_book">Отсутствует книга</string>
     <string name="menu_item_test">Проба</string>
+    <string name="ADD_BOOK_PAGE_title">Добавление новой книги</string>
+    <string name="ADD_BOOK_PAGE_title_input_hint">Название книги</string>
+    <string name="ADD_BOOK_PAGE_text_input_hint">Текст книги</string>
+    <string name="ADD_BOOK_PAGE_save_button">Сохранить</string>
+    <string name="ADD_BOOK_PAGE_cancel_button">Отменить</string>
+    <string name="cannot_be_empty">Не может бть пустым</string>
 </resources>
