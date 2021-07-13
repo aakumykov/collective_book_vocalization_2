@@ -37,6 +37,12 @@ public abstract class SentenceSpan extends ClickableSpan {
     }
 
 
+    /**
+     * Возвращает базовый цвет конкретного типа предложения,
+     * на основании которого можно выводить цвета span-ов
+     * разных режимов.
+     * @return Integer-представление цвета.
+     */
     @ColorInt protected abstract int getBasicColor();
 
     public abstract int getFgColor();
@@ -54,6 +60,13 @@ public abstract class SentenceSpan extends ClickableSpan {
     public void dummyMethod(DummyEvent dummyEvent) {}
 
 
+    /**
+     * Меняет значения насыщенности и светлости базового цвета объекта SentenceSpan.
+     * @param saturation 0..1 (Насыщенность)
+     * @param lightness 0..1 (Светлость)
+     * @return Integer-представление цвета.
+     * @see SentenceSpan#getBasicColor()
+     */
     @ColorInt
     protected int adjustBasicColor(float saturation, float lightness) {
 
