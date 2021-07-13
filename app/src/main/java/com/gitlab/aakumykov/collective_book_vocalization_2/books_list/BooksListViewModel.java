@@ -41,7 +41,6 @@ public class BooksListViewModel extends AndroidViewModel implements LifecycleObs
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
 
-        // TODO: список книг дублируется в mBooksList и mBooksListMutableLiveData ...
         if (null == mBooksList) {
             mBooksList = new ArrayList<>( mBooksRepository.getBooksList() );
             mBooksListMutableLiveData.postValue(mBooksList);
