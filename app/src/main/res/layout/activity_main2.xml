@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        tools:context=".MainActivity2">
+        tools:context=".book_vocalization.BookVocalizationActivity">
 
         <TextView
             android:id="@+id/progressTextView"

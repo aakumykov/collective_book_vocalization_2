@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleObserver;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.MultipleSentenceSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.NoneSentencesSelectionEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.OneSentenceSelectionEvent;

@@ -9,9 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
-import com.gitlab.aakumykov.collective_book_vocalization_2.MainActivity2;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.BookVocalizationActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBookShowBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -62,8 +62,8 @@ public class BookShowActivity extends BasicActivity {
 
     private void onVocalizeButtonClicked() {
 
-        Intent intent = new Intent(this, MainActivity2.class);
-        intent.putExtra(MainActivity2.BOOK_ID, mViewModel.getBookId());
+        Intent intent = new Intent(this, BookVocalizationActivity.class);
+        intent.putExtra(BookVocalizationActivity.BOOK_ID, mViewModel.getBookId());
         startActivityForResult(intent, CODE_VOCALIZE_BOOK);
     }
 

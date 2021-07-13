@@ -2,7 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.even
 
 import androidx.annotation.NonNull;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 
 public abstract class SentenceSelectionEvent {
 

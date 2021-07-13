@@ -6,7 +6,7 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;

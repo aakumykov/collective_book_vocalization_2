@@ -9,11 +9,11 @@ import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
 
-import com.gitlab.aakumykov.collective_book_vocalization_2.SpansCreator;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextChangedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.events.TextLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.TextChangedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.TextLoadedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.spans.SentenceSpan;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.utils.SpansCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-import com.gitlab.aakumykov.collective_book_vocalization_2.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceClickedEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.TextDisplayedEvent;
 

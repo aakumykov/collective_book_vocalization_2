@@ -23,7 +23,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".MainActivity2" />
+        <activity android:name=".book_vocalization.BookVocalizationActivity" />
 
         <activity android:name=".book_add.AddBookActivity"
             android:parentActivityName=".books_list.BooksListActivity" />
