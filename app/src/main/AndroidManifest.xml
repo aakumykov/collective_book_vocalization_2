@@ -19,9 +19,8 @@
 
         </activity>
 
-        <activity android:name=".book_add.AddBookActivity">
-
-        </activity>
+        <activity android:name=".book_add.AddBookActivity"
+            android:parentActivityName=".books_list.BooksListActivity" />
 
         <activity android:name=".books_list.BooksListActivity">
             <intent-filter>

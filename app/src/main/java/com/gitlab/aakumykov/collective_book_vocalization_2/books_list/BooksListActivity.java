@@ -1,16 +1,21 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.books_list;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.view.ContextThemeWrapper;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_add.AddBookActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBooksListBinding;
 
 import java.util.List;
@@ -35,8 +40,26 @@ public class BooksListActivity extends BasicActivity {
         getLifecycle().addObserver(mViewModel);
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.books_list, menu);
+        return super.onCreateOptionsMenu(menu);
+    }
 
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
+        if (R.id.actionBookAdd == item.getItemId()) {
+            onAddBookClicked();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void onAddBookClicked() {
+        startActivity(new Intent(this, AddBookActivity.class));
+    }
 
     private void displayBooksList(List<Book> booksList) {
 

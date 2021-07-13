@@ -32,7 +32,7 @@ public class AddBookActivity extends BasicActivity {
         mViewBinding.cancelButton.setOnClickListener(this::onCancelButtonClicked);
 
         setPageTitle(R.string.ADD_BOOK_PAGE_title);
-
+        activateUpButton();
 
         mBookViewModel = AddBookViewModel.getViewModel(this, getApplication(), AddBookViewModel.class);
 
