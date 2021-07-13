@@ -33,6 +33,7 @@ import permissions.dispatcher.RuntimePermissions;
 @RuntimePermissions
 public class MainActivity2 extends AppCompatActivity
 {
+    public static final String BOOK_ID = "BOOK_ID";
     private static final String TAG = MainActivity2.class.getSimpleName();
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityMain2Binding mViewBinding;

@@ -70,4 +70,9 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     public void setBookId(@NonNull String bookId) {
         mBookId = bookId;
     }
+
+    @NonNull
+    public String getBookId() {
+        return mBookId;
+    }
 }
