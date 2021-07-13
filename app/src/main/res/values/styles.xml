@@ -30,4 +30,26 @@
         <item name="android:background">@drawable/books_list_item_background</item>
     </style>
 
+
+    <style name="book_show_page">
+        <item name="android:padding">8dp</item>
+    </style>
+
+    <style name="book_show_page_text_common">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <style name="book_show_title" parent="book_show_page_text_common">
+        <item name="android:textSize">20sp</item>
+        <item name="android:typeface">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="book_show_text" parent="book_show_page_text_common">
+        <item name="android:textSize">18sp</item>
+        <item name="android:typeface">serif</item>
+    </style>
+
 </resources>

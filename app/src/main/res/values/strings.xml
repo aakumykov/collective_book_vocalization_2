@@ -37,4 +37,5 @@
     <string name="ADD_BOOK_PAGE_cancel_dialog_message">Весь текст книги будет потерян !</string>
     <string name="ADD_BOOK_PAGE_cancel_dialog_yes_button">Да</string>
     <string name="ADD_BOOK_PAGE_cancel_dialog_no_button">Нет</string>
+    <string name="BOOK_SHOW_page_title">Просмотр книги</string>
 </resources>
