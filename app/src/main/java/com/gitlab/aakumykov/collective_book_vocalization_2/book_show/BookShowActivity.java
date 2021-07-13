@@ -75,6 +75,11 @@ public class BookShowActivity extends BasicActivity {
 
     private void displayBook(Book book) {
 
+        setPageTitle(getString(
+                R.string.BOOK_SHOW_page_title_extended,
+                book.getTitle()
+        ));
+
         mViewBinding.titleView.setText(book.getTitle());
 
         StringBuilder stringBuilder = new StringBuilder();
@@ -82,7 +87,7 @@ public class BookShowActivity extends BasicActivity {
         for (Sentence sentence : book.getSentenceList()) {
             stringBuilder.append(sentence.getText());
             if (sentence.isNewParagraph())
-                stringBuilder.append("\n");
+                stringBuilder.append("\n\n");
         }
 
         mViewBinding.bookTextView.setText(stringBuilder.toString());

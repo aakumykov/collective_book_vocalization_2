@@ -15,6 +15,10 @@ public abstract class BasicActivity extends AppCompatActivity {
         actionBar().ifPresent(actionBar -> actionBar.setTitle(stringResourceId));
     }
 
+    protected void setPageTitle(String title) {
+        actionBar().ifPresent(actionBar -> actionBar.setTitle(title));
+    }
+
     protected void activateUpButton() {
         actionBar().ifPresent(actionBar -> actionBar.setDisplayHomeAsUpEnabled(true));
     }
