@@ -31,4 +31,10 @@
     <string name="BOOKS_LIST_page_title">Все книги</string>
     <string name="ADD_BOOK_PAGE_add_book_button">Добавить книгу</string>
     <string name="error">Ошибка</string>
+    <string name="yes">Да</string>
+    <string name="no">Нет</string>
+    <string name="ADD_BOOK_PAGE_cancel_dialog_title">Отменить создание книги?</string>
+    <string name="ADD_BOOK_PAGE_cancel_dialog_message">Весь текст книги будет потерян !</string>
+    <string name="ADD_BOOK_PAGE_cancel_dialog_yes_button">Да</string>
+    <string name="ADD_BOOK_PAGE_cancel_dialog_no_button">Нет</string>
 </resources>

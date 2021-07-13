@@ -1,5 +1,6 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.book_add;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -49,13 +50,33 @@ public class AddBookActivity extends BasicActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
-        if (R.id.actionSaveBook == item.getItemId()) {
+        int itemId = item.getItemId();
+
+        if (R.id.actionSaveBook == itemId) {
             onSaveButtonClicked();
+            return true;
+        }
+        else if (android.R.id.home == itemId) {
+            onBackPressed();
             return true;
         }
 
         return super.onOptionsItemSelected(item);
     }
+
+    @Override
+    public void onBackPressed() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.ADD_BOOK_PAGE_cancel_dialog_title)
+                .setMessage(R.string.ADD_BOOK_PAGE_cancel_dialog_message)
+                .setPositiveButton(R.string.ADD_BOOK_PAGE_cancel_dialog_yes_button, (dialog, which) -> finishWithCancelled())
+                .setNegativeButton(R.string.ADD_BOOK_PAGE_cancel_dialog_no_button, (dialog, which) -> {
+
+                })
+                .create()
+                .show();
+    }
+
 
     private void onSaveButtonClicked() {
 
@@ -112,8 +133,7 @@ public class AddBookActivity extends BasicActivity {
     }
 
     private void setSuccessPageState() {
-        setResult(RESULT_OK);
-        finish();
+        finishWithSuccess();
     }
 
     private void setErrorPageState() {
@@ -141,5 +161,16 @@ public class AddBookActivity extends BasicActivity {
 
     private void hideProgressSpinner() {
         mViewBinding.progressBar.setVisibility(View.GONE);
+    }
+
+
+    private void finishWithSuccess() {
+        setResult(RESULT_OK);
+        finish();
+    }
+
+    private void finishWithCancelled() {
+        setResult(RESULT_CANCELED);
+        finish();
     }
 }
