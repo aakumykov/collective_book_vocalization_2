@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape>
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <item
+        android:left="@dimen/books_list_item_delimiter_thickness_negative"
+        android:top="@dimen/books_list_item_delimiter_thickness_negative"
+        android:right="@dimen/books_list_item_delimiter_thickness_negative"
+    >
+        <shape>
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="@dimen/books_list_item_delimiter_thickness"
+                android:color="#ccc"
+            />
+        </shape>
+    </item>
+
+</layer-list>

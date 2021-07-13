@@ -15,21 +15,21 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CollectiveBookVocalization2">
 
-        <activity android:name=".MainActivity2">
-            <!--<intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>-->
-        </activity>
-
-        <activity android:name=".book_add.AddBookActivity">
+        <activity android:name=".books_list.BooksListActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".MainActivity2" />
+
+        <activity android:name=".book_add.AddBookActivity"
+            android:parentActivityName=".books_list.BooksListActivity" />
+
+        <activity android:name=".book_show.BookShowActivity"
+            android:parentActivityName=".books_list.BooksListActivity"/>
 
     </application>
 

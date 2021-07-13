@@ -61,7 +61,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     @SuppressLint("StaticFieldLeak")
     private final Context mAppContext;
 
-    private String mCurrentBookId;
+    private String mBookId;
     private Book mBook;
     private final List<Sentence> mSelectedSentences = new ArrayList<>();
 
@@ -101,10 +101,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             return;
         }
 
-        if (!mBooksRepository.hasBook(mCurrentBookId))
-            loadBookFromResource(mCurrentBookId);
+        if (!mBooksRepository.hasBook(mBookId))
+            loadBookFromResource(mBookId);
 
-        readBookFromRepository(mCurrentBookId, this::displayCurrentBook);
+        readBookFromRepository(mBookId, this::displayCurrentBook);
     }
 
 
@@ -282,7 +282,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     // Публичные методы
     public void setBookId(@NonNull String bookId) {
-        mCurrentBookId = bookId;
+        mBookId = bookId;
     }
 
     public LiveData<ProgressMsg> getProgressMessageLiveData() {

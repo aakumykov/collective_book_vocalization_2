@@ -1,13 +1,13 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2;
 
 import android.Manifest;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
@@ -31,8 +31,9 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity2 extends AppCompatActivity
+public class MainActivity2 extends BasicActivity
 {
+    public static final String BOOK_ID = "BOOK_ID";
     private static final String TAG = MainActivity2.class.getSimpleName();
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityMain2Binding mViewBinding;
@@ -46,6 +47,9 @@ public class MainActivity2 extends AppCompatActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        setPageTitle(R.string.BOOK_VOCALIZATION_page_title);
+        activateUpButton();
+
         prepareLayout();
 
         prepareBookViewModel();
@@ -55,6 +59,8 @@ public class MainActivity2 extends AppCompatActivity
         prepareTextDisplayController();
 
         prepareLiveData();
+
+        processIntent();
     }
 
     @Override
@@ -86,6 +92,9 @@ public class MainActivity2 extends AppCompatActivity
         else if (R.id.actionTest == itemId) {
 
         }
+        else if (android.R.id.home == itemId) {
+            onBackPressed();
+        }
         else {
             return super.onOptionsItemSelected(item);
         }
@@ -115,9 +124,6 @@ public class MainActivity2 extends AppCompatActivity
 
         mBookViewModel = new ViewModelProvider(this, factory).get(BookViewModel.class);
 
-        // TODO: убрать
-        mBookViewModel.setBookId("book1");
-
         getLifecycle().addObserver(mBookViewModel);
     }
 
@@ -142,6 +148,12 @@ public class MainActivity2 extends AppCompatActivity
         mBookViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
         mBookViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
+    }
+
+    private void processIntent() {
+        Intent intent = getIntent();
+        String bookId = intent.getStringExtra(BOOK_ID);
+        mBookViewModel.setBookId(bookId);
     }
 
 
@@ -194,7 +206,10 @@ public class MainActivity2 extends AppCompatActivity
     // "Главный" метод отображения книги
     private void displayBook(@NonNull Book book) {
 
-        setTitle(book.getTitle());
+        setPageTitle(getString(
+                R.string.BOOK_VOCALIZATION_page_title_extended,
+                book.getTitle()
+        ));
 
         mTextDisplayController.displaySentenceList(book.getSentenceList());
     }

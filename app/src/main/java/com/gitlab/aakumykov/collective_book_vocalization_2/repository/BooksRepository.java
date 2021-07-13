@@ -11,6 +11,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.hero.HeroDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentenceDao;
 
+import java.util.List;
+
 public class BooksRepository implements iBooksRepository {
 
     private final BookDao mBookDao;
@@ -62,6 +64,11 @@ public class BooksRepository implements iBooksRepository {
         book.setHeroList(book.getHeroList());
 
         return book;
+    }
+
+    @Override
+    public List<Book> getBooksList() {
+        return mBookDao.listBooks();
     }
 
     // TODO: настроить каскадное удаление средствами Room

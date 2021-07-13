@@ -5,6 +5,8 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 
+import java.util.List;
+
 @Dao
 public abstract class BookDao {
 
@@ -17,5 +19,7 @@ public abstract class BookDao {
     @Delete
     public abstract void deleteBookPOJO(BookPOJO bookPOJO);
 
+    @Query("SELECT * FROM books")
+    public abstract List<Book> listBooks();
 }
 

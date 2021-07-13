@@ -4,6 +4,10 @@
     <dimen name="characters_list_text_size">20sp</dimen>
     <dimen name="characters_list_padding">20dp</dimen>
 
+    <!--  Два зрачения ниже должны иметь одинаковое абсолютное значение. -->
+    <dimen name="books_list_item_delimiter_thickness">1dp</dimen>
+    <dimen name="books_list_item_delimiter_thickness_negative">-1dp</dimen>
+
     <!-- Насыщенность текста -->
     <item name="assigned_span_fg_color_saturation" format="float" type="dimen">1</item>
     <item name="vocalized_span_fg_color_saturation" format="float" type="dimen">0.9</item>

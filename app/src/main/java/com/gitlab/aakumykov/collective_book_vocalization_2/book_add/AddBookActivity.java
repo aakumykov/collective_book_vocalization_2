@@ -1,11 +1,14 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.book_add;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.Observer;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -20,6 +23,7 @@ public class AddBookActivity extends BasicActivity {
 
     private ActivityBookAddBinding mViewBinding;
     private AddBookViewModel mBookViewModel;
+    private Menu mMenu;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -28,24 +32,53 @@ public class AddBookActivity extends BasicActivity {
         mViewBinding = ActivityBookAddBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
-        mViewBinding.saveButton.setOnClickListener(this::onSaveButtonClicked);
-        mViewBinding.cancelButton.setOnClickListener(this::onCancelButtonClicked);
-
         setPageTitle(R.string.ADD_BOOK_PAGE_title);
-
+        activateUpButton();
 
         mBookViewModel = AddBookViewModel.getViewModel(this, getApplication(), AddBookViewModel.class);
 
-        mBookViewModel.getPageStateLiveData().observe(this, new Observer<ePageState>() {
-            @Override
-            public void onChanged(ePageState pageState) {
-                applyPageState(pageState);
-            }
-        });
+        mBookViewModel.getPageStateLiveData().observe(this, this::applyPageState);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        mMenu = menu;
+        getMenuInflater().inflate(R.menu.add_book, menu);
+        return super.onCreateOptionsMenu(menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        int itemId = item.getItemId();
+
+        if (R.id.actionSaveBook == itemId) {
+            onSaveButtonClicked();
+            return true;
+        }
+        else if (android.R.id.home == itemId) {
+            onBackPressed();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onBackPressed() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.ADD_BOOK_PAGE_cancel_dialog_title)
+                .setMessage(R.string.ADD_BOOK_PAGE_cancel_dialog_message)
+                .setPositiveButton(R.string.ADD_BOOK_PAGE_cancel_dialog_yes_button, (dialog, which) -> finishWithCancelled())
+                .setNegativeButton(R.string.ADD_BOOK_PAGE_cancel_dialog_no_button, (dialog, which) -> {
+
+                })
+                .create()
+                .show();
     }
 
 
-    private void onSaveButtonClicked(View view) {
+    private void onSaveButtonClicked() {
 
         boolean hasError = false;
 
@@ -76,10 +109,6 @@ public class AddBookActivity extends BasicActivity {
         mBookViewModel.saveBook(book);
     }
 
-    private void onCancelButtonClicked(View view) {
-
-    }
-
 
     private void applyPageState(ePageState pageState) {
 
@@ -104,10 +133,11 @@ public class AddBookActivity extends BasicActivity {
     }
 
     private void setSuccessPageState() {
-
+        finishWithSuccess();
     }
 
     private void setErrorPageState() {
+        showToast(R.string.error);
         enableForm();
         hideProgressSpinner();
     }
@@ -116,13 +146,13 @@ public class AddBookActivity extends BasicActivity {
     private void disableForm() {
         mViewBinding.titleInput.setEnabled(false);
         mViewBinding.textInput.setEnabled(false);
-        mViewBinding.saveButton.setEnabled(false);
+        mMenu.findItem(R.id.actionSaveBook).setEnabled(false);
     }
 
     private void enableForm() {
         mViewBinding.titleInput.setEnabled(true);
         mViewBinding.textInput.setEnabled(true);
-        mViewBinding.saveButton.setEnabled(true);
+        mMenu.findItem(R.id.actionSaveBook).setEnabled(true);
     }
 
     private void showProgressSpinner() {
@@ -131,5 +161,16 @@ public class AddBookActivity extends BasicActivity {
 
     private void hideProgressSpinner() {
         mViewBinding.progressBar.setVisibility(View.GONE);
+    }
+
+
+    private void finishWithSuccess() {
+        setResult(RESULT_OK);
+        finish();
+    }
+
+    private void finishWithCancelled() {
+        setResult(RESULT_CANCELED);
+        finish();
     }
 }
