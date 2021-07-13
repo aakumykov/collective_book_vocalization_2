@@ -92,6 +92,9 @@ public class MainActivity2 extends BasicActivity
         else if (R.id.actionTest == itemId) {
 
         }
+        else if (android.R.id.home == itemId) {
+            onBackPressed();
+        }
         else {
             return super.onOptionsItemSelected(item);
         }
