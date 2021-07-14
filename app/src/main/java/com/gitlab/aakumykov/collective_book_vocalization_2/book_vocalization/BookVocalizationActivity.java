@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
 import com.gitlab.aakumykov.audio_player_service.Song;
+import com.gitlab.aakumykov.audio_player_service.player_state.PlayerState;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -154,6 +155,8 @@ public class BookVocalizationActivity extends BasicActivity
         mBookViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
         mBookViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
+
+        AudioPlayerService.getPlayerStateLiveData().observe(this, this::onPlayerStateChanged);
     }
 
     private void processIntent() {
@@ -170,7 +173,9 @@ public class BookVocalizationActivity extends BasicActivity
     }
 
     private void onSelectionChangeLiveData(SentenceSelectionEvent sentenceSelectionEvent) {
+
         mToolbarController.processSentenceSelection(sentenceSelectionEvent);
+
         mViewBinding.bookTextView.invalidate();
     }
 
@@ -182,6 +187,20 @@ public class BookVocalizationActivity extends BasicActivity
     private void onErrorMessageLiveData(ErrorMsg errorMsg) {
         hideProgressMessage();
         showErrorMessage(errorMsg);
+    }
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+
+        switch (playerState.getStateType()) {
+            case STOP:
+                onSentencePlayFinished(playerState.getSong());
+                break;
+        }
+    }
+
+    private void onSentencePlayFinished(Song song) {
+
+        mBookViewModel.unselectSentence(song.getSentenceId());
     }
 
 

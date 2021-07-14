@@ -146,9 +146,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
 
         // Отправка сигнала
-        sendSentenceSelectionEvent(
-                detectSentenceSelectionEvent()
-        );
+        sendSelectionChangedEvent();
     }
 
 
@@ -318,6 +316,17 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         return new ArrayList<>(mSelectedSentences);
     }
 
+    public void unselectSentence(@NonNull String sentenceId) {
+
+        for (Sentence sentence : mSelectedSentences)
+            if (sentenceId.equals(sentence.getId())) {
+                sentence.setSelected(false);
+                mSelectedSentences.remove(sentence);
+            }
+
+        sendSelectionChangedEvent();
+    }
+
 
     // Частные методы
     private void displayCurrentBook() {
@@ -397,7 +406,15 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
         }
     }
 
-    private void sendSentenceSelectionEvent(SentenceSelectionEvent sentenceSelectionEvent) {
+    private void sendSelectionChangedEvent() {
+
+        sendSelectionChangedEvent(
+                detectSentenceSelectionEvent()
+        );
+    }
+
+    private void sendSelectionChangedEvent(SentenceSelectionEvent sentenceSelectionEvent) {
+
         mSentenceSelectionLiveData.postValue(sentenceSelectionEvent);
     }
 
@@ -410,7 +427,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mBookLiveData.postValue(mBook);
 
-        sendSentenceSelectionEvent(new NoneSentencesSelectionEvent());
+        sendSelectionChangedEvent(new NoneSentencesSelectionEvent());
     }
 
     private void selectGroup(@NonNull String groupId) {
