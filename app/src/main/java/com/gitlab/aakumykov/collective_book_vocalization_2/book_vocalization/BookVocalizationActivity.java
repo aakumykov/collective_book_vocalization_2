@@ -25,7 +25,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.toolbar_controller.ToolbarController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.utils.SpansCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.utils.TextDisplayController;
-import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
+import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBookVocalizationBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
 
@@ -43,7 +43,7 @@ public class BookVocalizationActivity extends BasicActivity
     public static final String BOOK_ID = "BOOK_ID";
     private static final String TAG = BookVocalizationActivity.class.getSimpleName();
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
-    private ActivityMain2Binding mViewBinding;
+    private ActivityBookVocalizationBinding mViewBinding;
     private BookViewModel mBookViewModel;
     private ToolbarController mToolbarController;
     private TextDisplayController mTextDisplayController;
@@ -120,7 +120,7 @@ public class BookVocalizationActivity extends BasicActivity
     // Методы первоначальной настройки
     private void prepareLayout() {
 
-        mViewBinding = ActivityMain2Binding.inflate(getLayoutInflater());
+        mViewBinding = ActivityBookVocalizationBinding.inflate(getLayoutInflater());
 
         setContentView(mViewBinding.getRoot());
     }

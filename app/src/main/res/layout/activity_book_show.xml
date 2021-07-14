@@ -18,7 +18,7 @@
 
         <TextView
             android:id="@+id/bookTextView"
-            style="@style/book_show_text"
+            style="@style/book_text"
             tools:text="Текст книги" />
 
     </LinearLayout>

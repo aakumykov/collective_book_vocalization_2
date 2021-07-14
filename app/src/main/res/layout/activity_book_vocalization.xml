@@ -39,9 +39,7 @@
 
         <TextView
             android:id="@+id/bookTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/book_text_view"
+            style="@style/book_vocalization_text"
             tools:text="Ткст книги" />
 
     </LinearLayout>
