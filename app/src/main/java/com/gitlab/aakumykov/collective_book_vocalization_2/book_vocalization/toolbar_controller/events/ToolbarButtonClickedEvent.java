@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.events;
+package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.toolbar_controller.events;
 
 public class ToolbarButtonClickedEvent {
 

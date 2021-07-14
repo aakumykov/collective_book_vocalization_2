@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller;
+package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.toolbar_controller;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -28,6 +28,7 @@ public class ToolbarController implements LifecycleObserver {
         mRecordMenuItem = mMenu.findItem(R.id.actionRecord);
         mPlayMenuItem = mMenu.findItem(R.id.actionPlay);
     }
+
 
     public void processSentenceSelection(@NonNull SentenceSelectionEvent sentenceSelectionEvent) {
 
@@ -73,17 +74,22 @@ public class ToolbarController implements LifecycleObserver {
                 eSentenceMode.SAVED.equals(sentenceMode);
 
         if (isSimilarMode && isHeroAssigned && isOneHero && isConsolidated) {
-            applyCanRecordMode();
+            applyCanRecordMode(sentenceMode);
         }
         else {
             applyCanAssignMode(sentenceMode, isSimilarMode);
         }
     }
 
-    private void applyCanRecordMode() {
+    private void applyCanRecordMode(eSentenceMode sentenceMode) {
+
         enableArtistButton();
         enableRecordButton();
-        disablePlayButton();
+
+        if (eSentenceMode.VOCALIZED.equals(sentenceMode) || eSentenceMode.SAVED.equals(sentenceMode))
+            enablePlayButton();
+        else
+            disablePlayButton();
     }
 
     private void applyCanAssignMode(eSentenceMode sentenceMode, boolean isSimilarMode) {

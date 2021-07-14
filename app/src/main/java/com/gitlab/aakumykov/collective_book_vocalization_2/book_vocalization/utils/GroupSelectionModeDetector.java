@@ -17,7 +17,7 @@ public class GroupSelectionModeDetector {
             List<Sentence> allSentenceList
     ) {
 
-        // Список уникальных режимов, использованных в выделенных предложениях
+        // Создаю список уникальных режимов, использованных в выделенных предложениях
         List<eSentenceMode> modeList = selectedSentenceList
                 .stream()
                 .map(new Function<Sentence, eSentenceMode>() {
@@ -29,15 +29,15 @@ public class GroupSelectionModeDetector {
                 .distinct()
                 .collect(Collectors.toList());
 
-        /**
-         * Результирующий режим. "Смешанный", если выделены предложения с разными режимами,
-         *         если с одинаковыми, то общий для них (не смешанный).
-         */
+        /*
+        Определяю результирующий режим.
+        "Смешанный", если выделены предложения с разными режимами.
+        */
         eSentenceMode detectedMode = (1 == modeList.size()) ?
                 modeList.get(0) :
                 eSentenceMode.MIXED_MODE;
 
-        // Определение, выделение с разрывами или нет.
+        // Определеяю, есть ли разрывы в выделении.
         detectedMode.setIsSparsed(
                 detectSparseSelection(selectedSentenceList, allSentenceList)
         );
@@ -54,7 +54,6 @@ public class GroupSelectionModeDetector {
             List<Sentence> selectedSentenceList,
             List<Sentence> allSentenceList
     ) {
-
         List<Integer> selectedSentencesIndexList = selectedSentenceList.stream()
                 .map(new Function<Sentence, Integer>() {
                     @Override

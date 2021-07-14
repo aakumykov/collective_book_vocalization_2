@@ -22,12 +22,12 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.boo
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ProgressMsg;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.toolbar_controller.ToolbarController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.utils.SpansCreator;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.utils.TextDisplayController;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityMain2Binding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.text_controller.events.SentenceSelectionEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.toolbar_controller.ToolbarController;
 
 import org.jetbrains.annotations.NotNull;
 
