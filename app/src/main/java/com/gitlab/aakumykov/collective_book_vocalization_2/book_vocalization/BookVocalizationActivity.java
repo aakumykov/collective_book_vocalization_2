@@ -284,7 +284,7 @@ public class BookVocalizationActivity extends BasicActivity
             songList.add(song);
         }
 
-        AudioPlayerService.playSongList(this, songList);
+        AudioPlayerService.playSongList(getApplicationContext(), songList);
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)

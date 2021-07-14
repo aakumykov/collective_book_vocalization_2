@@ -4,7 +4,7 @@ include ':vocalizing_dialog'
 include ':custom_helpers'
 
 include ':audio_player_service'
-project(':audio_player_service').projectDir = file('../audio_player_service/audio_player_service')
+project(':audio_player_service').projectDir = file('../audio_player_service_module/audio_player_service')
 
 include ':firestore_uploading_service'
 project(':firestore_uploading_service').projectDir = file('../firestore_uploading_service_module/firestore_uploading_service')
