@@ -4,7 +4,7 @@
 
     <item
         android:id="@+id/actionVocalize"
-        android:icon="@drawable/ic_mic_book_show"
+        android:icon="@drawable/ic_vocalize"
         android:title="@string/BOOK_SHOW_vocalize_button"
         app:showAsAction="always" />
 </menu>
