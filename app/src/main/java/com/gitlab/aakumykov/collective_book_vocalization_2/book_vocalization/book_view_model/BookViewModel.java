@@ -318,11 +318,17 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public void unselectSentence(@NonNull String sentenceId) {
 
+        Sentence sentenceThatUnselected = null;
+
         for (Sentence sentence : mSelectedSentences)
             if (sentenceId.equals(sentence.getId())) {
                 sentence.setSelected(false);
-                mSelectedSentences.remove(sentence);
+                sentenceThatUnselected = sentence;
             }
+
+        // Иначе ConcurrentModificationException
+        if (null != sentenceThatUnselected)
+            mSelectedSentences.remove(sentenceThatUnselected);
 
         sendSelectionChangedEvent();
     }
