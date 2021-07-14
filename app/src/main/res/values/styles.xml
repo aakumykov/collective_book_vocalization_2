@@ -26,7 +26,7 @@
     <style name="books_list_item">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:padding">8dp</item>
+        <item name="android:padding">10dp</item>
         <item name="android:textSize">18sp</item>
         <item name="android:typeface">serif</item>
         <item name="android:textColor">#404040</item>
@@ -35,7 +35,7 @@
 
 
     <style name="book_show_page">
-        <item name="android:padding">8dp</item>
+        <item name="android:padding">12dp</item>
     </style>
 
     <style name="book_show_page_text_common">
