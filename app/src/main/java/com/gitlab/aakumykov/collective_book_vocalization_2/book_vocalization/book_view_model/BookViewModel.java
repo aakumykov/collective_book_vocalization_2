@@ -127,15 +127,17 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
             sentence.setSelected(false);
             mSelectedSentences.remove(sentence);
 
-//            if (null != groupId)
-//                clearGroupSelection(groupId);
+            // Снятие выделения с группы предложений
+            if (null != groupId)
+                clearGroupSelection(groupId);
         }
         else {
             sentence.setSelected(true);
             mSelectedSentences.add(sentence);
 
-//            if (null != groupId)
-//                selectGroup(groupId);
+            // Выделение предложений, озвученных в группе
+            if (null != groupId)
+                selectGroup(groupId);
 
             Collections.sort(mSelectedSentences, new Comparator<Sentence>() {
                 @Override
