@@ -15,20 +15,40 @@ public class TextProcessor {
 
     private static final String TAG = TextProcessor.class.getSimpleName();
 
+    // Разные виды "тире", встречающиеся в тексте (не факт, что это все)
+    private static final char[] DASH_TYPES = new char[]{
+            '-',
+            '−',
+            '–',
+            '—',
+    };
+
+    // Строка для использования в регулярном выражении
+    private static String DASHES_PATTERN = "";
+
+
+    // Собираю эту строку DASHES_PATTERN из массива
+    static {
+        for (char aDash : DASH_TYPES)
+            DASHES_PATTERN += aDash;
+    }
+
 
     public static List<Sentence> splitTextToSentences(String rawText, @NonNull String bookId) {
 
         List<DialogPattern> allDialogPatterns = new ArrayList<>();
-        allDialogPatterns.add(new DialogPattern(",", "@DIALOG_COMMA@"));
-        allDialogPatterns.add(new DialogPattern(".", "@DIALOG_DOT@"));
-        allDialogPatterns.add(new DialogPattern("?", "@DIALOG_QUESTION@"));
-        allDialogPatterns.add(new DialogPattern("!", "@DIALOG_ACCENT@"));
+        allDialogPatterns.add(new DialogPattern(',', "@DIALOG_COMMA@"));
+        allDialogPatterns.add(new DialogPattern('.', "@DIALOG_DOT@"));
+        allDialogPatterns.add(new DialogPattern('?', "@DIALOG_QUESTION@"));
+        allDialogPatterns.add(new DialogPattern('!', "@DIALOG_ACCENT@"));
 
         List<SentencePattern> allSentencePatterns = new ArrayList<>();
-        allSentencePatterns.add(new SentencePattern(".", "@SENTENCE_DOT@"));
-        allSentencePatterns.add(new SentencePattern("!", "@SENTENCE_ACCENT@"));
-        allSentencePatterns.add(new SentencePattern("?", "@SENTENCE_QUESTION@"));
-        allSentencePatterns.add(new SentencePattern(":", "@SENTENCE_COLON@"));
+        allSentencePatterns.add(new SentencePattern('.', "@SENTENCE_DOT@"));
+        allSentencePatterns.add(new SentencePattern('!', "@SENTENCE_ACCENT@"));
+        allSentencePatterns.add(new SentencePattern('?', "@SENTENCE_QUESTION@"));
+        allSentencePatterns.add(new SentencePattern(':', "@SENTENCE_COLON@"));
+
+        rawText = rawText.replaceAll("\n\n", RawTextLoader.PARAGRAPH_DELIMITER);
 
         String[] bookAsRawLines = rawText.split(RawTextLoader.PARAGRAPH_DELIMITER);
 
@@ -42,10 +62,16 @@ public class TextProcessor {
 
             // Заменяю разделители на временные заглушки
             for (DialogPattern dialogPattern : allDialogPatterns)
-                rawTextLine = rawTextLine.replaceAll(dialogPattern.getPattern(), dialogPattern.getReplacementString());
+                rawTextLine = rawTextLine.replaceAll(
+                        dialogPattern.getPattern(),
+                        dialogPattern.getReplacementString()
+                );
 
             for (SentencePattern sentencePattern : allSentencePatterns)
-                rawTextLine = rawTextLine.replaceAll(sentencePattern.getPattern(), sentencePattern.getReplacementString());
+                rawTextLine = rawTextLine.replaceAll(
+                        sentencePattern.getPattern(),
+                        sentencePattern.getReplacementString()
+                );
 
             // Сохраняю позиции заглушек ...
             List<Delimiter> allDelimiters = new ArrayList<>();
@@ -136,15 +162,16 @@ public class TextProcessor {
 
 
     private abstract static class TextPiecePattern {
-        private String mMainCharacter;
-        private String mReplacementString;
 
-        public TextPiecePattern(String mainCharacter, String mReplacementString) {
+        private final char mMainCharacter;
+        private final String mReplacementString;
+
+        public TextPiecePattern(char mainCharacter, String mReplacementString) {
             this.mMainCharacter = mainCharacter;
             this.mReplacementString = mReplacementString;
         }
 
-        public String getMainCharacter() {
+        public char getMainCharacter() {
             return mMainCharacter;
         }
 
@@ -158,12 +185,13 @@ public class TextProcessor {
     }
 
     private static class DialogPattern extends TextPiecePattern {
-        public DialogPattern(String mainCharacter, String replacement) {
+
+        public DialogPattern(char mainCharacter, String replacement) {
             super(mainCharacter, replacement);
         }
 
         public String getPattern() {
-            return "["+getMainCharacter()+"]\\s+[-]\\s+";
+            return "[" + getMainCharacter() + "]\\s+[" + TextProcessor.DASHES_PATTERN + "]\\s+";
         }
 
         @Override
@@ -179,7 +207,8 @@ public class TextProcessor {
     }
 
     private static class SentencePattern extends TextPiecePattern {
-        public SentencePattern(String mainCharacter, String replacement) {
+
+        public SentencePattern(char mainCharacter, String replacement) {
             super(mainCharacter, replacement);
         }
 
@@ -195,6 +224,7 @@ public class TextProcessor {
     }
 
     private static class Delimiter implements Comparable<Delimiter> {
+
         private final int mStart;
         private final int mEnd;
         private final String mDelimiterString;
