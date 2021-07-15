@@ -43,7 +43,7 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(getSentenceMode());
 
         stringBuilder.append(", hero: ");
-        stringBuilder.append(getHero());
+        stringBuilder.append(getHero().getName());
 
 //        stringBuilder.append("order: ");
 //        stringBuilder.append(getOrderNum());

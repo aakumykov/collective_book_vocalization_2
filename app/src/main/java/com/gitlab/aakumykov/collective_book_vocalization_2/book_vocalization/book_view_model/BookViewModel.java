@@ -320,19 +320,35 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
     public void unselectSentence(@NonNull String sentenceId) {
 
-        Sentence sentenceThatUnselected = null;
+        List<Sentence> unselectedSentences = new ArrayList<>();
 
-        for (Sentence sentence : mSelectedSentences)
+        for (Sentence sentence : mSelectedSentences) {
+
             if (sentenceId.equals(sentence.getId())) {
-                sentence.setSelected(false);
-                sentenceThatUnselected = sentence;
-            }
 
-        // Удаляю предложение из списка вне цикла из-за ConcurrentModificationException
-        if (null != sentenceThatUnselected)
-            mSelectedSentences.remove(sentenceThatUnselected);
+                String groupId = sentence.getGroupId();
+
+                if (null != groupId)
+                    unselectedSentences.addAll(findSentenceGroup(groupId));
+                else
+                    unselectedSentences.add(sentence);
+            }
+        }
+
+        for (Sentence sentence : unselectedSentences)
+            sentence.setSelected(false);
+
+        for (Sentence sentence : unselectedSentences)
+            mSelectedSentences.remove(sentence);
 
         sendSelectionChangedEvent();
+    }
+
+    private List<Sentence> findSentenceGroup(@NonNull String groupId) {
+
+        return mSelectedSentences.stream()
+                .filter(sentence -> groupId.equals(sentence.getGroupId()))
+                .collect(Collectors.toList());
     }
 
 
@@ -442,7 +458,10 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
 
         mBook.getSentenceList().stream()
                 .filter(sentence -> groupId.equals(sentence.getGroupId()))
-                .forEach(sentence -> sentence.setSelected(true));
+                .forEach(sentence -> {
+                    sentence.setSelected(true);
+                    mSelectedSentences.add(sentence);
+                });
     }
 
     private void clearGroupSelection(@NonNull String groupId) {
