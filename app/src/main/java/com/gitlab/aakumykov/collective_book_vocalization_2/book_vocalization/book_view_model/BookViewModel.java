@@ -326,7 +326,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
                 sentenceThatUnselected = sentence;
             }
 
-        // Иначе ConcurrentModificationException
+        // Удаляю предложение из списка вне цикла из-за ConcurrentModificationException
         if (null != sentenceThatUnselected)
             mSelectedSentences.remove(sentenceThatUnselected);
 
