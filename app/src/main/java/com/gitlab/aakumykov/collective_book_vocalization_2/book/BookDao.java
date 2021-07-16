@@ -19,7 +19,7 @@ public abstract class BookDao {
     @Delete
     public abstract void deleteBookPOJO(BookPOJO bookPOJO);
 
-    @Query("SELECT * FROM books")
+    @Query("SELECT * FROM books ORDER BY timestamp DESC")
     public abstract List<Book> listBooks();
 }
 
