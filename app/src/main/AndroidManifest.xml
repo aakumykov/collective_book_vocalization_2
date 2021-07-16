@@ -25,11 +25,18 @@
 
         <activity android:name=".book_vocalization.BookVocalizationActivity" />
 
-        <activity android:name=".book_add.AddBookActivity"
+        <activity
+            android:name=".book_add.AddBookActivity"
             android:parentActivityName=".books_list.BooksListActivity" />
 
-        <activity android:name=".book_show.BookShowActivity"
-            android:parentActivityName=".books_list.BooksListActivity"/>
+        <activity
+            android:name=".book_show.BookShowActivity"
+            android:parentActivityName=".books_list.BooksListActivity" />
+
+        <service
+            android:name=".book_uploading_service.BookUploadingService"
+            android:enabled="true"
+            android:exported="false" />
 
     </application>
 
