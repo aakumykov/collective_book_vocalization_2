@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model;
+package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization;
 
 import android.annotation.SuppressLint;
 import android.app.Application;
@@ -14,6 +14,8 @@ import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.OnLifecycleEvent;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
@@ -24,7 +26,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.RawTextLoader;
 import com.gitlab.aakumykov.collective_book_vocalization_2.TextProcessor;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.CharacterSelectedEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ProgressMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.new_character_dialogue.events.NewBookHeroAddingEvent;
@@ -475,5 +476,23 @@ public class BookVocalizationViewModel extends AndroidViewModel implements Lifec
     // Вспомогательные методы
     private String getString(int stringResourceId) {
         return mAppContext.getResources().getString(stringResourceId);
+    }
+
+
+    // Фабрика ViewModel
+    public static class Factory extends ViewModelProvider.NewInstanceFactory {
+
+        @NonNull
+        private final Application mApplication;
+
+        public Factory(@NonNull Application application) {
+            mApplication = application;
+        }
+
+        @SuppressWarnings("unchecked") @NonNull @Override
+        public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+            return (T) new BookVocalizationViewModel(mApplication);
+        }
+
     }
 }

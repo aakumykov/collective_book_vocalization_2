@@ -17,8 +17,6 @@ import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookViewModelFactory;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookVocalizationViewModel;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ProgressMsg;
@@ -127,7 +125,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void prepareBookViewModel() {
 
-        BookViewModelFactory factory = new BookViewModelFactory(getApplication());
+        BookVocalizationViewModel.Factory factory = new BookVocalizationViewModel.Factory(getApplication());
 
         mBookVocalizationViewModel = new ViewModelProvider(this, factory).get(BookVocalizationViewModel.class);
 
