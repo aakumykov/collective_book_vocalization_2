@@ -25,7 +25,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.RawTextLoader;
 import com.gitlab.aakumykov.collective_book_vocalization_2.TextProcessor;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.events.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.events.CharacterSelectionCancelledEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ProgressMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.new_character_dialogue.events.NewBookHeroAddingEvent;
@@ -167,6 +168,11 @@ public class BookVocalizationViewModel extends AndroidViewModel implements Lifec
             mBooksRepository.updateHero(hero);
         }
 
+        clearSelection();
+    }
+
+    @Subscribe
+    public void onCharacterSelectionCancelled(CharacterSelectionCancelledEvent event) {
         clearSelection();
     }
 

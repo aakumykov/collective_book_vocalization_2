@@ -2,6 +2,7 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.ch
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -16,6 +17,8 @@ import androidx.fragment.app.DialogFragment;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.DimensionUtils;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.events.CharacterSelectedEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.events.CharacterSelectionCancelledEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.new_character_dialogue.NewCharacterDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.new_character_dialogue.events.NewBookHeroSuccessEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.DialogCharacterAssignBinding;
@@ -92,6 +95,12 @@ public class CharacterAssignDialogue extends DialogFragment {
         mViewBinding = null;
     }
 
+    @Override
+    public void onCancel(@NonNull DialogInterface dialog) {
+        super.onCancel(dialog);
+
+        mEventBus.post(new CharacterSelectionCancelledEvent());
+    }
 
     @Subscribe
     public void onNewCharacterAdded(NewBookHeroSuccessEvent event) {
