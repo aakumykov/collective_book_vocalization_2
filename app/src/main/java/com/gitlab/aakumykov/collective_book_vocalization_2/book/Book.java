@@ -21,12 +21,11 @@ public class Book extends BookPOJO {
     private List<Hero> mHeroList;
 
 
-    public Book(@NonNull String id, @NonNull String title) {
-        super(id, title);
+    public Book() {
     }
 
-    public static String generateBookId() {
-        return UUID.randomUUID().toString();
+    public Book(@NonNull String id, @NonNull String title) {
+        super(id, title);
     }
 
 
@@ -54,11 +53,24 @@ public class Book extends BookPOJO {
         mHeroList.add(hero);
     }
 
+
+    public static String generateBookId() {
+        return UUID.randomUUID().toString();
+    }
+
+
     @NonNull @Override
     public String toString() {
         return Book.class.getSimpleName() + " { " +
                 "title: " + getTitle() +
-                ", sentence count: " + getSentenceList().size() +
+                ", sentence count: " + describeSentencesCount() +
                 " }";
+    }
+
+    private String describeSentencesCount() {
+        if (null == mSentenceList)
+            return "null";
+        else
+            return String.valueOf(mSentenceList.size());
     }
 }

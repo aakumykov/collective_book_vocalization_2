@@ -13,6 +13,11 @@ public class BookPOJO {
     @NonNull private String title;
     private long timestamp = 0L;
 
+
+    public BookPOJO() {
+    }
+
+
     public BookPOJO(@NonNull String id, @NonNull String title) {
         this.id = id;
         this.title = title;
