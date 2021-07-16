@@ -21,14 +21,27 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_servic
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
 
 public class BookUploadingService extends Service implements iBookUploadingService {
 
     private static final String TAG = BookUploadingService.class.getSimpleName();
     private final MutableLiveData<UploadingState> sUploadingStateLiveData = new MutableLiveData<>();
     private final FirebaseFirestore mFirebaseFirestore = FirebaseFirestore.getInstance();
-    private final CollectionReference mRootCollection = mFirebaseFirestore.collection(Config.BOOKS_DIR_NAME);
+    private final CollectionReference mRootCollection = mFirebaseFirestore.collection(Config.BOOKS_COLLECTION_NAME);
+
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+    }
 
 
     @Override
@@ -36,11 +49,33 @@ public class BookUploadingService extends Service implements iBookUploadingServi
         return sUploadingStateLiveData;
     }
 
-
     @Override
     public void uploadBook(@NonNull Book book) {
 
-        mRootCollection.document(book.getId()).set(book)
+        DocumentReference bookDocument = mRootCollection.document(book.getId());
+        CollectionReference sentencesCollection = bookDocument.collection(Config.SENTENCES_COLLECTION_NAME);
+        CollectionReference heroesCollection = bookDocument.collection(Config.HEROES_COLLECTION_NAME);
+
+        WriteBatch writeBatch = mFirebaseFirestore.batch();
+
+        // TODO: как насчёт update ?
+        writeBatch.set(bookDocument, book);
+
+        for (Sentence sentence : book.getSentenceList()) {
+            writeBatch.set(
+                    sentencesCollection.document(sentence.getId()),
+                    sentence
+            );
+        }
+
+        for (Hero hero : book.getHeroList()) {
+            writeBatch.set(
+                    heroesCollection.document(hero.getId()),
+                    hero
+            );
+        }
+
+        writeBatch.commit()
                 .addOnSuccessListener(unused -> {
                     sUploadingStateLiveData.postValue(new BookUploadingSuccess(book));
                 })
@@ -54,7 +89,7 @@ public class BookUploadingService extends Service implements iBookUploadingServi
     public void uploadSentence(@NonNull Sentence sentence) {
 
         mRootCollection.document(sentence.getBookId())
-                .collection(Config.SENTENCES_DIR_NAME).document(sentence.getId())
+                .collection(Config.SENTENCES_COLLECTION_NAME).document(sentence.getId())
                 .set(sentence)
                 .addOnSuccessListener(unused -> {
                     sUploadingStateLiveData.postValue(new SentenceUploadingSuccess(sentence));
@@ -69,7 +104,7 @@ public class BookUploadingService extends Service implements iBookUploadingServi
     public void uploadHero(@NonNull Hero hero) {
 
         mRootCollection.document(hero.getBookId())
-                .collection(Config.HEROES_DIR_NAME).document(hero.getId())
+                .collection(Config.HEROES_COLLECTION_NAME).document(hero.getId())
                 .set(hero)
                 .addOnSuccessListener(unused -> {
                     sUploadingStateLiveData.postValue(new HeroUploadingSuccess(hero));
