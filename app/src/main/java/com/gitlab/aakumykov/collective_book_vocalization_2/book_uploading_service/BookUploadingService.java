@@ -26,12 +26,13 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class BookUploadingService extends Service implements iBookUploadingService {
 
     private static final String TAG = BookUploadingService.class.getSimpleName();
-    private static final MutableLiveData<UploadingState> sUploadingStateLiveData = new MutableLiveData<>();
+    private final MutableLiveData<UploadingState> sUploadingStateLiveData = new MutableLiveData<>();
     private final FirebaseFirestore mFirebaseFirestore = FirebaseFirestore.getInstance();
     private final CollectionReference mRootCollection = mFirebaseFirestore.collection(Config.BOOKS_DIR_NAME);
 
 
-    public static LiveData<UploadingState> getUploadingStateLiveData() {
+    @Override
+    public LiveData<UploadingState> getUploadingStateLiveData() {
         return sUploadingStateLiveData;
     }
 

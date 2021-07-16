@@ -74,7 +74,7 @@ public class BookVocalizationActivity extends BasicActivity
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
 
-        getMenuInflater().inflate(R.menu.main_buttons, menu);
+        getMenuInflater().inflate(R.menu.book_vocalization, menu);
         mToolbarController.setMenu(menu);
 
         resendSentenceSelectionEvent();

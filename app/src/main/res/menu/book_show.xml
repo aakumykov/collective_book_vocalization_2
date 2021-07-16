@@ -7,4 +7,11 @@
         android:icon="@drawable/ic_vocalize"
         android:title="@string/BOOK_SHOW_vocalize_button"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionSync"
+        android:icon="@drawable/ic_baseline_sync_24"
+        android:title="@string/BOOK_SHOW_vocalize_button"
+        app:showAsAction="always" />
+
 </menu>

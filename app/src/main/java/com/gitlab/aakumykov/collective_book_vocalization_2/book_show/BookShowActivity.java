@@ -1,7 +1,11 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.book_show;
 
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -11,18 +15,24 @@ import androidx.annotation.Nullable;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingService;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingServiceBinder;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.iBookUploadingService;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.uploading_state.UploadingState;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.BookVocalizationActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBookShowBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
-public class BookShowActivity extends BasicActivity {
+public class BookShowActivity extends BasicActivity implements ServiceConnection {
 
+    private static final String TAG = BookShowActivity.class.getSimpleName();
     public static final String BOOK_ID = "BOOK_ID";
     private static final int CODE_VOCALIZE_BOOK = 10;
 
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
-
+    private iBookUploadingService mBookUploadingService;
+    private Book mCurrentBook;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -51,20 +61,53 @@ public class BookShowActivity extends BasicActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
-        if (R.id.actionVocalize == item.getItemId()) {
+        int itemId = item.getItemId();
+
+        if (R.id.actionVocalize == itemId) {
             onVocalizeButtonClicked();
+            return true;
+        }
+        else if (R.id.actionSync == itemId) {
+            onSyncButtonClicked();
             return true;
         }
 
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder service) {
+
+        mBookUploadingService = ((BookUploadingServiceBinder) service).getBookUploadingService();
+
+        mBookUploadingService.getUploadingStateLiveData().observe(this, this::onUploadingStateChanged);
+
+        mBookUploadingService.uploadBook(mCurrentBook);
+    }
+
+    private void onUploadingStateChanged(@NonNull UploadingState uploadingState) {
+        Log.d(TAG, uploadingState.toString());
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        mBookUploadingService = null;
+    }
 
     private void onVocalizeButtonClicked() {
 
         Intent intent = new Intent(this, BookVocalizationActivity.class);
         intent.putExtra(BookVocalizationActivity.BOOK_ID, mViewModel.getBookId());
         startActivityForResult(intent, CODE_VOCALIZE_BOOK);
+    }
+
+    private void onSyncButtonClicked() {
+
+        bindService(
+                new Intent(this, BookUploadingService.class),
+                this,
+                BIND_AUTO_CREATE
+        );
     }
 
     private void processIntent() {
@@ -74,6 +117,8 @@ public class BookShowActivity extends BasicActivity {
     }
 
     private void displayBook(Book book) {
+
+        mCurrentBook = book;
 
         setPageTitle(getString(
                 R.string.BOOK_SHOW_page_title_extended,
@@ -92,4 +137,5 @@ public class BookShowActivity extends BasicActivity {
 
         mViewBinding.bookTextView.setText(stringBuilder.toString());
     }
+
 }
