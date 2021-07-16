@@ -17,7 +17,7 @@ public class BookViewModelFactory extends ViewModelProvider.NewInstanceFactory {
 
     @SuppressWarnings("unchecked") @NonNull @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-        return (T) new BookViewModel(mApplication);
+        return (T) new BookVocalizationViewModel(mApplication);
     }
 
 }
