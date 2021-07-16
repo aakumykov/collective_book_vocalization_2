@@ -45,7 +45,7 @@ public class BookShowActivity extends BasicActivity implements ServiceConnection
         activateUpButton();
 
         mViewModel = BookShowViewModel.getViewModel(this, getApplication(), BookShowViewModel.class);
-        mViewModel.getBookLiveData().observe(this, this::displayBook);
+        mViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
         getLifecycle().addObserver(mViewModel);
 
@@ -128,6 +128,10 @@ public class BookShowActivity extends BasicActivity implements ServiceConnection
         mViewModel.setBookId(
                 getIntent().getStringExtra(BOOK_ID)
         );
+    }
+
+    private void onBookLiveData(Book book) {
+        displayBook(book);
     }
 
     private void displayBook(Book book) {

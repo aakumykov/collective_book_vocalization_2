@@ -24,6 +24,7 @@ import java.util.List;
 public class BooksListActivity extends BasicActivity {
 
     private static final int CODE_ADD_BOOK = 10;
+    private static final int CODE_SHOW_BOOK = 20;
     private static final String TAG = BooksListActivity.class.getSimpleName();
     private ActivityBooksListBinding mViewBinding;
     private BooksListViewModel mViewModel;
@@ -47,11 +48,12 @@ public class BooksListActivity extends BasicActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         switch (requestCode) {
             case CODE_ADD_BOOK:
-                processActivityResult(resultCode, data);
+                processAddBookResult(resultCode, data);
             default:
                 super.onActivityResult(requestCode, resultCode, data);
         }
     }
+
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -70,12 +72,6 @@ public class BooksListActivity extends BasicActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void onAddBookClicked() {
-        startActivityForResult(
-                new Intent(this, AddBookActivity.class),
-                CODE_ADD_BOOK
-        );
-    }
 
     private void displayBooksList(List<Book> booksList) {
 
@@ -101,14 +97,23 @@ public class BooksListActivity extends BasicActivity {
         return textView;
     }
 
+    private void onAddBookClicked() {
+
+        startActivityForResult(
+                new Intent(this, AddBookActivity.class),
+                CODE_ADD_BOOK
+        );
+    }
+
     private void onBookItemClicked(@NonNull String bookId) {
 
         Intent intent = new Intent(this, BookShowActivity.class);
         intent.putExtra(BookShowActivity.BOOK_ID, bookId);
-        startActivity(intent);
+
+        startActivityForResult(intent, CODE_SHOW_BOOK);
     }
 
-    private void processActivityResult(int resultCode, @Nullable Intent data) {
+    private void processAddBookResult(int resultCode, @Nullable Intent data) {
 
         if (RESULT_OK == resultCode) {
             mViewModel.refreshBooksList();
@@ -117,4 +122,5 @@ public class BooksListActivity extends BasicActivity {
             Log.d(TAG, "Добавление книги отменено");
         }
     }
+
 }
