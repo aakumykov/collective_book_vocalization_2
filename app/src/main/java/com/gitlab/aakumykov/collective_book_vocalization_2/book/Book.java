@@ -6,6 +6,7 @@ import androidx.room.Relation;
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
+import com.google.firebase.firestore.Exclude;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,17 +34,19 @@ public class Book extends BookPOJO {
         this.mSentenceList = mSentenceList;
     }
 
+    @Exclude
     public List<Sentence> getSentenceList() {
         return mSentenceList;
     }
 
 
-    public List<Hero> getHeroList() {
-        return mHeroList;
-    }
-
     public void setHeroList(List<Hero> heroList) {
         mHeroList = heroList;
+    }
+
+    @Exclude
+    public List<Hero> getHeroList() {
+        return mHeroList;
     }
 
 
