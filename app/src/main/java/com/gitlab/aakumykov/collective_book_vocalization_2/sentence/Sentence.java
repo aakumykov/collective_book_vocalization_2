@@ -12,6 +12,9 @@ public class Sentence extends SentencePOJO {
     public Hero mHero;
 
 
+    public Sentence() {
+    }
+
     public Sentence (
             @NonNull String id,
             @NonNull String bookId,

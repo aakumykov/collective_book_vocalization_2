@@ -12,19 +12,21 @@ import androidx.room.PrimaryKey;
 public class Hero implements Parcelable {
 
     @NonNull @PrimaryKey
-    private final String id;
+    private String id;
 
     @NonNull
-    private final String bookId;
+    private String bookId;
 
     /*@Nullable
     private String sentenceId;*/
 
     @NonNull
-    private final String name;
+    private String name;
 
     private int colorInt;
 
+    public Hero() {
+    }
 
     public Hero(@NonNull String id, @NonNull String bookId, @NonNull String name, @ColorInt int colorInt) {
         this.id = id;
@@ -97,6 +99,22 @@ public class Hero implements Parcelable {
     @NonNull
     public String getId() {
         return id;
+    }
+
+    public void setId(@NonNull String id) {
+        this.id = id;
+    }
+
+    public void setBookId(@NonNull String bookId) {
+        this.bookId = bookId;
+    }
+
+    public void setName(@NonNull String name) {
+        this.name = name;
+    }
+
+    public void setColorInt(int colorInt) {
+        this.colorInt = colorInt;
     }
 
     @NonNull

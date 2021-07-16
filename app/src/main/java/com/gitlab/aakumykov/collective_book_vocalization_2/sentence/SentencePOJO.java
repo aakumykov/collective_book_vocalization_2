@@ -15,12 +15,12 @@ import org.jetbrains.annotations.NotNull;
 public class SentencePOJO {
 
     @NonNull @PrimaryKey
-    private final String id;
+    private String id;
 
     private int orderNum;
 
     @NonNull
-    private final String bookId;
+    private String bookId;
 
     @Nullable
     private String heroId;
@@ -32,7 +32,7 @@ public class SentencePOJO {
     private String groupId;
 
     @NonNull
-    private final String text;
+    private String text;
 
     @NonNull
     private eSentenceMode sentenceMode = eSentenceMode.UNASSIGNED;
@@ -43,8 +43,11 @@ public class SentencePOJO {
     @Exclude @Nullable
     private String fileName;
 
-    private final boolean isNewParagraph;
+    private boolean isNewParagraph;
 
+
+    public SentencePOJO() {
+    }
 
     public SentencePOJO (
             @NotNull String id,
@@ -69,6 +72,22 @@ public class SentencePOJO {
 
     public String getId() {
         return id;
+    }
+
+    public void setId(@NonNull String id) {
+        this.id = id;
+    }
+
+    public void setBookId(@NonNull String bookId) {
+        this.bookId = bookId;
+    }
+
+    public void setText(@NonNull String text) {
+        this.text = text;
+    }
+
+    public void setNewParagraph(boolean newParagraph) {
+        isNewParagraph = newParagraph;
     }
 
     @NonNull

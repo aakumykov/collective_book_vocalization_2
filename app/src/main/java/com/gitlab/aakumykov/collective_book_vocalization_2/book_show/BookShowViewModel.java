@@ -14,8 +14,12 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+
+import java.util.List;
 
 public class BookShowViewModel  extends AndroidViewModel implements LifecycleObserver {
 
@@ -62,9 +66,10 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
 
-        mBookMutableLiveData.postValue(
-                mBooksRepository.getBook(mBookId)
-        );
+        if (mBooksRepository.hasBook(mBookId))
+            loadBookFromRepository();
+        else
+            loadBookFromServer();
     }
 
     public void setBookId(@NonNull String bookId) {
@@ -74,5 +79,59 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     @NonNull
     public String getBookId() {
         return mBookId;
+    }
+
+
+    private void loadBookFromRepository() {
+        mBookMutableLiveData.postValue( mBooksRepository.getBook(mBookId) );
+    }
+
+
+    private void loadBookFromServer() {
+
+        RemoteBookLoader.loadBook(mBookId, new RemoteBookLoader.BookLoadCallbacks() {
+            @Override
+            public void onBookLoadSuccess(@NonNull Book book) {
+                loadSentences(book);
+            }
+
+            @Override
+            public void onBookLoadError(@NonNull String errorMsg) {
+
+            }
+        });
+    }
+
+    private void loadSentences(@NonNull Book book) {
+
+        RemoteBookLoader.loadSentencesOfBook(book.getId(), new RemoteBookLoader.SentencesLoadCallbacks() {
+            @Override
+            public void onSentencesLoadSuccess(@NonNull List<Sentence> sentenceList) {
+                book.setSentenceList(sentenceList);
+                loadHeroes(book);
+            }
+
+            @Override
+            public void onSentencesLoadError(@NonNull String errorMsg) {
+
+            }
+        });
+    }
+
+    private void loadHeroes(@NonNull Book book) {
+
+        RemoteBookLoader.loadHeroesOfBook(book.getId(), new RemoteBookLoader.HeroesLoadCallbacks() {
+            @Override
+            public void onHeroesLoadSuccess(@NonNull List<Hero> heroList) {
+                book.setHeroList(heroList);
+                mBookMutableLiveData.postValue(book);
+                mBooksRepository.addBook(book);
+            }
+
+            @Override
+            public void onHeroesLoadError(@NonNull String errorMsg) {
+
+            }
+        });
     }
 }
