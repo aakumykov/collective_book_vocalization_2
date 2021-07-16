@@ -23,7 +23,10 @@
 
     <!--  Страница просмотра книги  -->
     <style name="book_show_page">
-        <item name="android:padding">@dimen/book_text_padding</item>
+        <item name="android:paddingStart">@dimen/book_text_padding</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingEnd">@dimen/book_text_padding</item>
+        <item name="android:paddingBottom">@dimen/book_text_padding</item>
     </style>
 
     <style name="book_show_page_text_common">
@@ -37,6 +40,7 @@
         <item name="android:typeface">serif</item>
         <item name="android:textStyle">bold</item>
         <item name="android:paddingBottom">12dp</item>
+        <item name="android:paddingTop">0dp</item>
     </style>
 
     <style name="book_text" parent="book_show_page_text_common">
