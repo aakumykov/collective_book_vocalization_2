@@ -1,7 +1,10 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.books_list;
 
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -17,17 +20,20 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_add.AddBookActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_show.BookShowActivity;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingService;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingServiceBinder;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBooksListBinding;
 
 import java.util.List;
 
-public class BooksListActivity extends BasicActivity {
+public class BooksListActivity extends BasicActivity implements ServiceConnection {
 
     private static final int CODE_ADD_BOOK = 10;
     private static final int CODE_SHOW_BOOK = 20;
     private static final String TAG = BooksListActivity.class.getSimpleName();
     private ActivityBooksListBinding mViewBinding;
     private BooksListViewModel mViewModel;
+    private BookUploadingService mBookUploadingService;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -64,12 +70,35 @@ public class BooksListActivity extends BasicActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
-        if (R.id.actionBookAdd == item.getItemId()) {
+        int itemId = item.getItemId();
+
+        if (R.id.actionBookAdd == itemId) {
             onAddBookClicked();
+            return true;
+        }
+        else if (R.id.actionRefresh == itemId) {
+            onRefreshClicked();
             return true;
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder service) {
+
+        mBookUploadingService = ((BookUploadingServiceBinder) service).getBookUploadingService();
+
+        mBookUploadingService.getsBooksListLiveData().observe(this, this::onBooksListStateChanged);
+
+        showProgressBar();
+        mBookUploadingService.getBooksList();
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        mBookUploadingService = null;
     }
 
 
@@ -85,11 +114,6 @@ public class BooksListActivity extends BasicActivity {
 
         TextView textView = new TextView( new ContextThemeWrapper(this, R.style.books_list_item) );
 
-        /*textView.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));*/
-
         textView.setText(book.getTitle());
 
         textView.setOnClickListener(v -> onBookItemClicked(book.getId()));
@@ -98,10 +122,18 @@ public class BooksListActivity extends BasicActivity {
     }
 
     private void onAddBookClicked() {
-
         startActivityForResult(
                 new Intent(this, AddBookActivity.class),
                 CODE_ADD_BOOK
+        );
+    }
+
+    private void onRefreshClicked() {
+
+        bindService(
+                new Intent(this, BookUploadingService.class),
+                this,
+                BIND_AUTO_CREATE
         );
     }
 
@@ -123,4 +155,18 @@ public class BooksListActivity extends BasicActivity {
         }
     }
 
+    private void onBooksListStateChanged(List<Book> bookList) {
+
+        hideProgressBar();
+        displayBooksList(bookList);
+        unbindService(this);
+    }
+
+    private void showProgressBar() {
+        mViewBinding.progressBar.setVisibility(View.VISIBLE);
+    }
+
+    private void hideProgressBar() {
+        mViewBinding.progressBar.setVisibility(View.GONE);
+    }
 }

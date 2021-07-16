@@ -1,7 +1,10 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.repository;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.BookPOJO;
@@ -11,7 +14,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentenceDao;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.SentencePOJO;
 
 @Database(
-        version = 1,
+        version = 2,
         entities = {
                 BookPOJO.class,
                 SentencePOJO.class,
@@ -24,6 +27,13 @@ public abstract class BooksDatabase extends RoomDatabase {
     public abstract SentenceDao getSentenceDao();
     public abstract HeroDao getHeroDao();
 
+
+    public static final Migration MIGRATION_1_2_ADD_TIMESTAMP_TO_BOOK = new Migration(1,2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE books ADD COLUMN timestamp INTEGER NOT NULL DEFAULT 0");
+        }
+    };
 
 /*
     public static Migration MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE = new Migration(1,2) {

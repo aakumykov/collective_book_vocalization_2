@@ -29,7 +29,7 @@
     <string name="ADD_BOOK_PAGE_cancel_button">Отменить</string>
     <string name="cannot_be_empty">Не может бть пустым</string>
     <string name="BOOKS_LIST_page_title">Все книги</string>
-    <string name="ADD_BOOK_PAGE_add_book_button">Добавить книгу</string>
+    <string name="BOOKS_LIST_add_book_button">Добавить книгу</string>
     <string name="error">Ошибка</string>
     <string name="yes">Да</string>
     <string name="no">Нет</string>
@@ -42,4 +42,5 @@
     <string name="BOOK_VOCALIZATION_page_title">Озвучка книги</string>
     <string name="BOOK_SHOW_page_title_extended">Книга «%1$s»</string>
     <string name="BOOK_VOCALIZATION_page_title_extended">Озвучка книги «%1$s»</string>
+    <string name="BOOKS_LIST_refresh_button">Обновить список книг</string>
 </resources>

@@ -17,7 +17,6 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingService;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.BookUploadingServiceBinder;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.iBookUploadingService;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.uploading_state.UploadingState;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.BookVocalizationActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBookShowBinding;
@@ -31,7 +30,7 @@ public class BookShowActivity extends BasicActivity implements ServiceConnection
 
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
-    private iBookUploadingService mBookUploadingService;
+    private BookUploadingService mBookUploadingService;
     private Book mCurrentBook;
 
     @Override
@@ -85,22 +84,8 @@ public class BookShowActivity extends BasicActivity implements ServiceConnection
         showProgressBar();
 
         mBookUploadingService.uploadBook(mCurrentBook);
-    }
 
-    private void onUploadingStateChanged(@NonNull UploadingState uploadingState) {
-
-        switch (uploadingState.getUploadingState()) {
-            case SUCCESS:
-                hideProgressBar();
-                showToast("Успех");
-                unbindService(this);
-                break;
-            case ERROR:
-                hideProgressBar();
-                showToast("Ошибка");
-                unbindService(this);
-                break;
-        }
+//        mBookUploadingService.loadBook(mCurrentBook.getId());
     }
 
     @Override
@@ -163,4 +148,21 @@ public class BookShowActivity extends BasicActivity implements ServiceConnection
     private void hideProgressBar() {
         mViewBinding.progressBar.setVisibility(View.INVISIBLE);
     }
+
+    private void onUploadingStateChanged(@NonNull UploadingState uploadingState) {
+
+        switch (uploadingState.getUploadingState()) {
+            case SUCCESS:
+                hideProgressBar();
+                showToast("Успех");
+                unbindService(this);
+                break;
+            case ERROR:
+                hideProgressBar();
+                showToast("Ошибка");
+                unbindService(this);
+                break;
+        }
+    }
+
 }

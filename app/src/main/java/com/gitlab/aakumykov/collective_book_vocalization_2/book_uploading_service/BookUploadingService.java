@@ -20,36 +20,52 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_servic
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_uploading_service.uploading_state.sentence.SentenceUploadingSuccess;
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
-public class BookUploadingService extends Service implements iBookUploadingService {
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookUploadingService extends Service {
 
     private static final String TAG = BookUploadingService.class.getSimpleName();
+
     private final MutableLiveData<UploadingState> sUploadingStateLiveData = new MutableLiveData<>();
+    private final MutableLiveData<UploadingState> sBookLoadingLiveData = new MutableLiveData<>();
+    private final MutableLiveData<List<Book>> sBooksListLiveData = new MutableLiveData<>();
+
     private final FirebaseFirestore mFirebaseFirestore = FirebaseFirestore.getInstance();
     private final CollectionReference mRootCollection = mFirebaseFirestore.collection(Config.BOOKS_COLLECTION_NAME);
 
 
-    @Override
     public void onCreate() {
         super.onCreate();
     }
 
-    @Override
     public void onDestroy() {
         super.onDestroy();
     }
 
 
-    @Override
     public LiveData<UploadingState> getUploadingStateLiveData() {
         return sUploadingStateLiveData;
     }
 
-    @Override
+    public MutableLiveData<UploadingState> getsBookLoadingLiveData() {
+        return sBookLoadingLiveData;
+    }
+
+    public MutableLiveData<List<Book>> getsBooksListLiveData() {
+        return sBooksListLiveData;
+    }
+
+
     public void uploadBook(@NonNull Book book) {
 
         DocumentReference bookDocument = mRootCollection.document(book.getId());
@@ -86,6 +102,48 @@ public class BookUploadingService extends Service implements iBookUploadingServi
                 });
     }
 
+    public void loadBook(@NonNull String bookId) {
+
+        mRootCollection.document(bookId).get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot documentSnapshot) {
+                        Book book = documentSnapshot.toObject(Book.class);
+                        Log.d(TAG, "book: " + book);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        Log.e(TAG, ExceptionUtils.getMessage(e), e);
+                    }
+                });
+
+    }
+
+    public void getBooksList() {
+
+        mRootCollection.get()
+                .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                    @Override
+                    public void onSuccess(QuerySnapshot queryDocumentSnapshots) {
+                        List<Book> bookList = new ArrayList<>();
+                        for (DocumentSnapshot documentSnapshot : queryDocumentSnapshots)
+                            bookList.add(documentSnapshot.toObject(Book.class));
+                        sBooksListLiveData.postValue(bookList);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        String errorMsg = ExceptionUtils.getMessage(e);
+                        Log.e(TAG, errorMsg, e);
+                        sBookLoadingLiveData.postValue(new BookUploadingError(errorMsg));
+                    }
+                });
+    }
+
+
     public void uploadSentence(@NonNull Sentence sentence) {
 
         mRootCollection.document(sentence.getBookId())
@@ -121,4 +179,5 @@ public class BookUploadingService extends Service implements iBookUploadingServi
     @Override public IBinder onBind(Intent intent) {
         return new BookUploadingServiceBinder(this);
     }
+
 }

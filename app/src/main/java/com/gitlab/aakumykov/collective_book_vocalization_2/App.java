@@ -31,6 +31,7 @@ public class App extends Application {
                 .allowMainThreadQueries()
                 .fallbackToDestructiveMigrationOnDowngrade()
                 .addMigrations(
+                        BooksDatabase.MIGRATION_1_2_ADD_TIMESTAMP_TO_BOOK
                         /*BooksDatabase.MIGRATION_1_2_ADD_RECORD_ID_TO_SENTENCE,
                         BooksDatabase.MIGRATION_2_3_ADD_GROUP_ID_TO_SENTENCE,
                         BooksDatabase.MIGRATION_3_4_ADD_ORDER_NUM_TO_SENTENCE,

@@ -5,6 +5,13 @@
     <item
         android:id="@+id/actionBookAdd"
         android:icon="@drawable/ic_book_add"
-        android:title="@string/ADD_BOOK_PAGE_add_book_button"
+        android:title="@string/BOOKS_LIST_add_book_button"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionRefresh"
+        android:icon="@drawable/ic_baseline_sync_24"
+        android:title="@string/BOOKS_LIST_refresh_button"
+        app:showAsAction="always" />
+
 </menu>

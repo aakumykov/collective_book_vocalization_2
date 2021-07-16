@@ -6,13 +6,13 @@ import androidx.annotation.NonNull;
 
 public class BookUploadingServiceBinder extends Binder {
 
-    private iBookUploadingService mBookUploadingService;
+    private BookUploadingService mBookUploadingService;
 
-    public BookUploadingServiceBinder(@NonNull iBookUploadingService bookUploadingService) {
+    public BookUploadingServiceBinder(@NonNull BookUploadingService bookUploadingService) {
         mBookUploadingService = bookUploadingService;
     }
 
-    public iBookUploadingService getBookUploadingService() {
+    public BookUploadingService getBookUploadingService() {
         return mBookUploadingService;
     }
 }
