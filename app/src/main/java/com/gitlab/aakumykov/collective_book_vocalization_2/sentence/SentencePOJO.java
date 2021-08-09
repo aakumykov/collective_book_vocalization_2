@@ -11,6 +11,8 @@ import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
+
 @Entity( tableName = "sentences" )
 public class SentencePOJO {
 
@@ -143,5 +145,13 @@ public class SentencePOJO {
 
     public void setHeroId(@Nullable String heroId) {
         this.heroId = heroId;
+    }
+
+    @Exclude @Ignore
+    public boolean isVocalized() {
+        return Arrays.asList(
+                eSentenceMode.VOCALIZED,
+                eSentenceMode.SAVED
+        ).contains(this.sentenceMode);
     }
 }
