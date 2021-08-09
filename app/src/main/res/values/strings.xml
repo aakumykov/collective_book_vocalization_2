@@ -43,4 +43,5 @@
     <string name="BOOK_SHOW_page_title_extended">Книга «%1$s»</string>
     <string name="BOOK_VOCALIZATION_page_title_extended">Озвучка книги «%1$s»</string>
     <string name="BOOK_SHOW_play_button">Воспроизвести всю книгу</string>
+    <string name="BOOK_SHOW_book_not_vocalized">Книга не озвучена</string>
 </resources>

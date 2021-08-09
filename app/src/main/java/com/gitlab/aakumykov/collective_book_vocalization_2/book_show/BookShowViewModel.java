@@ -15,19 +15,47 @@ import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
 import com.gitlab.aakumykov.audio_player_service.Song;
+import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.DummyEvent;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.ToastEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class BookShowViewModel  extends AndroidViewModel implements LifecycleObserver {
 
-    private Application mApplication;
+    private final Application mApplication;
     private Book mCurrentBook;
+    private EventBus mEventBus = EventBus.getDefault();
+
+
+    // "Системные" методы
+    @OnLifecycleEvent(Lifecycle.Event.ON_START)
+    private void onStart() {
+
+        mCurrentBook = mBooksRepository.getBook(mBookId);
+
+        mBookMutableLiveData.postValue(mCurrentBook);
+
+        mEventBus.register(this);
+    }
+
+    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+    private void onStop() {
+        mEventBus.unregister(this);
+    }
+
+    @Subscribe
+    public void onDummyEvent(@NonNull DummyEvent dummyEvent) {
+
+    }
 
     // Для инициализации
     public static BookShowViewModel getViewModel(
@@ -40,26 +68,29 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         return new ViewModelProvider(viewModelStoreOwner, factory).get(bookShowViewModelClass);
     }
 
+
     public LiveData<Book> getBookLiveData() {
         return mBookMutableLiveData;
     }
 
     public void playBook() {
 
-        if (null != mCurrentBook) {
-            List<Sentence> sentenceList = mCurrentBook.getSentenceList();
-            List<Song> songList = new ArrayList<>();
-            for (Sentence sentence : sentenceList)
-                if (eSentenceMode.VOCALIZED.equals(sentence.getMode()))
-                    songList.add(new Song(
+        List<Sentence> sentenceList = mCurrentBook.getSentenceList();
+        List<Song> songList = new ArrayList<>();
+
+        for (Sentence sentence : sentenceList) {
+            if (sentence.isVocalized())
+                songList.add(new Song(
                         sentence.getId(),
                         sentence.getText(),
                         mApplication.getFilesDir() + "/" + sentence.getFileName()
-                    ));
-            AudioPlayerService.playSongList(mApplication, songList);
+                ));
         }
 
-
+        if (!songList.isEmpty())
+            AudioPlayerService.playSongList(mApplication, songList);
+        else
+            mEventBus.post(new ToastEvent(mApplication.getApplicationContext(), R.string.BOOK_SHOW_book_not_vocalized));
     }
 
     public static class Factory extends ViewModelProvider.NewInstanceFactory {
@@ -86,14 +117,6 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     public BookShowViewModel(@NonNull Application application) {
         super(application);
         mApplication = application;
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_START)
-    private void onStart() {
-
-        mCurrentBook = mBooksRepository.getBook(mBookId);
-
-        mBookMutableLiveData.postValue(mCurrentBook);
     }
 
     public void setBookId(@NonNull String bookId) {
