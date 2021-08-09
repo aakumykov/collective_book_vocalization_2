@@ -12,12 +12,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.BookVocalizationActivity;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.ToastEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.databinding.ActivityBookShowBinding;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
 
 public class BookShowActivity extends BasicActivity {
 
@@ -26,7 +22,6 @@ public class BookShowActivity extends BasicActivity {
 
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
-    private final EventBus mEventBus = EventBus.getDefault();
 
 
     @Override
@@ -45,24 +40,6 @@ public class BookShowActivity extends BasicActivity {
         getLifecycle().addObserver(mViewModel);
 
         processIntent();
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        mEventBus.register(this);
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        mEventBus.unregister(this);
-    }
-
-    // TODO: перенести в Application
-    @Subscribe
-    public void onToastEvent(@NonNull ToastEvent toastEvent) {
-        showToast(toastEvent.getText());
     }
 
     // Нет нужды обновлять книгу в onActivityResult(), это делает ViewModel по событию ON_START.

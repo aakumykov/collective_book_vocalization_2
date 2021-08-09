@@ -15,16 +15,12 @@ import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
 import com.gitlab.aakumykov.audio_player_service.Song;
+import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.DummyEvent;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.events.ToastEvent;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
-
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +29,6 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     private final Application mApplication;
     private Book mCurrentBook;
-    private EventBus mEventBus = EventBus.getDefault();
 
 
     // "Системные" методы
@@ -41,20 +36,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     private void onStart() {
 
         mCurrentBook = mBooksRepository.getBook(mBookId);
-
         mBookMutableLiveData.postValue(mCurrentBook);
-
-        mEventBus.register(this);
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-    private void onStop() {
-        mEventBus.unregister(this);
-    }
-
-    @Subscribe
-    public void onDummyEvent(@NonNull DummyEvent dummyEvent) {
-
     }
 
     // Для инициализации
@@ -90,7 +72,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         if (!songList.isEmpty())
             AudioPlayerService.playSongList(mApplication, songList);
         else
-            mEventBus.post(new ToastEvent(mApplication.getApplicationContext(), R.string.BOOK_SHOW_book_not_vocalized));
+            App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
     }
 
     public static class Factory extends ViewModelProvider.NewInstanceFactory {
