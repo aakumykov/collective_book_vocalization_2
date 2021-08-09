@@ -13,11 +13,21 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 
+import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
+import com.gitlab.aakumykov.audio_player_service.Song;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.BooksRepository;
 import com.gitlab.aakumykov.collective_book_vocalization_2.repository.iBooksRepository;
+import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BookShowViewModel  extends AndroidViewModel implements LifecycleObserver {
+
+    private Application mApplication;
+    private Book mCurrentBook;
 
     // Для инициализации
     public static BookShowViewModel getViewModel(
@@ -32,6 +42,24 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     public LiveData<Book> getBookLiveData() {
         return mBookMutableLiveData;
+    }
+
+    public void playBook() {
+
+        if (null != mCurrentBook) {
+            List<Sentence> sentenceList = mCurrentBook.getSentenceList();
+            List<Song> songList = new ArrayList<>();
+            for (Sentence sentence : sentenceList)
+                if (eSentenceMode.VOCALIZED.equals(sentence.getMode()))
+                    songList.add(new Song(
+                        sentence.getId(),
+                        sentence.getText(),
+                        mApplication.getFilesDir() + "/" + sentence.getFileName()
+                    ));
+            AudioPlayerService.playSongList(mApplication, songList);
+        }
+
+
     }
 
     public static class Factory extends ViewModelProvider.NewInstanceFactory {
@@ -57,14 +85,15 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     public BookShowViewModel(@NonNull Application application) {
         super(application);
+        mApplication = application;
     }
 
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
 
-        mBookMutableLiveData.postValue(
-                mBooksRepository.getBook(mBookId)
-        );
+        mCurrentBook = mBooksRepository.getBook(mBookId);
+
+        mBookMutableLiveData.postValue(mCurrentBook);
     }
 
     public void setBookId(@NonNull String bookId) {

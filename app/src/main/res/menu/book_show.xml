@@ -7,4 +7,12 @@
         android:icon="@drawable/ic_vocalize"
         android:title="@string/BOOK_SHOW_vocalize_button"
         app:showAsAction="always" />
+
+    <item
+    android:id="@+id/actionPlay"
+    android:icon="@drawable/ic_menu_play"
+    android:title="@string/BOOK_SHOW_play_button"
+    app:showAsAction="always" />û
+
+
 </menu>

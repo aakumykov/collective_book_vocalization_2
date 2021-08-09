@@ -51,12 +51,22 @@ public class BookShowActivity extends BasicActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
+        int iconId = item.getItemId();
+
         if (R.id.actionVocalize == item.getItemId()) {
             onVocalizeButtonClicked();
             return true;
         }
+        else if (R.id.actionPlay == iconId) {
+            onPlayButtonClicked();
+            return true;
+        }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    private void onPlayButtonClicked() {
+        mViewModel.playBook();
     }
 
 
