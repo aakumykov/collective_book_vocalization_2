@@ -54,7 +54,7 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(getSentenceMode());
 
         stringBuilder.append(", isNewParagraph: ");
-        stringBuilder.append(isNewParagraph());
+        stringBuilder.append( isNewParagraph() );
 
         stringBuilder.append(", hero: ");
         stringBuilder.append(getHero());
