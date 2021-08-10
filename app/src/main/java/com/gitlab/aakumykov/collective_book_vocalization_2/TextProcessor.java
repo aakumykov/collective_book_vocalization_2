@@ -60,17 +60,17 @@ public class TextProcessor {
 
         /* Разбиваю строки (фактически, параграфы) на предложения, а предложения с диалогами на
            "диалоговые" части. */
-        for (String rawTextLine : bookRawLines) {
+        for (String paragraphRawLine : bookRawLines) {
 
             // Заменяю разделители на временные заглушки
             for (DialogPattern dialogPattern : allDialogPatterns)
-                rawTextLine = rawTextLine.replaceAll(
+                paragraphRawLine = paragraphRawLine.replaceAll(
                         dialogPattern.getPattern(),
                         dialogPattern.getReplacementString()
                 );
 
             for (SentencePattern sentencePattern : allSentencePatterns)
-                rawTextLine = rawTextLine.replaceAll(
+                paragraphRawLine = paragraphRawLine.replaceAll(
                         sentencePattern.getPattern(),
                         sentencePattern.getReplacementString()
                 );
@@ -83,7 +83,7 @@ public class TextProcessor {
 
                 String replacementSearchPattern = "(" + dialogPattern.getReplacementString() + ")";
 
-                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(rawTextLine);
+                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(paragraphRawLine);
 
                 while (matcher.find()) {
                     int start = matcher.start();
@@ -101,7 +101,7 @@ public class TextProcessor {
             for (SentencePattern pattern : allSentencePatterns) {
                 String replacementSearchPattern = "(" + pattern.getReplacementString() + ")";
 
-                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(rawTextLine);
+                Matcher matcher = Pattern.compile(replacementSearchPattern).matcher(paragraphRawLine);
 
                 while (matcher.find()) {
                     int start = matcher.start();
@@ -122,11 +122,11 @@ public class TextProcessor {
 
             for (Delimiter delimiter : allDelimiters) {
 
-                String textPiece = rawTextLine.substring(startOfTextPiece, delimiter.getStart());
+                String textPiece = paragraphRawLine.substring(startOfTextPiece, delimiter.getStart());
 
                 textPiece += delimiter.getOriginalEnding();
 
-                boolean isNewParagraph = (0 == startOfTextPiece);
+                textPiece = textPiece.trim();
 
                 Sentence sentence = new Sentence(
                         UUID.randomUUID().toString(),
@@ -144,7 +144,9 @@ public class TextProcessor {
 
 
             // Последний кусочек каждой строки обрабатывается отдельно
-            String endTextPiece = rawTextLine.substring(startOfTextPiece);
+            String endTextPiece = paragraphRawLine.substring(startOfTextPiece);
+
+            endTextPiece = endTextPiece.trim();
 
             Sentence sentence = new Sentence(
                     UUID.randomUUID().toString(),
