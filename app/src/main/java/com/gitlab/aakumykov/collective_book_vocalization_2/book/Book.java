@@ -12,6 +12,8 @@ import java.util.UUID;
 
 public class Book extends BookPOJO {
 
+    // TODO: инициализировать mSentenceList и mHeroList
+
     // Важно: список из элементов Sentence, но в @Relation используется SentencePOJO.
     @Relation(entity = SentencePOJO.class, entityColumn = "bookId", parentColumn = "id")
     private List<Sentence> mSentenceList;
