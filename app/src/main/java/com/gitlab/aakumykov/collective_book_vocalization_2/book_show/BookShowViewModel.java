@@ -28,15 +28,15 @@ import java.util.List;
 public class BookShowViewModel  extends AndroidViewModel implements LifecycleObserver {
 
     private final Application mApplication;
-    private Book mCurrentBook;
+    private Book mBook;
 
 
     // "Системные" методы
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
 
-        mCurrentBook = mBooksRepository.getBook(mBookId);
-        mBookMutableLiveData.postValue(mCurrentBook);
+        mBook = mBooksRepository.getBook(mBookId);
+        mBookMutableLiveData.postValue(mBook);
     }
 
     // Для инициализации
@@ -57,7 +57,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     public void playBook() {
 
-        List<Sentence> sentenceList = mCurrentBook.getSentenceList();
+        List<Sentence> sentenceList = mBook.getSentenceList();
         List<Song> songList = new ArrayList<>();
 
         for (Sentence sentence : sentenceList) {
