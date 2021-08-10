@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
+import com.gitlab.aakumykov.collective_book_vocalization_2.Config;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.BookVocalizationActivity;
@@ -88,21 +89,39 @@ public class BookShowActivity extends BasicActivity {
 
     private void displayBook(Book book) {
 
+        // Заголовок окна
         setPageTitle(getString(
                 R.string.BOOK_SHOW_page_title_extended,
                 book.getTitle()
         ));
 
+        // Название книги
         mViewBinding.titleView.setText(book.getTitle());
 
+        // Текст книги
         StringBuilder stringBuilder = new StringBuilder();
 
+        boolean isFirstSentence = true;
+
         for (Sentence sentence : book.getSentenceList()) {
+
+            if (isFirstSentence) {
+                stringBuilder.append(Config.FIRST_LINE_INDENT);
+                isFirstSentence = false;
+            }
+            else {
+                if (sentence.isNewParagraph()) {
+                    stringBuilder.append(Config.PARAGRAPH_SEPARATOR);
+                    stringBuilder.append(Config.FIRST_LINE_INDENT);
+                }
+            }
+
             stringBuilder.append(sentence.getText());
-            if (sentence.isNewParagraph())
-                stringBuilder.append("\n\n");
+
+            stringBuilder.append(Config.SENTENCE_SEPARATOR);
         }
 
+        // Отображение названия + текста
         mViewBinding.bookTextView.setText(stringBuilder.toString());
     }
 }
