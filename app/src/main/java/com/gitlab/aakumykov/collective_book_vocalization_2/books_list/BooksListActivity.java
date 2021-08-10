@@ -104,7 +104,7 @@ public class BooksListActivity extends BasicActivity {
     private void onBookItemClicked(@NonNull String bookId) {
 
         Intent intent = new Intent(this, BookShowActivity.class);
-        intent.putExtra(BookShowActivity.BOOK_ID, bookId);
+        intent.putExtra(BookShowActivity.KEY_BOOK_ID, bookId);
         startActivity(intent);
     }
 

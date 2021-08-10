@@ -18,7 +18,8 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 public class BookShowActivity extends BasicActivity {
 
-    public static final String BOOK_ID = "BOOK_ID";
+    public static final String KEY_BOOK_ID = "BOOK_ID";
+
     private static final int CODE_VOCALIZE_BOOK = 10;
 
     private ActivityBookShowBinding mViewBinding;
@@ -83,7 +84,7 @@ public class BookShowActivity extends BasicActivity {
 
     private void processIntent() {
         mViewModel.setBookId(
-                getIntent().getStringExtra(BOOK_ID)
+                getIntent().getStringExtra(KEY_BOOK_ID)
         );
     }
 
@@ -122,6 +123,6 @@ public class BookShowActivity extends BasicActivity {
         }
 
         // Отображение названия + текста
-        mViewBinding.bookTextView.setText(stringBuilder.toString());
+        mViewBinding.textView.setText(stringBuilder.toString());
     }
 }
