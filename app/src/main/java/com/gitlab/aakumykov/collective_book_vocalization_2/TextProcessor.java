@@ -15,8 +15,10 @@ public class TextProcessor {
 
     private static final String TAG = TextProcessor.class.getSimpleName();
 
+    public static final String EOL_PATTERN = "\n\n";
+
     // Разные виды "тире", встречающиеся в тексте (не факт, что это все)
-    private static final char[] DASH_TYPES = new char[]{
+    private static final char[] DASH_LIST = new char[]{
             '-',
             '−',
             '–',
@@ -24,13 +26,13 @@ public class TextProcessor {
     };
 
     // Строка для использования в регулярном выражении
-    private static String DASHES_PATTERN = "";
+    private static String DASH_PATTERN = "";
 
 
-    // Собираю эту строку DASHES_PATTERN из массива
+    // Собираю единый паттерн знаков тире
     static {
-        for (char aDash : DASH_TYPES)
-            DASHES_PATTERN += aDash;
+        for (char aDash : DASH_LIST)
+            DASH_PATTERN += aDash;
     }
 
 
@@ -48,17 +50,17 @@ public class TextProcessor {
         allSentencePatterns.add(new SentencePattern('?', "@SENTENCE_QUESTION@"));
         allSentencePatterns.add(new SentencePattern(':', "@SENTENCE_COLON@"));
 
-        rawText = rawText.replaceAll("\n\n", RawTextLoader.PARAGRAPH_DELIMITER);
 
-        String[] bookAsRawLines = rawText.split(RawTextLoader.PARAGRAPH_DELIMITER);
+        List<String> bookRawLines = RawTextProcessor.splitTextToLines(rawText);
 
         List<Sentence> sentenceList = new ArrayList<>();
+
 
         int orderCounter = 0;
 
         /* Разбиваю строки (фактически, параграфы) на предложения, а предложения с диалогами на
            "диалоговые" части. */
-        for (String rawTextLine : bookAsRawLines) {
+        for (String rawTextLine : bookRawLines) {
 
             // Заменяю разделители на временные заглушки
             for (DialogPattern dialogPattern : allDialogPatterns)
@@ -130,7 +132,7 @@ public class TextProcessor {
                         UUID.randomUUID().toString(),
                         bookId,
                         textPiece,
-                        isNewParagraph
+                        (0 == startOfTextPiece)
                 );
 
                 sentence.setOrderNum(orderCounter++);
@@ -191,7 +193,7 @@ public class TextProcessor {
         }
 
         public String getPattern() {
-            return "[" + getMainCharacter() + "]\\s+[" + TextProcessor.DASHES_PATTERN + "]\\s+";
+            return "[" + getMainCharacter() + "]\\s+[" + TextProcessor.DASH_PATTERN + "]\\s+";
         }
 
         @Override
