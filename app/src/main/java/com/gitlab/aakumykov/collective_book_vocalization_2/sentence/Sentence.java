@@ -10,10 +10,7 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.repository.HeroTypeCo
 
 public class Sentence extends SentencePOJO {
 
-    @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
-    public Hero mHero;
-
-
+    // Конструктор
     public Sentence (
             @NonNull String id,
             @NonNull String bookId,
@@ -24,6 +21,10 @@ public class Sentence extends SentencePOJO {
     }
 
 
+    // Персонаж
+    @Relation(entity = Hero.class, entityColumn = "id", parentColumn = "heroId")
+    public Hero mHero;
+
     @TypeConverters({HeroTypeConverter.class})
     public Hero getHero() {
         return mHero;
@@ -33,7 +34,14 @@ public class Sentence extends SentencePOJO {
         mHero = hero;
     }
 
+    public void assignHero(@NonNull Hero hero) {
+        setHero(hero);
+        setHeroId(hero.getId());
+        setSentenceMode(eSentenceMode.ASSIGNED);
+    }
 
+
+    //
     @NonNull @Override
     public String toString() {
 
@@ -48,8 +56,8 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(", isNewParagraph: ");
         stringBuilder.append(isNewParagraph());
 
-//        stringBuilder.append(", hero: ");
-//        stringBuilder.append(getHero());
+        stringBuilder.append(", hero: ");
+        stringBuilder.append(getHero());
 
 //        stringBuilder.append("order: ");
 //        stringBuilder.append(getOrderNum());
@@ -68,9 +76,4 @@ public class Sentence extends SentencePOJO {
         return stringBuilder.toString();
     }
 
-    public void assignHero(@NonNull Hero hero) {
-        setHero(hero);
-        setHeroId(hero.getId());
-        setSentenceMode(eSentenceMode.ASSIGNED);
-    }
 }
