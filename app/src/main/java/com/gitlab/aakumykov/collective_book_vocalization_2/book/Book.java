@@ -55,7 +55,11 @@ public class Book extends BookPOJO {
     public String toString() {
         return Book.class.getSimpleName() + " { " +
                 "title: " + getTitle() +
-                ", sentence count: " + getSentenceList().size() +
+                ", sentence count: " + getSentenceCount() +
                 " }";
+    }
+
+    private int getSentenceCount() {
+        return (null != mSentenceList) ? mSentenceList.size() : 0;
     }
 }
