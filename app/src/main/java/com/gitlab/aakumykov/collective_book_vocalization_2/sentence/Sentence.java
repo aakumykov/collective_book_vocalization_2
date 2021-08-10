@@ -1,10 +1,12 @@
 package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
+import androidx.room.Ignore;
 import androidx.room.Relation;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
+import com.google.firebase.firestore.Exclude;
 
 public class Sentence extends SentencePOJO {
 
@@ -31,7 +33,7 @@ public class Sentence extends SentencePOJO {
     }
 
 
-    @NonNull @Override
+    @Exclude @Ignore @NonNull @Override
     public String toString() {
 
         StringBuilder stringBuilder = new StringBuilder();
@@ -41,6 +43,9 @@ public class Sentence extends SentencePOJO {
 
 //        stringBuilder.append("sentenceMode: ");
         stringBuilder.append(getSentenceMode());
+
+//        stringBuilder.append(", isNewParagraph: ");
+//        stringBuilder.append(isNewParagraph());
 
 //        stringBuilder.append(", hero: ");
 //        stringBuilder.append(getHero());
@@ -54,9 +59,6 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(", text: ");
         stringBuilder.append(getText());
 
-//        stringBuilder.append(", isNewParagraph: ");
-//        stringBuilder.append(isNewParagraph());
-
 //        stringBuilder.append(", id: ");
 //        stringBuilder.append(getId());
 
@@ -64,6 +66,7 @@ public class Sentence extends SentencePOJO {
 
         return stringBuilder.toString();
     }
+
 
     public void assignHero(@NonNull Hero hero) {
         setHero(hero);
