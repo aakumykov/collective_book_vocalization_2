@@ -2,9 +2,11 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.sentence;
 
 import androidx.annotation.NonNull;
 import androidx.room.Relation;
+import androidx.room.TypeConverters;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
 import com.gitlab.aakumykov.collective_book_vocalization_2.hero.Hero;
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.HeroTypeConverter;
 
 public class Sentence extends SentencePOJO {
 
@@ -22,6 +24,7 @@ public class Sentence extends SentencePOJO {
     }
 
 
+    @TypeConverters({HeroTypeConverter.class})
     public Hero getHero() {
         return mHero;
     }
@@ -42,6 +45,9 @@ public class Sentence extends SentencePOJO {
 //        stringBuilder.append("sentenceMode: ");
         stringBuilder.append(getSentenceMode());
 
+        stringBuilder.append(", isNewParagraph: ");
+        stringBuilder.append(isNewParagraph());
+
 //        stringBuilder.append(", hero: ");
 //        stringBuilder.append(getHero());
 
@@ -53,9 +59,6 @@ public class Sentence extends SentencePOJO {
 
         stringBuilder.append(", text: ");
         stringBuilder.append(getText());
-
-//        stringBuilder.append(", isNewParagraph: ");
-//        stringBuilder.append(isNewParagraph());
 
 //        stringBuilder.append(", id: ");
 //        stringBuilder.append(getId());
