@@ -42,6 +42,7 @@
     <style name="book_text" parent="book_show_page_text_common">
         <item name="android:textSize">18sp</item>
         <item name="android:typeface">serif</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
     </style>
 
     <!--  Страница озвучки книги  -->
