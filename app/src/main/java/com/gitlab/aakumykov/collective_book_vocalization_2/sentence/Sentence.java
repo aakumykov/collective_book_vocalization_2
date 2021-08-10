@@ -48,12 +48,13 @@ public class Sentence extends SentencePOJO {
         stringBuilder.append(Sentence.class.getSimpleName());
         stringBuilder.append(" { ");
 
+        stringBuilder.append( isNewParagraph() ? "@NEW_PARAGRAPH@, " : "" );
+
 //        stringBuilder.append("sentenceMode: ");
         stringBuilder.append(getSentenceMode());
 
 //        stringBuilder.append(", isNewParagraph: ");
 //        stringBuilder.append( isNewParagraph() );
-        stringBuilder.append( isNewParagraph() ? ", @NEW_PARAGRAPH@" : "" );
 
 //        stringBuilder.append(", hero: ");
 //        stringBuilder.append(getHero());
