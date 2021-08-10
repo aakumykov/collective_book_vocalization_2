@@ -5,8 +5,10 @@ import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
 
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.eSentenceMode;
+import com.gitlab.aakumykov.collective_book_vocalization_2.repository.SentenceTypeConverter;
 import com.google.firebase.firestore.Exclude;
 
 import org.jetbrains.annotations.NotNull;
@@ -92,6 +94,7 @@ public class SentencePOJO {
         return bookId;
     }
 
+    @TypeConverters( { SentenceTypeConverter.class } )
     public boolean isNewParagraph() {
         return isNewParagraph;
     }
