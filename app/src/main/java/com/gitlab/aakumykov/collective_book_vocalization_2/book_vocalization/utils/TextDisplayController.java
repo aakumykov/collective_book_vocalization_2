@@ -49,6 +49,8 @@ public class TextDisplayController {
             }
 
             spannableStringBuilder.append(spannable);
+
+            spannableStringBuilder.append(Config.SENTENCE_SEPARATOR);
         }
 
         mTextView.setText(spannableStringBuilder);
