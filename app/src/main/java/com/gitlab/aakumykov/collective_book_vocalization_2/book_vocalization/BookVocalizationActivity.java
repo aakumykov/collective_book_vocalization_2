@@ -17,8 +17,8 @@ import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookViewModel;
-import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookViewModelFactory;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookVocalizationViewModel;
+import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.book_view_model.BookVocalizationViewModelFactory;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.character_assign_dialogue.CharacterAssignDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ErrorMsg;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.msg.ProgressMsg;
@@ -44,7 +44,7 @@ public class BookVocalizationActivity extends BasicActivity
     private static final String TAG = BookVocalizationActivity.class.getSimpleName();
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
     private ActivityBookVocalizationBinding mViewBinding;
-    private BookViewModel mBookViewModel;
+    private BookVocalizationViewModel mBookVocalizationViewModel;
     private ToolbarController mToolbarController;
     private TextDisplayController mTextDisplayController;
 
@@ -127,11 +127,11 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void prepareBookViewModel() {
 
-        BookViewModelFactory factory = new BookViewModelFactory(getApplication());
+        BookVocalizationViewModelFactory factory = new BookVocalizationViewModelFactory(getApplication());
 
-        mBookViewModel = new ViewModelProvider(this, factory).get(BookViewModel.class);
+        mBookVocalizationViewModel = new ViewModelProvider(this, factory).get(BookVocalizationViewModel.class);
 
-        getLifecycle().addObserver(mBookViewModel);
+        getLifecycle().addObserver(mBookVocalizationViewModel);
     }
 
     private void prepareToolbarController() {
@@ -148,13 +148,13 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void prepareLiveData() {
 
-        mBookViewModel.getProgressMessageLiveData().observe(this, this::onProgressMessageLiveData);
+        mBookVocalizationViewModel.getProgressMessageLiveData().observe(this, this::onProgressMessageLiveData);
 
-        mBookViewModel.getErrorMessageLiveData().observe(this, this::onErrorMessageLiveData);
+        mBookVocalizationViewModel.getErrorMessageLiveData().observe(this, this::onErrorMessageLiveData);
 
-        mBookViewModel.getBookLiveData().observe(this, this::onBookLiveData);
+        mBookVocalizationViewModel.getBookLiveData().observe(this, this::onBookLiveData);
 
-        mBookViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
+        mBookVocalizationViewModel.getSentenceSelectionLiveData().observe(this, this::onSelectionChangeLiveData);
 
         AudioPlayerService.getPlayerStateLiveData().observe(this, this::onPlayerStateChanged);
     }
@@ -162,7 +162,7 @@ public class BookVocalizationActivity extends BasicActivity
     private void processIntent() {
         Intent intent = getIntent();
         String bookId = intent.getStringExtra(BOOK_ID);
-        mBookViewModel.setBookId(bookId);
+        mBookVocalizationViewModel.setBookId(bookId);
     }
 
 
@@ -200,7 +200,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void onSentencePlayFinished(Song song) {
 
-        mBookViewModel.unselectSentence(song.getSentenceId());
+        mBookVocalizationViewModel.unselectSentence(song.getSentenceId());
     }
 
 
@@ -249,7 +249,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void showCharacterAssignDialogue() {
 
-        Book book = mBookViewModel.getBookLiveData().getValue();
+        Book book = mBookVocalizationViewModel.getBookLiveData().getValue();
 
         if (null == book) {
             showErrorMessage(new ErrorMsg(R.string.error_there_is_no_book));
@@ -274,7 +274,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void onPlayButtonClicked() {
 
-        List<Sentence> sentenceList = mBookViewModel.getSelectedSentences();
+        List<Sentence> sentenceList = mBookVocalizationViewModel.getSelectedSentences();
 
         List<Song> songList = new ArrayList<>();
 
@@ -291,8 +291,8 @@ public class BookVocalizationActivity extends BasicActivity
     public void showVocalizationDialogue() {
 
         TextVocalizationDialogue textVocalizationDialogue = new TextVocalizationDialogue(
-                mBookViewModel.getRecodringId(),
-                mBookViewModel.getSelectedText()
+                mBookVocalizationViewModel.getRecodringId(),
+                mBookVocalizationViewModel.getSelectedText()
         );
 
         textVocalizationDialogue.show(
@@ -304,7 +304,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     // Разные методы
     private void resendSentenceSelectionEvent() {
-        SentenceSelectionEvent sentenceSelectionEvent = mBookViewModel.getSentenceSelectionLiveData().getValue();
+        SentenceSelectionEvent sentenceSelectionEvent = mBookVocalizationViewModel.getSentenceSelectionLiveData().getValue();
         if (null != sentenceSelectionEvent)
             mToolbarController.processSentenceSelection(sentenceSelectionEvent);
     }

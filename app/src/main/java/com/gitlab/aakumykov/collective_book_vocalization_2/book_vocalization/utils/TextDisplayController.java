@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.gitlab.aakumykov.collective_book_vocalization_2.Config;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization.spans.SentenceSpan;
 import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
@@ -27,6 +28,7 @@ public class TextDisplayController {
 
 
     public void displaySentenceList(List<Sentence> sentenceList) {
+
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
 
         boolean isFirstSentence = true;
@@ -38,11 +40,12 @@ public class TextDisplayController {
             Spannable spannable = wrapSpanToSpannable(sentence, sentenceSpan);
 
             if (isFirstSentence) {
-                spannableStringBuilder.append("\t");
+                spannableStringBuilder.append(Config.FIRST_LINE_INDENT);
                 isFirstSentence = false;
             }
             else if (sentence.isNewParagraph()) {
-                spannableStringBuilder.append("\n\t");
+                spannableStringBuilder.append(Config.PARAGRAPH_SEPARATOR);
+                spannableStringBuilder.append(Config.FIRST_LINE_INDENT);
             }
 
             spannableStringBuilder.append(spannable);

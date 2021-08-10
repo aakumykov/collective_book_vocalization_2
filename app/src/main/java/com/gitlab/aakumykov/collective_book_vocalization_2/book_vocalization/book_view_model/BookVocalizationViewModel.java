@@ -53,9 +53,9 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public class BookViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
+public class BookVocalizationViewModel extends AndroidViewModel implements LifecycleObserver, FileUploader.Callbacks {
 
-    private static final String TAG = BookViewModel.class.getSimpleName();
+    private static final String TAG = BookVocalizationViewModel.class.getSimpleName();
     private static final String TAG_EVENT_BUS = "TAG_EVENT_BUS";
 
     @SuppressLint("StaticFieldLeak")
@@ -82,7 +82,7 @@ public class BookViewModel extends AndroidViewModel implements LifecycleObserver
     }
 
 
-    public BookViewModel(@NonNull Application application) {
+    public BookVocalizationViewModel(@NonNull Application application) {
         super(application);
 
         mAppContext = application.getApplicationContext();
