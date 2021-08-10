@@ -14,6 +14,7 @@
         <TextView
             android:id="@+id/titleView"
             style="@style/book_show_title"
+            android:textAlignment="center"
             tools:text="Название книги" />
 
         <TextView
