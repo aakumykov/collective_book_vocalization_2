@@ -40,7 +40,7 @@
 
         <TextView
             android:id="@+id/bookTextView"
-            style="@style/book_vocalization_text"
+            style="@style/book_vocalizing_text"
             tools:text="Ткст книги" />
 
     </LinearLayout>

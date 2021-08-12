@@ -11,8 +11,8 @@
 
     <!--  Главный стиль для книги  -->
     <style name="book_text_main">
-        <item name="android:textSize">20sp</item>
         <item name="android:typeface">serif</item>
+        <item name="android:textSize">20sp</item>
 
         <item name="android:textColor">@color/default_text_color</item>
 
@@ -33,10 +33,11 @@
     </style>
 
     <style name="book_show_text" parent="book_text_main">
+        <item name="android:lineSpacingMultiplier">1.3</item>
     </style>
 
     <!--  Озвучка книги  -->
-    <style name="book_vocalization_text" parent="book_text_main">
+    <style name="book_vocalizing_text" parent="book_text_main">
         <item name="android:lineSpacingMultiplier">1.5</item>
     </style>
 
