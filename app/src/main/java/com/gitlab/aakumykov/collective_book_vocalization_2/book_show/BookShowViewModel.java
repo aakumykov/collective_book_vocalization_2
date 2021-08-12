@@ -24,14 +24,11 @@ import com.gitlab.aakumykov.collective_book_vocalization_2.sentence.Sentence;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 public class BookShowViewModel  extends AndroidViewModel implements LifecycleObserver {
 
     private final Application mApplication;
     private Book mBook;
-    private static String lastGroupId = null;
 
 
     // "Системные" методы
@@ -63,45 +60,16 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         List<Sentence> sentenceList = mBook.getSentenceList();
         List<Song> songList = new ArrayList<>();
 
-        // Собираю "файлы" озвучки
         for (Sentence sentence : sentenceList) {
-
-            if (sentence.isVocalized()) {
-
-                Song song = new Song(
+            if (sentence.isVocalized())
+                songList.add(new Song(
                         sentence.getId(),
                         sentence.getText(),
                         mApplication.getFilesDir() + "/" + sentence.getFileName()
-                );
-
-                song.setGroupId(sentence.getGroupId());
-
-                songList.add(song);
-            }
+                ));
         }
 
-        // Удаляю повторы в групповом озвучивании
-        List<Song> filteredSongList = songList.stream()
-                .filter(new Predicate<Song>() {
-                    @Override
-                    public boolean test(Song song) {
-
-                        String groupId = song.getGroupId();
-
-                        // Если нет групповой метки, принимаю, если есть, только если отличается от предыдущей.
-                        if (null != groupId) {
-                            lastGroupId = null;
-                            return true;
-                        }
-                        else {
-
-                        }
-
-                    }
-                })
-                .collect(Collectors.toList());
-
-        if (!filteredSongList.isEmpty())
+        if (!songList.isEmpty())
             AudioPlayerService.playSongList(mApplication, songList);
         else
             App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
