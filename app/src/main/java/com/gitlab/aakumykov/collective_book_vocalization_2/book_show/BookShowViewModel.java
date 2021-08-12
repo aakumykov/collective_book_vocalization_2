@@ -31,6 +31,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     private Book mBook;
     private static String lastGroupId;
 
+
     // "Системные" методы
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
     private void onStart() {
@@ -38,6 +39,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         mBook = mBooksRepository.getBook(mBookId);
         mBookMutableLiveData.postValue(mBook);
     }
+
 
     // Для инициализации
     public static BookShowViewModel getViewModel(
@@ -50,14 +52,60 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         return new ViewModelProvider(viewModelStoreOwner, factory).get(bookShowViewModelClass);
     }
 
-
     public LiveData<Book> getBookLiveData() {
         return mBookMutableLiveData;
     }
 
+    public static class Factory extends ViewModelProvider.NewInstanceFactory {
+
+        @NonNull
+        private final Application mApplication;
+
+        public Factory(@NonNull Application application) {
+            mApplication = application;
+        }
+
+        @SuppressWarnings("unchecked") @NonNull @Override
+        public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+            return (T) new BookShowViewModel(mApplication);
+        }
+    }
+
+
+    // Для работы
+    private final MutableLiveData<Book> mBookMutableLiveData = new MutableLiveData<>();
+    private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
+    private String mBookId;
+
+
+    public BookShowViewModel(@NonNull Application application) {
+        super(application);
+        mApplication = application;
+    }
+
+
+    @NonNull
+    public String getBookId() {
+        return mBookId;
+    }
+
+    public void setBookId(@NonNull String bookId) {
+        mBookId = bookId;
+    }
+
+
     public void playBook() {
 
-        List<Sentence> sentenceList = mBook.getSentenceList();
+        List<Song> songList = collectSongs(mBook.getSentenceList());
+
+        if (!songList.isEmpty())
+            AudioPlayerService.playSongList(mApplication, songList);
+        else
+            App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
+    }
+
+    private List<Song> collectSongs(List<Sentence> sentenceList) {
+
         List<Song> songList = new ArrayList<>();
 
         for (Sentence sentence : sentenceList) {
@@ -88,44 +136,6 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
             }
         }
 
-        if (!songList.isEmpty())
-            AudioPlayerService.playSongList(mApplication, songList);
-        else
-            App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
-    }
-
-    public static class Factory extends ViewModelProvider.NewInstanceFactory {
-
-        @NonNull
-        private final Application mApplication;
-
-        public Factory(@NonNull Application application) {
-            mApplication = application;
-        }
-
-        @SuppressWarnings("unchecked") @NonNull @Override
-        public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-            return (T) new BookShowViewModel(mApplication);
-        }
-    }
-
-
-    // Для работы
-    private final MutableLiveData<Book> mBookMutableLiveData = new MutableLiveData<>();
-    private final iBooksRepository mBooksRepository = BooksRepository.getInstance();
-    private String mBookId;
-
-    public BookShowViewModel(@NonNull Application application) {
-        super(application);
-        mApplication = application;
-    }
-
-    public void setBookId(@NonNull String bookId) {
-        mBookId = bookId;
-    }
-
-    @NonNull
-    public String getBookId() {
-        return mBookId;
+        return songList;
     }
 }
