@@ -7,4 +7,6 @@ public class Config {
     public static final String FIRST_LINE_INDENT = "    ";
     public static final String PARAGRAPH_SEPARATOR = "\n\n";
     public static final String SENTENCE_SEPARATOR = " ";
+
+    public static final String EOL_PATTERN = "\\s*\n\\s*";
 }

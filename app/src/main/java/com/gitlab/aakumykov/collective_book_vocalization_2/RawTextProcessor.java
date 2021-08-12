@@ -7,13 +7,11 @@ import java.util.List;
 
 public class RawTextProcessor {
 
-    public static final String EOL_PATTERN = "\\s+\n\\s+";
-
     public static List<String> splitTextToLines(@NonNull String rawText) {
 
         List<String> lines = new ArrayList<>();
 
-        for (String oneLine : rawText.split(EOL_PATTERN))
+        for (String oneLine : rawText.split(Config.EOL_PATTERN))
             lines.add(oneLine.trim());
 
         return lines;
