@@ -29,7 +29,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     private final Application mApplication;
     private Book mBook;
-
+    private static String lastGroupId;
 
     // "Системные" методы
     @OnLifecycleEvent(Lifecycle.Event.ON_START)
@@ -61,12 +61,31 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         List<Song> songList = new ArrayList<>();
 
         for (Sentence sentence : sentenceList) {
-            if (sentence.isVocalized())
-                songList.add(new Song(
+
+            if (sentence.isVocalized()) {
+
+                Song song = new Song(
                         sentence.getId(),
                         sentence.getText(),
                         mApplication.getFilesDir() + "/" + sentence.getFileName()
-                ));
+                );
+
+                String groupId = sentence.getGroupId();
+
+                // Если предложение озвучено в группе,
+                if (null != groupId) {
+                    // добавляю метку группы в Song,
+                    song.setGroupId(groupId);
+
+                    // пропускаю последующие предложения группы.
+                    if (groupId.equals(lastGroupId))
+                        continue;
+                }
+
+                songList.add(song);
+
+                lastGroupId = groupId;
+            }
         }
 
         if (!songList.isEmpty())
