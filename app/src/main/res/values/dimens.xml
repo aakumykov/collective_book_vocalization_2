@@ -28,7 +28,4 @@
     <item name="vocalized_span_bg_color_lightness" format="float" type="dimen">0.96</item>
     <item name="saved_span_bg_color_lightness" format="float" type="dimen">1</item>
 
-    <!--  Отступы   -->
-    <dimen name="book_text_padding">12dp</dimen>
-
 </resources>

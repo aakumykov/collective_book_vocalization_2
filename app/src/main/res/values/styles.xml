@@ -9,45 +9,34 @@
 
     </style>
 
-    <!--  Список книг  -->
-    <style name="books_list_item">
+    <!--  Главный стиль для книги  -->
+    <style name="book_text_main">
+        <item name="android:textSize">20sp</item>
+        <item name="android:typeface">serif</item>
+
+        <item name="android:textColor">@color/default_text_color</item>
+
+        <item name="android:padding">10dp</item>
+
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:typeface">serif</item>
-        <item name="android:textColor">@color/default_text_color</item>
+    </style>
+
+    <!--  Список книг  -->
+    <style name="books_list_item" parent="book_text_main">
         <item name="android:background">@drawable/books_list_item_background</item>
     </style>
 
-
-    <!--  Страница просмотра книги  -->
-    <style name="book_show_page">
-        <item name="android:padding">@dimen/book_text_padding</item>
-    </style>
-
-    <style name="book_show_page_text_common">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/default_text_color</item>
-    </style>
-
-    <style name="book_show_title" parent="book_show_page_text_common">
-        <item name="android:textSize">20sp</item>
-        <item name="android:typeface">serif</item>
+    <!--  Просмотр книги  -->
+    <style name="book_show_title" parent="book_text_main">
         <item name="android:textStyle">bold</item>
-        <item name="android:paddingBottom">12dp</item>
     </style>
 
-    <style name="book_text" parent="book_show_page_text_common">
-        <item name="android:textSize">18sp</item>
-        <item name="android:typeface">serif</item>
-        <item name="android:lineSpacingMultiplier">1.2</item>
+    <style name="book_show_text" parent="book_text_main">
     </style>
 
-    <!--  Страница озвучки книги  -->
-    <style name="book_vocalization_text" parent="@style/book_text">
-        <item name="android:padding">@dimen/book_text_padding</item>
+    <!--  Озвучка книги  -->
+    <style name="book_vocalization_text" parent="book_text_main">
         <item name="android:lineSpacingMultiplier">1.5</item>
     </style>
 
