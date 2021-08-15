@@ -8,6 +8,11 @@ import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
+import com.gitlab.aakumykov.audio_player_service.player_state.PlayerState;
+import com.gitlab.aakumykov.audio_player_service.player_state.PlayerStateError;
+import com.gitlab.aakumykov.audio_player_service.player_state.ePlayerStateType;
+import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Config;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -24,6 +29,8 @@ public class BookShowActivity extends BasicActivity {
 
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
+    private Menu mMenu;
+    private ePlayerStateType mPlayerStateType = ePlayerStateType.UNKNOWN;
 
 
     @Override
@@ -43,6 +50,7 @@ public class BookShowActivity extends BasicActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.book_show, menu);
+        mMenu = menu;
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -70,7 +78,10 @@ public class BookShowActivity extends BasicActivity {
     }
 
     private void prepareLiveData() {
+
         mViewModel.getBookLiveData().observe(this, this::displayBook);
+
+        AudioPlayerService.getPlayerStateLiveData().observe(this, this::onPlayerStateChanged);
     }
 
     private void prepareViewModel() {
@@ -137,7 +148,59 @@ public class BookShowActivity extends BasicActivity {
     }
 
     private void onPlayButtonClicked() {
-        mViewModel.playBook();
+
+        switch (mPlayerStateType) {
+            case PLAY:
+                mViewModel.pausePlayingBook();
+                break;
+
+            default:
+                mViewModel.startPlayingBook();
+                break;
+        }
     }
 
+
+    private void onPlayerStateChanged(@NonNull PlayerState playerState) {
+
+        mPlayerStateType = playerState.getStateType();
+
+        switch (playerState.getStateType()) {
+            case PLAY:
+                showPlayingPlayState();
+                break;
+            case PAUSE:
+                showPausedPlayState();
+                break;
+            case STOP:
+                showStoppedPlayState();
+                break;
+            case ERROR:
+                showErrorPlayState(playerState);
+                break;
+        }
+    }
+
+    private void showPlayingPlayState() {
+        setPlayerIcon(R.drawable.ic_menu_pause);
+    }
+
+    private void showPausedPlayState() {
+        setPlayerIcon(R.drawable.ic_menu_play);
+    }
+
+    private void showStoppedPlayState() {
+        setPlayerIcon(R.drawable.ic_menu_play);
+    }
+
+    private void showErrorPlayState(PlayerState playerState) {
+        PlayerStateError playerStateError = (PlayerStateError) playerState;
+        App.showToast(playerStateError.getErrorMsg());
+    }
+
+    private void setPlayerIcon(int drawableResourceId) {
+        MenuItem menuItem = mMenu.findItem(R.id.actionPlay);
+        if (null != menuItem)
+            menuItem.setIcon(drawableResourceId);
+    }
 }

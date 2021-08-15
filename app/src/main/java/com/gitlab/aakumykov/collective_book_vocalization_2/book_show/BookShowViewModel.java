@@ -94,7 +94,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
     }
 
 
-    public void playBook() {
+    public void startPlayingBook() {
 
         List<Song> songList = collectSongs(mBook.getSentenceList());
 
@@ -103,6 +103,11 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
         else
             App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
     }
+
+    public void pausePlayingBook() {
+        AudioPlayerService.pausePlaying(mApplication.getApplicationContext());
+    }
+
 
     private List<Song> collectSongs(List<Sentence> sentenceList) {
 
