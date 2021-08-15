@@ -15,6 +15,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 
+import com.github.aakumykov.audio_recorder_service.AudioRecorderService;
+import com.github.aakumykov.audio_recorder_service.eServiceState;
 import com.gitlab.aakumykov.audio_recorder.databinding.DialogueRecordingBinding;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCancelledEvent;
 import com.gitlab.aakumykov.audio_recorder.recording_events.AudioRecordCompleteEvent;
@@ -172,7 +174,7 @@ public class TextVocalizationDialogue
         mServiceIntent = new Intent(requireActivity(), AudioRecorderService.class);
 
         mServiceIntent.putExtra(
-                AudioRecorderService.FILE_NAME,
+                AudioRecorderService.EXTRA_FILE_NAME,
                 mFileName
         );
     }
