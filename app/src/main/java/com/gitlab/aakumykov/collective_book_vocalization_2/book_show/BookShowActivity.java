@@ -30,16 +30,10 @@ public class BookShowActivity extends BasicActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityBookShowBinding.inflate(getLayoutInflater());
-        setContentView(mViewBinding.getRoot());
-
-        setPageTitle(R.string.BOOK_SHOW_page_title);
-        activateUpButton();
-
-        mViewModel = BookShowViewModel.getViewModel(this, getApplication(), BookShowViewModel.class);
-        mViewModel.getBookLiveData().observe(this, this::displayBook);
-
-        getLifecycle().addObserver(mViewModel);
+        prepareLayout();
+        prepareViewModel();
+        prepareLiveData();
+        prepareLiveCycle();
 
         processIntent();
     }
@@ -70,17 +64,26 @@ public class BookShowActivity extends BasicActivity {
     }
 
 
-    private void onVocalizeButtonClicked() {
 
-        Intent intent = new Intent(this, BookVocalizationActivity.class);
-        intent.putExtra(BookVocalizationActivity.BOOK_ID, mViewModel.getBookId());
-        startActivityForResult(intent, CODE_VOCALIZE_BOOK);
+    private void prepareLiveCycle() {
+        getLifecycle().addObserver(mViewModel);
     }
 
-    private void onPlayButtonClicked() {
-        mViewModel.playBook();
+    private void prepareLiveData() {
+        mViewModel.getBookLiveData().observe(this, this::displayBook);
     }
 
+    private void prepareViewModel() {
+        mViewModel = BookShowViewModel.getViewModel(this, getApplication(), BookShowViewModel.class);
+    }
+
+    private void prepareLayout() {
+        mViewBinding = ActivityBookShowBinding.inflate(getLayoutInflater());
+        setContentView(mViewBinding.getRoot());
+
+        setPageTitle(R.string.BOOK_SHOW_page_title);
+        activateUpButton();
+    }
 
     private void processIntent() {
         mViewModel.setBookId(
@@ -125,4 +128,16 @@ public class BookShowActivity extends BasicActivity {
         // Отображение названия + текста
         mViewBinding.textView.setText(stringBuilder.toString());
     }
+
+    private void onVocalizeButtonClicked() {
+
+        Intent intent = new Intent(this, BookVocalizationActivity.class);
+        intent.putExtra(BookVocalizationActivity.BOOK_ID, mViewModel.getBookId());
+        startActivityForResult(intent, CODE_VOCALIZE_BOOK);
+    }
+
+    private void onPlayButtonClicked() {
+        mViewModel.playBook();
+    }
+
 }
