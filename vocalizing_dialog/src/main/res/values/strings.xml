@@ -11,8 +11,5 @@
     <string name="RECORDING_DIALOGUE_title">Озвучка текста</string>
     <string name="RECORDING_DIALOGUE_save">Сохранить</string>
 
-    <string name="NOTIFICATION_title">Служба аудиозаписи</string>
-    <string name="NOTIFICATION_text">Идёт запись голоса для озвучки книги</string>
 
-    <string name="CHANNEL_name">Уведомления службы записи</string>
 </resources>
