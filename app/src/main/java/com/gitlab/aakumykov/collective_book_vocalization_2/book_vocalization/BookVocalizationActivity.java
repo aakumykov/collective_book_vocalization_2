@@ -200,7 +200,7 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void onSentencePlayFinished(Song song) {
 
-        mBookVocalizationViewModel.unselectSentence(song.getSentenceId());
+        mBookVocalizationViewModel.unselectSentence(song.getSongId());
     }
 
 
