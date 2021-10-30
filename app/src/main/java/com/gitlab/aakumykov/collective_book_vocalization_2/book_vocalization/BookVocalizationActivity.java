@@ -11,8 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
-import com.gitlab.aakumykov.audio_player_service.Song;
-import com.gitlab.aakumykov.audio_player_service.player_state.PlayerState;
+import com.gitlab.aakumykov.audio_player_service.player_states.PlayerState;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -40,11 +39,14 @@ import permissions.dispatcher.RuntimePermissions;
 @RuntimePermissions
 public class BookVocalizationActivity extends BasicActivity
 {
-    public static final String BOOK_ID = "BOOK_ID";
     private static final String TAG = BookVocalizationActivity.class.getSimpleName();
+
+    public static final String BOOK_ID = "BOOK_ID";
     public static final String RECORDING_DIALOGUE_TAG = "RECORDING_DIALOGUE";
+
     private ActivityBookVocalizationBinding mViewBinding;
     private BookVocalizationViewModel mBookVocalizationViewModel;
+
     private ToolbarController mToolbarController;
     private TextDisplayController mTextDisplayController;
 
@@ -191,8 +193,8 @@ public class BookVocalizationActivity extends BasicActivity
 
     private void onPlayerStateChanged(PlayerState playerState) {
 
-        switch (playerState.getStateType()) {
-            case STOP:
+        switch (playerState.getPlayerMode()) {
+            case STOPPED:
                 onSentencePlayFinished(playerState.getSong());
                 break;
         }

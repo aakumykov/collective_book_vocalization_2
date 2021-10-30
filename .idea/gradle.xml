@@ -10,14 +10,12 @@
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$/../audio_player_service_module/audio_player_service" />
             <option value="$PROJECT_DIR$/../audio_recorder_service_module/audio_recorder_service" />
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/custom_helpers" />
             <option value="$PROJECT_DIR$/vocalizing_dialog" />
             <option value="$PROJECT_DIR$/../firestore_uploading_service_module/firestore_uploading_service" />
-            <option value="$PROJECT_DIR$/../utils_modules/exception_utils" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />

@@ -1,16 +1,11 @@
-include ':app'
 rootProject.name = "CollectiveBookVocalization2"
+include ':app'
+
 include ':vocalizing_dialog'
 include ':custom_helpers'
 
 include ':audio_recorder_service'
 project(':audio_recorder_service').projectDir = file('../audio_recorder_service_module/audio_recorder_service')
 
-include ':audio_player_service'
-project(':audio_player_service').projectDir = file('../audio_player_service_module/audio_player_service')
-
 include ':firestore_uploading_service'
 project(':firestore_uploading_service').projectDir = file('../firestore_uploading_service_module/firestore_uploading_service')
-
-include ':exception_utils'
-project(':exception_utils').projectDir = file('../utils_modules/exception_utils')
