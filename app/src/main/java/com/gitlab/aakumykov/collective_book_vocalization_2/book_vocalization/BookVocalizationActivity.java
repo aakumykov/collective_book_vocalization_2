@@ -3,14 +3,18 @@ package com.gitlab.aakumykov.collective_book_vocalization_2.book_vocalization;
 import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
+import com.gitlab.aakumykov.audio_player_service.other.SoundTrack;
+import com.gitlab.aakumykov.audio_player_service.other.iSoundTrack;
 import com.gitlab.aakumykov.audio_player_service.player_states.PlayerState;
 import com.gitlab.aakumykov.audio_recorder.TextVocalizationDialogue;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
@@ -195,14 +199,16 @@ public class BookVocalizationActivity extends BasicActivity
 
         switch (playerState.getPlayerMode()) {
             case STOPPED:
-                onSentencePlayFinished(playerState.getSong());
+                onSentencePlayFinished(playerState.getSoundTrack());
                 break;
         }
     }
 
-    private void onSentencePlayFinished(Song song) {
-
-        mBookVocalizationViewModel.unselectSentence(song.getSongId());
+    private void onSentencePlayFinished(@Nullable iSoundTrack musicItem) {
+        if (null != musicItem)
+            mBookVocalizationViewModel.unselectSentence(musicItem.getId());
+        else
+            Log.e(TAG, "musicItem is null");
     }
 
 
@@ -278,15 +284,18 @@ public class BookVocalizationActivity extends BasicActivity
 
         List<Sentence> sentenceList = mBookVocalizationViewModel.getSelectedSentences();
 
-        List<Song> songList = new ArrayList<>();
+        List<iSoundTrack> songList = new ArrayList<>();
 
         for (Sentence sentence : sentenceList) {
             String filePath = getFilesDir() + "/" + sentence.getFileName();
-            Song song = new Song(sentence.getId(), sentence.getText(), filePath);
-            songList.add(song);
+            songList.add(new SoundTrack(
+                    sentence.getId(),
+                    sentence.getText(),
+                    filePath
+            ));
         }
 
-        AudioPlayerService.playSongList(getApplicationContext(), songList);
+        AudioPlayerService.play(getApplicationContext(), songList);
     }
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)

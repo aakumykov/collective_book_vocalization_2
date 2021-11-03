@@ -9,10 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
-import com.gitlab.aakumykov.audio_player_service.player_state.PlayerState;
-import com.gitlab.aakumykov.audio_player_service.player_state.PlayerStateError;
-import com.gitlab.aakumykov.audio_player_service.player_state.ePlayerStateType;
-import com.gitlab.aakumykov.collective_book_vocalization_2.App;
+import com.gitlab.aakumykov.audio_player_service.other.ePlayerMode;
+import com.gitlab.aakumykov.audio_player_service.player_states.PlayerState;
 import com.gitlab.aakumykov.collective_book_vocalization_2.BasicActivity;
 import com.gitlab.aakumykov.collective_book_vocalization_2.Config;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
@@ -30,7 +28,7 @@ public class BookShowActivity extends BasicActivity {
     private ActivityBookShowBinding mViewBinding;
     private BookShowViewModel mViewModel;
     private Menu mMenu;
-    private ePlayerStateType mPlayerStateType = ePlayerStateType.UNKNOWN;
+    private ePlayerMode mPlayerMode = ePlayerMode.STOPPED;
 
 
     @Override
@@ -149,8 +147,8 @@ public class BookShowActivity extends BasicActivity {
 
     private void onPlayButtonClicked() {
 
-        switch (mPlayerStateType) {
-            case PLAY:
+        switch (mPlayerMode) {
+            case PLAYING:
                 mViewModel.pausePlayingBook();
                 break;
 
@@ -163,21 +161,21 @@ public class BookShowActivity extends BasicActivity {
 
     private void onPlayerStateChanged(@NonNull PlayerState playerState) {
 
-        mPlayerStateType = playerState.getStateType();
+        mPlayerMode = playerState.getPlayerMode();
 
-        switch (playerState.getStateType()) {
-            case PLAY:
+        switch (playerState.getPlayerMode()) {
+            case PLAYING:
                 showPlayingPlayState();
                 break;
-            case PAUSE:
+            case PAUSED:
                 showPausedPlayState();
                 break;
-            case STOP:
+            case STOPPED:
                 showStoppedPlayState();
                 break;
-            case ERROR:
+/*            case ERROR:
                 showErrorPlayState(playerState);
-                break;
+                break;*/
         }
     }
 
@@ -194,8 +192,9 @@ public class BookShowActivity extends BasicActivity {
     }
 
     private void showErrorPlayState(PlayerState playerState) {
-        PlayerStateError playerStateError = (PlayerStateError) playerState;
-        App.showToast(playerStateError.getErrorMsg());
+        throw new RuntimeException("Не используется");
+        /*PlayerStateError playerStateError = (PlayerStateError) playerState;
+        App.showToast(playerStateError.getErrorMsg());*/
     }
 
     private void setPlayerIcon(int drawableResourceId) {

@@ -14,7 +14,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.gitlab.aakumykov.audio_player_service.AudioPlayerService;
-import com.gitlab.aakumykov.audio_player_service.Song;
+import com.gitlab.aakumykov.audio_player_service.other.SoundTrack;
+import com.gitlab.aakumykov.audio_player_service.other.iSoundTrack;
 import com.gitlab.aakumykov.collective_book_vocalization_2.App;
 import com.gitlab.aakumykov.collective_book_vocalization_2.R;
 import com.gitlab.aakumykov.collective_book_vocalization_2.book.Book;
@@ -96,28 +97,28 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
 
     public void startPlayingBook() {
 
-        List<Song> songList = collectSongs(mBook.getSentenceList());
+        List<iSoundTrack> songList = collectSongs(mBook.getSentenceList());
 
         if (!songList.isEmpty())
-            AudioPlayerService.playSongList(mApplication, songList);
+            AudioPlayerService.play(mApplication, songList);
         else
             App.showToast(R.string.BOOK_SHOW_book_not_vocalized);
     }
 
     public void pausePlayingBook() {
-        AudioPlayerService.pausePlaying(mApplication.getApplicationContext());
+        AudioPlayerService.pause(mApplication.getApplicationContext());
     }
 
 
-    private List<Song> collectSongs(List<Sentence> sentenceList) {
+    private List<iSoundTrack> collectSongs(List<Sentence> sentenceList) {
 
-        List<Song> songList = new ArrayList<>();
+        List<iSoundTrack> songList = new ArrayList<>();
 
         for (Sentence sentence : sentenceList) {
 
             if (sentence.isVocalized()) {
 
-                Song song = new Song(
+                SoundTrack song = new SoundTrack(
                         sentence.getId(),
                         sentence.getText(),
                         mApplication.getFilesDir() + "/" + sentence.getFileName()
@@ -128,7 +129,7 @@ public class BookShowViewModel  extends AndroidViewModel implements LifecycleObs
                 // Если предложение озвучено в группе,
                 if (null != groupId) {
                     // добавляю метку группы в Song,
-                    song.setGroupId(groupId);
+//                    song.setGroupId(groupId);
 
                     // пропускаю последующие предложения группы.
                     if (groupId.equals(lastGroupId))
