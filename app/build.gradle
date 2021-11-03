@@ -73,5 +73,5 @@ dependencies {
     implementation 'com.github.aakumykov:exception_utils:0.2'
 
     // AudioPlayerService
-    implementation 'com.github.aakumykov:audio_player_service_742:master-SNAPSHOT'
+    implementation 'com.github.aakumykov:audio_player_service_742:3f1cb29d'
 }
